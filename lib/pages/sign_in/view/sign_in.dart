@@ -1,0 +1,113 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:smart_pet_care/common/global_loader/global_loader.dart';
+import 'package:smart_pet_care/common/utils/app_colors.dart';
+import 'package:smart_pet_care/common/utils/image_res.dart';
+import 'package:smart_pet_care/common/widgets/app_bar.dart';
+import 'package:smart_pet_care/common/widgets/app_textfields.dart';
+import 'package:smart_pet_care/common/widgets/button_widgets.dart';
+import 'package:smart_pet_care/common/widgets/text_widgets.dart';
+import 'package:smart_pet_care/pages/sign_in/provider/sign_in_notifier.dart';
+import 'package:smart_pet_care/pages/sign_in/view/widgets/sigin_in_widgets.dart';
+import 'package:smart_pet_care/pages/sign_in/controller/sign_in_controller.dart';
+
+class SignIn extends ConsumerStatefulWidget {
+  const SignIn({super.key});
+
+  @override
+  ConsumerState<SignIn> createState() => _SignInState();
+}
+
+class _SignInState extends ConsumerState<SignIn> {
+  late SignInController _controller;
+  @override
+  void initState() {
+    // TODO: implement initState
+    _controller = SignInController();
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.watch(signInProvider);
+    final loader = ref.watch(appLoaderProvider);
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: buildAppBar(title: "Login"),
+      body: SafeArea(
+        child: loader == false
+            ? SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    thirdPartyLogin(),
+                    Center(
+                      child: text14Normal(
+                        text: "Or choose another sign-in option",
+                      ),
+                    ),
+                    SizedBox(height: 40.0),
+                    appTextField(
+                      controller: _controller.emailController,
+                      text: "Email",
+                      iconName: ImageRes.defualtImg,
+                      // TODO : user
+                      hintText: "Enter your email address",
+                      func: (value) {
+                        ref
+                            .read(signInProvider.notifier)
+                            .onUserEmailChange(value);
+                      },
+                    ),
+                    SizedBox(height: 20.0),
+                    appTextField(
+                      controller: _controller.passwordController,
+                      text: "Password",
+                      iconName: ImageRes.defualtImg,
+                      // TODO : Lock
+                      hintText: "Enter your password",
+                      obsecureText: true,
+                      func: (value) {
+                        ref
+                            .read(signInProvider.notifier)
+                            .onUserPasswordChange(value);
+                      },
+                    ),
+                    SizedBox(height: 20.0),
+                    Container(
+                      margin: EdgeInsets.only(left: 25),
+                      child: textUnderline(text: "Forgot Password?"),
+                    ),
+                    SizedBox(height: 60.0),
+                    Center(
+                      child: appButton(
+                        buttonName: "Login",
+                        func: () {
+                          _controller.handleSignIn(ref);
+                        },
+                      ),
+                    ),
+                    SizedBox(height: 20.0),
+                    Center(
+                      child: appButton(
+                        buttonName: "Register",
+                        isLogin: false,
+                        context: context,
+                        func: () {
+                          Navigator.pushNamed(context, "/register");
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            : Center(
+                child: CircularProgressIndicator(
+                  backgroundColor: Colors.blue,
+                  color: AppColors.primaryElement,
+                ),
+              ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "117802678719",
+    "project_id": "smart-pet-care-6a25b",
+    "storage_bucket": "smart-pet-care-6a25b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:117802678719:android:508343902eaa2b014b090a",
+        "android_client_info": {
+          "package_name": "com.example.smart_pet_care"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAgcxfc-LwSKc8OdNVCve0HR3pPJ9PFmtI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,13 @@
+// export : make another file's code available through this file.
+// using this file and access to all other file (exp : user.dart , contact.dart ....)
+export 'package:smart_pet_care/common/models/user.dart';
+
+// export 'contact.dart';
+// export 'course.dart';
+// export 'lesson.dart';
+// export 'base.dart';
+// export 'msg.dart';
+// export 'msgcontent.dart';
+// export 'message.dart';
+// export 'chat.dart';
+// export 'chatcall.dart';
