@@ -105,6 +105,51 @@ class SignInController {
     }
   }
 
+  Future<void> handleForgotPassword(WidgetRef ref) async {
+    final context = navKey.currentContext;
+    if (context == null) return;
+
+    // pre-fill with what the user already typed on the sign in page
+    String? email = await showForgotPasswordDialog(
+      context,
+      initialEmail: ref.read(signInProvider).email.trim(),
+    );
+    if (email == null) return;
+
+    if (email.isEmpty) {
+      toastInfo(msg: "Your email is empty");
+      return;
+    }
+
+    ref.read(appLoaderProvider.notifier).setLoaderValue(true);
+    try {
+      await SignInRepo.sendPasswordResetEmail(email: email);
+      // same message whether the account exists or not , so emails cannot be guessed
+      toastInfo(msg: "If an account exists for $email, a reset link has been sent");
+    } on FirebaseAuthException catch (e) {
+      if (kDebugMode) {
+        print("Password reset failed: ${e.code} ${e.message}");
+      }
+      if (e.code == "user-not-found") {
+        toastInfo(msg: "If an account exists for $email, a reset link has been sent");
+      } else if (e.code == "invalid-email") {
+        toastInfo(msg: "Please enter a valid email address");
+      } else if (e.code == "too-many-requests") {
+        toastInfo(msg: "Too many requests. Please try again later");
+      } else if (e.code == "network-request-failed") {
+        toastInfo(msg: "No internet connection. Please try again");
+      } else {
+        toastInfo(msg: "Could not send the email. Please try again");
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print("$e");
+      }
+    } finally {
+      ref.read(appLoaderProvider.notifier).setLoaderValue(false);
+    }
+  }
+
   Future<void> handleGoogleSignIn(WidgetRef ref) async {
     ref.read(appLoaderProvider.notifier).setLoaderValue(true);
     try {

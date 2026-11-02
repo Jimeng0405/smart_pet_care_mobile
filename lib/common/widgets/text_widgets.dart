@@ -44,17 +44,22 @@ Widget text14Normal({
   );
 }
 
-Widget textUnderline({String text = ""}) {
+Widget textUnderline({String text = "", void Function()? func}) {
   return GestureDetector(
-    onTap: () {},
-    child: Text(
-      text,
-      style: TextStyle(
-        fontWeight: FontWeight.normal,
-        fontSize: 12.sp,
-        color: AppColors.primaryText,
-        decoration: TextDecoration.underline,
-        decorationColor: AppColors.primaryText,
+    onTap: func,
+    // opaque + padding : easier to tap than the bare text
+    behavior: HitTestBehavior.opaque,
+    child: Padding(
+      padding: EdgeInsets.symmetric(vertical: 8.h),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontWeight: FontWeight.w500,
+          fontSize: 13.sp,
+          color: AppColors.primaryText,
+          decoration: TextDecoration.underline,
+          decorationColor: AppColors.primaryText,
+        ),
       ),
     ),
   );

@@ -32,6 +32,11 @@ class SignInRepo {
     return UserLoginResponseEntity.fromJson(response);
   }
 
+  // firebase emails a link , the user sets the new password on that page
+  static Future<void> sendPasswordResetEmail({required String email}) async {
+    await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+  }
+
   static Future<void> firebaseSignOut() async {
     await FirebaseAuth.instance.signOut();
   }

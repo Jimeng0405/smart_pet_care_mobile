@@ -80,10 +80,16 @@ class _SignInState extends ConsumerState<SignIn> {
                             .onUserPasswordChange(value);
                       },
                     ),
-                    SizedBox(height: 20.0),
+                    SizedBox(height: 8.0),
                     Container(
-                      margin: EdgeInsets.only(left: 25),
-                      child: textUnderline(text: "Forgot Password?"),
+                      alignment: Alignment.centerRight,
+                      margin: EdgeInsets.only(right: 25),
+                      child: textUnderline(
+                        text: "Forgot Password?",
+                        func: () {
+                          _controller.handleForgotPassword(ref);
+                        },
+                      ),
                     ),
                     SizedBox(height: 60.0),
                     Center(

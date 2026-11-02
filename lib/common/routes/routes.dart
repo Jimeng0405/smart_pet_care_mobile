@@ -1,6 +1,8 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
+import 'package:smart_pet_care/common/utils/constants.dart';
 import 'package:smart_pet_care/pages/application/view/application.dart';
 import 'package:smart_pet_care/pages/global.dart';
 import 'package:smart_pet_care/pages/phone_sign_in/view/phone_sign_in.dart';
@@ -32,8 +34,11 @@ class AppPages {
         bool deviceFirstTime = Global.storageService.getDeviceOpenFirst();
 
         if (result.first.path == AppRoutesNames.WELCOME && deviceFirstTime) {
-          bool isLoggedIn = Global.storageService.isLoggedIn();
-          if (isLoggedIn) {
+          // need both : the server profile we saved , and a live firebase session
+          // (firebase drops the session when the password is reset or the account is disabled)
+          bool hasProfile = Global.storageService.isLoggedIn();
+          bool hasFirebaseSession = FirebaseAuth.instance.currentUser != null;
+          if (hasProfile && hasFirebaseSession) {
             return MaterialPageRoute(
               builder: (context) {
                 return Application();
@@ -41,6 +46,12 @@ class AppPages {
               settings: settings,
             );
           } else {
+            // stale profile without a session , clear it so the user logs in again
+            if (hasProfile) {
+              Global.storageService.remove(
+                AppConstants.STORAGE_USER_PROFILE_KEY,
+              );
+            }
             return MaterialPageRoute(
               builder: (context) {
                 return SignIn();
