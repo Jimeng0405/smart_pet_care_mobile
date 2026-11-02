@@ -10,14 +10,13 @@ Widget thirdPartyLogin(BuildContext context, {void Function()? onGoogleTap}) {
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
-        _loginbutton(ImageRes.google, func: onGoogleTap),
+        _loginbutton(ImageRes.google_login, func: onGoogleTap),
         _loginbutton(
           ImageRes.phone_login,
           func: () {
             Navigator.pushNamed(context, AppRoutesNames.PHONE_SIGN_IN);
           },
         ),
-        _loginbutton(ImageRes.facebook),
       ],
     ),
   );
