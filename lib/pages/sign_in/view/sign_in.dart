@@ -5,6 +5,7 @@ import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/widgets/app_bar.dart';
 import 'package:smart_pet_care/common/widgets/app_textfields.dart';
 import 'package:smart_pet_care/common/widgets/button_widgets.dart';
+import 'package:smart_pet_care/common/widgets/permission_dialog.dart';
 import 'package:smart_pet_care/common/widgets/text_widgets.dart';
 import 'package:smart_pet_care/pages/sign_in/provider/sign_in_notifier.dart';
 import 'package:smart_pet_care/pages/sign_in/view/widgets/sigin_in_widgets.dart';
@@ -24,6 +25,10 @@ class _SignInState extends ConsumerState<SignIn> {
     // TODO: implement initState
     _controller = SignInController();
     super.initState();
+    // wait for the first frame, then ask for notification & location permission (first launch only)
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      showPermissionDialogIfNeeded(context);
+    });
   }
 
   @override

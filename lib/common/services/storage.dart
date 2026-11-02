@@ -25,6 +25,10 @@ class StorageService {
     return _pref.getBool(AppConstants.STORAGE_DEVICE_OPEN_FIRST_KEY) ?? false;
   }
 
+  bool getPermissionAsked() {
+    return _pref.getBool(AppConstants.STORAGE_PERMISSION_ASKED_KEY) ?? false;
+  }
+
   bool isLoggedIn() {
     return _pref.getString(AppConstants.STORAGE_USER_PROFILE_KEY) != null
         ? true
