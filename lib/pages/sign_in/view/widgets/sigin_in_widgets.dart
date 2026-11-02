@@ -6,11 +6,12 @@ import 'package:smart_pet_care/common/utils/image_res.dart';
 
 Widget thirdPartyLogin(BuildContext context, {void Function()? onGoogleTap}) {
   return Container(
-    margin: EdgeInsets.only(left: 80.0, right: 80, top: 40, bottom: 30),
+    margin: EdgeInsets.only(top: 40, bottom: 30),
     child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         _loginbutton(ImageRes.google_login, func: onGoogleTap),
+        SizedBox(width: 20.w),
         _loginbutton(
           ImageRes.phone_login,
           func: () {
@@ -28,7 +29,7 @@ Widget _loginbutton(String imagePath, {void Function()? func}) {
     child: Container(
       width: 50.w,
       height: 50.w,
-      padding: EdgeInsets.all(10.w),
+      padding: EdgeInsets.all(7.w),
       decoration: BoxDecoration(
         color: AppColors.primaryBackground,
         borderRadius: BorderRadius.circular(12.w),
