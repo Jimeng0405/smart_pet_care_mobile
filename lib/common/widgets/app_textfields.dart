@@ -10,6 +10,8 @@ Widget appTextField({
   bool obsecureText = false,
   void Function(String value)? func,
   TextEditingController? controller,
+  TextInputType? keyboardType,
+  String? prefixText,
 }) {
   return Container(
     padding: EdgeInsets.symmetric(horizontal: 25.0),
@@ -28,11 +30,19 @@ Widget appTextField({
                 margin: EdgeInsets.only(left: 17.0),
                 child: Icon(icon, size: 20.w),
               ),
+              // fixed text in front of the input , exp : country code +60
+              if (prefixText != null)
+                Container(
+                  margin: EdgeInsets.only(left: 10.0),
+                  child: Text(prefixText, style: TextStyle(fontSize: 16.sp)),
+                ),
               appTextFieldOnly(
                 controller: controller,
+                width: prefixText == null ? 280 : 245,
                 hintText: hintText,
                 func: func,
                 obsecureText: obsecureText,
+                keyboardType: keyboardType,
               ),
             ],
           ),
@@ -49,6 +59,7 @@ Widget appTextFieldOnly({
   double height = 50,
   String hintText = "",
   void Function(String value)? func,
+  TextInputType? keyboardType,
 }) {
   return Container(
     width: width.w,
@@ -56,6 +67,7 @@ Widget appTextFieldOnly({
     child: TextField(
       controller: controller,
       obscureText: obsecureText,
+      keyboardType: keyboardType,
       onChanged: func,
       decoration: InputDecoration(
         contentPadding: EdgeInsets.only(top: 7.0.h, left: 10.0.w),

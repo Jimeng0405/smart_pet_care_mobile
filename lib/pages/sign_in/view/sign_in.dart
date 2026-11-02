@@ -39,7 +39,7 @@ class _SignInState extends ConsumerState<SignIn> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    thirdPartyLogin(),
+                    thirdPartyLogin(context),
                     Center(
                       child: text14Normal(
                         text: "Or choose another sign-in option",

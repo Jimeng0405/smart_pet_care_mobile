@@ -1,24 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:smart_pet_care/common/routes/app_routes_names.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/utils/image_res.dart';
 
-Widget thirdPartyLogin() {
+Widget thirdPartyLogin(BuildContext context) {
   return Container(
     margin: EdgeInsets.only(left: 80.0, right: 80, top: 40, bottom: 30),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
         _loginbutton(ImageRes.google),
-        _loginbutton(ImageRes.phone_login),
+        _loginbutton(
+          ImageRes.phone_login,
+          func: () {
+            Navigator.pushNamed(context, AppRoutesNames.PHONE_SIGN_IN);
+          },
+        ),
         _loginbutton(ImageRes.facebook),
       ],
     ),
   );
 }
 
-Widget _loginbutton(String imagePath) {
+Widget _loginbutton(String imagePath, {void Function()? func}) {
   return GestureDetector(
+    onTap: func,
     child: Container(
       width: 50.w,
       height: 50.w,

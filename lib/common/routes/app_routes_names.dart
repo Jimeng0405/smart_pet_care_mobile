@@ -5,6 +5,8 @@ class AppRoutesNames {
 
   static const String REGISTER = "/register";
 
+  static const String PHONE_SIGN_IN = "/phoneSignIn";
+
   static const String APPLICATION = "/application";
 
   static const String HOME = "/home";

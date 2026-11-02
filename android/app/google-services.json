@@ -12,7 +12,20 @@
           "package_name": "com.example.smart_pet_care"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "117802678719-41em2cr2pvtkc7mmfnt01fnh6g3doi48.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.smart_pet_care",
+            "certificate_hash": "3c42a85e96343e25fd7d71c9466aa546302534c8"
+          }
+        },
+        {
+          "client_id": "117802678719-eeriq7iahl1on7hbhos44teu0pbpgtlb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAgcxfc-LwSKc8OdNVCve0HR3pPJ9PFmtI"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "117802678719-eeriq7iahl1on7hbhos44teu0pbpgtlb.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "117802678719-686138uopnn4ceu4ca58b2ko7f64ia42.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.smartPetCare"
+              }
+            }
+          ]
         }
       }
     }

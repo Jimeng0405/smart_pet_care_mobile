@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
 import 'package:smart_pet_care/pages/application/view/application.dart';
 import 'package:smart_pet_care/pages/global.dart';
+import 'package:smart_pet_care/pages/phone_sign_in/view/phone_sign_in.dart';
 import 'package:smart_pet_care/pages/register/view/register.dart';
 import 'package:smart_pet_care/pages/sign_in/view/sign_in.dart';
 import 'package:smart_pet_care/pages/welcome/view/welcome.dart';
@@ -13,6 +14,7 @@ class AppPages {
       RouteEntity(path: AppRoutesNames.WELCOME, page: Welcome()),
       RouteEntity(path: AppRoutesNames.SIGN_IN, page: SignIn()),
       RouteEntity(path: AppRoutesNames.REGISTER, page: Register()),
+      RouteEntity(path: AppRoutesNames.PHONE_SIGN_IN, page: PhoneSignIn()),
       RouteEntity(path: AppRoutesNames.APPLICATION, page: Application()),
   
     ];
