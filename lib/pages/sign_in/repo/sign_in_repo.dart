@@ -1,6 +1,13 @@
+import 'dart:io';
+
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:smart_pet_care/common/utils/constants.dart';
 
 class SignInRepo {
+  // GoogleSignIn.initialize must only be called once
+  static Future<void>? _googleInit;
+
   static Future<UserCredential> firebaseSignIn({
     required String email,
     required String password,
@@ -10,5 +17,28 @@ class SignInRepo {
       password: password,
     );
     return credential;
+  }
+
+  static Future<void> _initGoogleSignIn() {
+    return _googleInit ??= GoogleSignIn.instance.initialize(
+      clientId: Platform.isIOS ? AppConstants.GOOGLE_IOS_CLIENT_ID : null,
+      serverClientId: AppConstants.GOOGLE_SERVER_CLIENT_ID,
+    );
+  }
+
+  // show the google account picker , then sign in to firebase with its idToken
+  static Future<UserCredential> firebaseGoogleSignIn() async {
+    await _initGoogleSignIn();
+    final account = await GoogleSignIn.instance.authenticate();
+    final credential = GoogleAuthProvider.credential(
+      idToken: account.authentication.idToken,
+    );
+    return await FirebaseAuth.instance.signInWithCredential(credential);
+  }
+
+  // clear the cached google account so the picker shows again next login
+  static Future<void> googleSignOut() async {
+    await _initGoogleSignIn();
+    await GoogleSignIn.instance.signOut();
   }
 }

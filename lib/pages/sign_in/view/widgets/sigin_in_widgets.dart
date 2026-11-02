@@ -4,13 +4,13 @@ import 'package:smart_pet_care/common/routes/app_routes_names.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/utils/image_res.dart';
 
-Widget thirdPartyLogin(BuildContext context) {
+Widget thirdPartyLogin(BuildContext context, {void Function()? onGoogleTap}) {
   return Container(
     margin: EdgeInsets.only(left: 80.0, right: 80, top: 40, bottom: 30),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
-        _loginbutton(ImageRes.google),
+        _loginbutton(ImageRes.google, func: onGoogleTap),
         _loginbutton(
           ImageRes.phone_login,
           func: () {

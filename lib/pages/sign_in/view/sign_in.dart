@@ -39,7 +39,12 @@ class _SignInState extends ConsumerState<SignIn> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    thirdPartyLogin(context),
+                    thirdPartyLogin(
+                      context,
+                      onGoogleTap: () {
+                        _controller.handleGoogleSignIn(ref);
+                      },
+                    ),
                     Center(
                       child: text14Normal(
                         text: "Or choose another sign-in option",

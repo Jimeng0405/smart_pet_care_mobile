@@ -30,6 +30,8 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>app-1-117802678719-ios-58266b15c689ff8e4b090a</string>
+				<!-- Google Sign-In : reversed iOS OAuth client ID -->
+				<string>com.googleusercontent.apps.117802678719-686138uopnn4ceu4ca58b2ko7f64ia42</string>
 			</array>
 		</dict>
 	</array>

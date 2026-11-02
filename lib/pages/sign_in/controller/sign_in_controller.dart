@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/global_loader/global_loader.dart';
 import 'package:smart_pet_care/common/utils/constants.dart';
@@ -65,6 +66,49 @@ class SignInController {
       }
     } on FirebaseAuthException catch (e) {
       toastInfo(msg: "Incorrect Email or Password");
+    } catch (e) {
+      if (kDebugMode) {
+        print("$e");
+      }
+    } finally {
+      ref.read(appLoaderProvider.notifier).setLoaderValue(false);
+    }
+  }
+
+  Future<void> handleGoogleSignIn(WidgetRef ref) async {
+    ref.read(appLoaderProvider.notifier).setLoaderValue(true);
+    try {
+      final credential = await SignInRepo.firebaseGoogleSignIn();
+
+      var user = credential.user;
+      if (user != null) {
+        LoginRequestEntity loginRequestEntity = LoginRequestEntity();
+        loginRequestEntity.avatar = user.photoURL;
+        loginRequestEntity.name = user.displayName;
+        loginRequestEntity.email = user.email;
+        loginRequestEntity.open_id = user.uid;
+        loginRequestEntity.type = 3;
+        asyncPostAllData(loginRequestEntity);
+      }
+    } on GoogleSignInException catch (e) {
+      // user closed the account picker , no need to show an error
+      if (e.code == GoogleSignInExceptionCode.canceled ||
+          e.code == GoogleSignInExceptionCode.interrupted) {
+        return;
+      }
+      if (kDebugMode) {
+        print("Google sign in failed: ${e.code} ${e.description}");
+      }
+      toastInfo(msg: "Google login failed. Please try again");
+    } on FirebaseAuthException catch (e) {
+      if (kDebugMode) {
+        print("Firebase google sign in failed: ${e.code} ${e.message}");
+      }
+      if (e.code == "account-exists-with-different-credential") {
+        toastInfo(msg: "This email is already registered with another method");
+      } else {
+        toastInfo(msg: "Google login failed. Please try again");
+      }
     } catch (e) {
       if (kDebugMode) {
         print("$e");

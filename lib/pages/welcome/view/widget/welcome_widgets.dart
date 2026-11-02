@@ -48,8 +48,8 @@ Widget _nextButton(int index, PageController controller, BuildContext context) {
       if (index < 3) {
         controller.animateToPage(
           index,
-          duration: Duration(microseconds: 300),
-          curve: Curves.linear,
+          duration: Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
         );
       } else {
         Global.storageService.setBool(
