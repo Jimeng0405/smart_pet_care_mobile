@@ -51,7 +51,7 @@ class _SignInState extends ConsumerState<SignIn> {
                       },
                     ),
                     Center(
-                      child: text14Normal(
+                      child: text16Normal(
                         text: "Or choose another sign-in option",
                       ),
                     ),

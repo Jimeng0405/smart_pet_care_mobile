@@ -1,5 +1,6 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:smart_pet_care/common/utils/constants.dart';
-import 'package:smart_pet_care/pages/global.dart';
 import 'package:dio/dio.dart';
 
 // Dio can automatically transform a JSON response into Dart data
@@ -29,7 +30,7 @@ class HttpUtil {
       // Headers provide extra information about the request. Accept: the response format your app prefers. Authorization: credentials used to authenticate a request.
       headers: {},
       // This sets the default format of the request body.
-      contentType: "application/json : charset=utf-8",
+      contentType: "application/json; charset=utf-8",
       // This tells Dio how to interpret the response data.
       responseType: ResponseType.json,
     );
@@ -37,10 +38,11 @@ class HttpUtil {
     dio = Dio(options);
   }
 
-  Map<String, dynamic>? getAuthorizationHeader() {
+  // the server checks the Firebase ID token , getIdToken() refreshes it when expired
+  Future<Map<String, dynamic>?> getAuthorizationHeader() async {
     var headers = <String, dynamic>{};
-    var accessToken = Global.storageService.getUserToken();
-    if (accessToken.isEmpty) {
+    var accessToken = await FirebaseAuth.instance.currentUser?.getIdToken();
+    if (accessToken != null && accessToken.isNotEmpty) {
       headers['Authorization'] = 'Bearer $accessToken';
     }
     return headers;
@@ -55,7 +57,7 @@ class HttpUtil {
     Options requestOptions = options ?? Options();
     requestOptions.headers = requestOptions.headers ?? {};
 
-    Map<String, dynamic>? authorization = getAuthorizationHeader();
+    Map<String, dynamic>? authorization = await getAuthorizationHeader();
     if (authorization != null) {
       // Adds all key/value pairs of [other] to this map. If a key of [other] is already in this map, its value is overwritten.
       requestOptions.headers!.addAll(authorization);
@@ -71,7 +73,9 @@ class HttpUtil {
       options: requestOptions,
     );
     // To get the response data
-    print(response.data["message"]);
+    if (kDebugMode) {
+      print(response.data["msg"]);
+    }
     return response.data;
   }
 }
@@ -83,10 +87,9 @@ Put : Update , Replace data
 Delete : Remove data
 */
 
-// Different between with and extends 
+// Different between with and extends
 // class Dog extends Animal, Swimming {} // Error
 // class Dog extends Animal with Swimming, Walking {}
-
 
 // dio.interceptors.add(InterceptorsWrapper(...)) lets you intercept a request or response before it continues.
 // Dio automatically runs the relevant interceptor callbacks.

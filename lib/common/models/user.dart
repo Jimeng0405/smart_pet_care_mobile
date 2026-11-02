@@ -51,7 +51,7 @@ class UserLoginResponseEntity {
     return UserLoginResponseEntity(
       code: json["code"],
       msg: json["msg"],
-      data: UserProfile.fromJson(json["data"]),
+      data: json["data"] == null ? null : UserProfile.fromJson(json["data"]),
     );
   }
 }
@@ -60,7 +60,10 @@ class UserLoginResponseEntity {
 class UserProfile {
   String? access_token;
   String? token;
+  String? open_id;
   String? name;
+  String? email;
+  String? phone;
   String? description;
   String? avatar;
   int? online;
@@ -69,7 +72,10 @@ class UserProfile {
   UserProfile({
     this.access_token,
     this.token,
+    this.open_id,
     this.name,
+    this.email,
+    this.phone,
     this.description,
     this.avatar,
     this.online,
@@ -83,7 +89,10 @@ class UserProfile {
     return UserProfile(
       access_token: json["access_token"],
       token: json["token"],
+      open_id: json["open_id"],
       name: json["name"],
+      email: json["email"],
+      phone: json["phone"],
       description: json["description"],
       avatar: json["avatar"],
       online: json["online"],
@@ -94,7 +103,10 @@ class UserProfile {
   Map<String, dynamic> toJson() => {
     "access_token": access_token,
     "token": token,
+    "open_id": open_id,
     "name": name,
+    "email": email,
+    "phone": phone,
     "description": description,
     "avatar": avatar,
     "online": online,

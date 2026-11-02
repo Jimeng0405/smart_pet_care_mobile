@@ -3,6 +3,8 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/utils/image_res.dart';
+import 'package:smart_pet_care/common/widgets/button_widgets.dart';
+import 'package:smart_pet_care/common/widgets/text_widgets.dart';
 
 Widget thirdPartyLogin(BuildContext context, {void Function()? onGoogleTap}) {
   return Container(
@@ -38,4 +40,39 @@ Widget _loginbutton(String imagePath, {void Function()? func}) {
       child: Image.asset(imagePath),
     ),
   );
+}
+
+// returns true when the user taps "Resend email"
+Future<bool> showVerifyEmailDialog(BuildContext context) async {
+  final resend = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      backgroundColor: AppColors.primaryBackground,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
+      title: Center(child: text24Normal(text: "Verify your email")),
+      content: text14Normal(
+        text: "Please open the verification email we sent you and confirm your account before signing in.",
+      ),
+      actionsAlignment: MainAxisAlignment.center,
+      actions: [
+        Column(
+          children: [
+            appButton(
+              width: 250,
+              buttonName: "Resend email",
+              func: () => Navigator.of(context).pop(true),
+            ),
+            SizedBox(height: 10.h),
+            appButton(
+              width: 250,
+              buttonName: "OK",
+              isLogin: false,
+              func: () => Navigator.of(context).pop(false),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+  return resend ?? false;
 }

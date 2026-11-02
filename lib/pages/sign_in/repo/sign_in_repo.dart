@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:smart_pet_care/common/models/user.dart';
+import 'package:smart_pet_care/common/services/http_util.dart';
 import 'package:smart_pet_care/common/utils/constants.dart';
 
 class SignInRepo {
@@ -17,6 +19,21 @@ class SignInRepo {
       password: password,
     );
     return credential;
+  }
+
+  // create / update this user in the server users table
+  static Future<UserLoginResponseEntity> syncUser(
+    LoginRequestEntity loginRequestEntity,
+  ) async {
+    var response = await HttpUtil().post(
+      'auth/sync',
+      data: loginRequestEntity.toJson(),
+    );
+    return UserLoginResponseEntity.fromJson(response);
+  }
+
+  static Future<void> firebaseSignOut() async {
+    await FirebaseAuth.instance.signOut();
   }
 
   static Future<void> _initGoogleSignIn() {

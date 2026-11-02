@@ -111,7 +111,7 @@ class PhoneSignInController {
         loginRequestEntity.phone = user.phoneNumber;
         loginRequestEntity.open_id = user.uid;
         loginRequestEntity.type = 2;
-        SignInController().asyncPostAllData(loginRequestEntity);
+        await SignInController().asyncPostAllData(loginRequestEntity);
       }
     } on FirebaseAuthException catch (e) {
       if (e.code == "invalid-verification-code") {

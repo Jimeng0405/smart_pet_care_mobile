@@ -9,4 +9,9 @@ class RegisterRepo {
         .createUserWithEmailAndPassword(email: email, password: password);
     return credential;
   }
+
+  // firebase signs the new user in automatically , sign out until the email is verified
+  static Future<void> firebaseSignOut() async {
+    await FirebaseAuth.instance.signOut();
+  }
 }

@@ -1,6 +1,10 @@
+import 'dart:io';
+
 class AppConstants {
-  static const String SERVER_API_URI = 'http://127.0.0.1:8000/';
-  // android is 10.0.2.2 , ios is 127.0.0.1
+  // android emulator reaches the computer at 10.0.2.2 , ios simulator at 127.0.0.1
+  // real phone : use the computer's wifi ip , exp : http://192.168.1.10:8000/
+  static String get SERVER_API_URI =>
+      Platform.isAndroid ? 'http://10.0.2.2:8000/' : 'http://127.0.0.1:8000/';
   static const String STORAGE_USER_PROFILE_TOKEN = 'user_profile';
   static const String STORAGE_USER_PROFILE_KEY = 'user_token';
   static const String STORAGE_DEVICE_OPEN_FIRST_KEY = 'first_time';

@@ -21,6 +21,10 @@ class StorageService {
     return await _pref.setBool(key, value);
   }
 
+  Future<bool> remove(String key) async {
+    return await _pref.remove(key);
+  }
+
   bool getDeviceOpenFirst() {
     return _pref.getBool(AppConstants.STORAGE_DEVICE_OPEN_FIRST_KEY) ?? false;
   }

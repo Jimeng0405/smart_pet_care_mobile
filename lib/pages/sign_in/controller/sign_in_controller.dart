@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +14,7 @@ import 'package:smart_pet_care/main.dart';
 import 'package:smart_pet_care/pages/global.dart';
 import 'package:smart_pet_care/pages/sign_in/provider/sign_in_notifier.dart';
 import 'package:smart_pet_care/pages/sign_in/repo/sign_in_repo.dart';
+import 'package:smart_pet_care/pages/sign_in/view/widgets/sigin_in_widgets.dart';
 
 class SignInController {
   TextEditingController emailController = TextEditingController();
@@ -45,7 +47,8 @@ class SignInController {
       );
 
       if (!credential.user!.emailVerified) {
-        toastInfo(msg: "You must verify your email address first");
+        ref.read(appLoaderProvider.notifier).setLoaderValue(false);
+        await _handleUnverifiedEmail(credential.user!);
         return;
       }
 
@@ -62,7 +65,7 @@ class SignInController {
         loginRequestEntity.email = email;
         loginRequestEntity.open_id = id;
         loginRequestEntity.type = 1;
-        asyncPostAllData(loginRequestEntity);
+        await asyncPostAllData(loginRequestEntity);
       }
     } on FirebaseAuthException catch (e) {
       toastInfo(msg: "Incorrect Email or Password");
@@ -72,6 +75,33 @@ class SignInController {
       }
     } finally {
       ref.read(appLoaderProvider.notifier).setLoaderValue(false);
+    }
+  }
+
+  // block unverified users , let them resend the email then sign them out
+  Future<void> _handleUnverifiedEmail(User user) async {
+    final context = navKey.currentContext;
+    bool resend = false;
+    if (context != null) {
+      resend = await showVerifyEmailDialog(context);
+    }
+    try {
+      if (resend) {
+        await user.sendEmailVerification();
+        toastInfo(
+          msg: "A new verification email has been sent to ${user.email}",
+        );
+      } else {
+        toastInfo(msg: "You must verify your email address first");
+      }
+    } on FirebaseAuthException catch (e) {
+      if (e.code == "too-many-requests") {
+        toastInfo(msg: "Too many requests. Please try again later");
+      } else {
+        toastInfo(msg: "Could not send the email. Please try again");
+      }
+    } finally {
+      await SignInRepo.firebaseSignOut();
     }
   }
 
@@ -88,7 +118,7 @@ class SignInController {
         loginRequestEntity.email = user.email;
         loginRequestEntity.open_id = user.uid;
         loginRequestEntity.type = 3;
-        asyncPostAllData(loginRequestEntity);
+        await asyncPostAllData(loginRequestEntity);
       }
     } on GoogleSignInException catch (e) {
       // user closed the account picker , no need to show an error
@@ -118,18 +148,17 @@ class SignInController {
     }
   }
 
-  void asyncPostAllData(LoginRequestEntity loginRequestEntity) {
-    // we need to talk to server
-    // have local storeage
+  Future<void> asyncPostAllData(LoginRequestEntity loginRequestEntity) async {
     try {
-      Global.storageService.setString(
-        AppConstants.STORAGE_USER_PROFILE_KEY,
-        jsonEncode({'name': 'User1', 'email': 'User@email.com', 'age': 34}),
-      );
+      // POST /auth/sync -> users table
+      final result = await SignInRepo.syncUser(loginRequestEntity);
+      if (result.code != 200 || result.data == null) {
+        throw Exception(result.msg);
+      }
 
-      Global.storageService.setString(
-        AppConstants.STORAGE_USER_PROFILE_TOKEN,
-        "123456",
+      await Global.storageService.setString(
+        AppConstants.STORAGE_USER_PROFILE_KEY,
+        jsonEncode(result.data!.toJson()),
       );
 
       navKey.currentState?.pushNamedAndRemoveUntil(
@@ -138,9 +167,22 @@ class SignInController {
       );
     } catch (e) {
       if (kDebugMode) {
-        print("$e");
+        print("Sync user failed: $e");
+      }
+      // the server reply msg , exp : "Please verify your email address first"
+      String? serverMsg;
+      if (e is DioException && e.response?.data is Map) {
+        serverMsg = e.response?.data["msg"];
+      }
+      toastInfo(
+        msg: serverMsg ?? "Could not connect to the server. Please try again",
+      );
+
+      // do not let the user in when the server does not know them
+      await SignInRepo.firebaseSignOut();
+      if (loginRequestEntity.type == 3) {
+        await SignInRepo.googleSignOut();
       }
     }
-    //redirect to new page
   }
 }
