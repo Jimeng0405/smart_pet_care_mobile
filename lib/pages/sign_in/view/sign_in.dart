@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:smart_pet_care/common/global_loader/global_loader.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
-import 'package:smart_pet_care/common/utils/image_res.dart';
 import 'package:smart_pet_care/common/widgets/app_bar.dart';
 import 'package:smart_pet_care/common/widgets/app_textfields.dart';
 import 'package:smart_pet_care/common/widgets/button_widgets.dart';
@@ -50,8 +49,7 @@ class _SignInState extends ConsumerState<SignIn> {
                     appTextField(
                       controller: _controller.emailController,
                       text: "Email",
-                      iconName: ImageRes.defualtImg,
-                      // TODO : user
+                      icon: Icons.email_outlined,
                       hintText: "Enter your email address",
                       func: (value) {
                         ref
@@ -63,8 +61,7 @@ class _SignInState extends ConsumerState<SignIn> {
                     appTextField(
                       controller: _controller.passwordController,
                       text: "Password",
-                      iconName: ImageRes.defualtImg,
-                      // TODO : Lock
+                      icon: Icons.lock_outline,
                       hintText: "Enter your password",
                       obsecureText: true,
                       func: (value) {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/utils/image_res.dart';
 
 Widget thirdPartyLogin() {
@@ -9,7 +10,7 @@ Widget thirdPartyLogin() {
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
         _loginbutton(ImageRes.google),
-        _loginbutton(ImageRes.apple),
+        _loginbutton(ImageRes.phone_login),
         _loginbutton(ImageRes.facebook),
       ],
     ),
@@ -18,6 +19,16 @@ Widget thirdPartyLogin() {
 
 Widget _loginbutton(String imagePath) {
   return GestureDetector(
-    child: SizedBox(width: 40.w, height: 40.h, child: Image.asset(imagePath)),
+    child: Container(
+      width: 50.w,
+      height: 50.w,
+      padding: EdgeInsets.all(10.w),
+      decoration: BoxDecoration(
+        color: AppColors.primaryBackground,
+        borderRadius: BorderRadius.circular(12.w),
+        border: Border.all(color: AppColors.primaryFourthElementText),
+      ),
+      child: Image.asset(imagePath),
+    ),
   );
 }

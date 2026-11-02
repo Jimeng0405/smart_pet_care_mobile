@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:smart_pet_care/common/global_loader/global_loader.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
-import 'package:smart_pet_care/common/utils/image_res.dart';
 import 'package:smart_pet_care/common/widgets/app_bar.dart';
 import 'package:smart_pet_care/common/widgets/app_textfields.dart';
 import 'package:smart_pet_care/common/widgets/button_widgets.dart';
@@ -47,8 +46,7 @@ class _RegisterState extends ConsumerState<Register> {
                     SizedBox(height: 40.0),
                     appTextField(
                       text: "Username",
-                      iconName: ImageRes.defualtImg,
-                      // TODO : User
+                      icon: Icons.person_outline,
                       hintText: "Enter your user name",
                       func: (value) {
                         ref
@@ -59,8 +57,7 @@ class _RegisterState extends ConsumerState<Register> {
                     SizedBox(height: 20.0),
                     appTextField(
                       text: "Email",
-                      iconName: ImageRes.defualtImg,
-                      // TODO : User
+                      icon: Icons.email_outlined,
                       hintText: "Enter your email address",
                       func: (value) {
                         ref
@@ -71,8 +68,7 @@ class _RegisterState extends ConsumerState<Register> {
                     SizedBox(height: 20.0),
                     appTextField(
                       text: "Password",
-                      iconName: ImageRes.defualtImg,
-                      // TODO : lock
+                      icon: Icons.lock_outline,
                       hintText: "Enter your password",
                       obsecureText: true,
                       func: (value) {
@@ -84,8 +80,7 @@ class _RegisterState extends ConsumerState<Register> {
                     SizedBox(height: 20.0),
                     appTextField(
                       text: "Confirm your password",
-                      iconName: ImageRes.defualtImg,
-                      // TODO : Lock
+                      icon: Icons.lock_outline,
                       hintText: "Confirm your password",
                       obsecureText: true,
                       func: (value) {

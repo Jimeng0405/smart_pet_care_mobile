@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:smart_pet_care/common/widgets/app_shadow.dart';
-import 'package:smart_pet_care/common/widgets/image_widgets.dart';
 import 'package:smart_pet_care/common/widgets/text_widgets.dart';
 
 Widget appTextField({
   String text = "",
-  String iconName = "",
+  IconData? icon,
   String hintText = "",
   bool obsecureText = false,
   void Function(String value)? func,
@@ -27,7 +26,7 @@ Widget appTextField({
             children: [
               Container(
                 margin: EdgeInsets.only(left: 17.0),
-                child: appImage(imagePath: iconName),
+                child: Icon(icon, size: 20.w),
               ),
               appTextFieldOnly(
                 controller: controller,
