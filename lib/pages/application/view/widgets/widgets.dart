@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
+import 'package:smart_pet_care/common/services/reminder_notifications.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/utils/constants.dart';
 import 'package:smart_pet_care/common/utils/image_res.dart';
@@ -165,6 +166,8 @@ Widget appScreen(int index) {
 }
 
 Future<void> logout() async {
+  // the next user on this phone must not get these reminders
+  await ReminderNotifications.cancelAll();
   await FirebaseAuth.instance.signOut();
   await SignInRepo.googleSignOut();
   await Global.storageService.remove(AppConstants.STORAGE_USER_PROFILE_KEY);

@@ -13,7 +13,13 @@ class AppRoutesNames {
 
   static const String ADD_PET = "/addPet";
 
+  // add & edit (pass ReminderFormArgs)
   static const String ADD_REMINDER = "/addReminder";
+
+  // list + calendar (pass a pet id to filter)
+  static const String REMINDERS = "/reminders";
+
+  static const String REMINDER_HISTORY = "/reminderHistory";
 
   static const String CHAT = "/chat";
 

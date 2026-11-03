@@ -3,10 +3,12 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/utils/date_format.dart';
+import 'package:smart_pet_care/common/utils/reminder_format.dart';
 import 'package:smart_pet_care/common/widgets/app_shadow.dart';
 import 'package:smart_pet_care/common/widgets/button_widgets.dart';
 import 'package:smart_pet_care/common/widgets/text_widgets.dart';
 import 'package:smart_pet_care/pages/global.dart';
+import 'package:smart_pet_care/pages/reminders/view/widgets/reminder_widgets.dart';
 
 // "Hello, Ali" + today's date , chat & notification icons on the right
 Widget homeHeader({
@@ -370,7 +372,12 @@ Widget quickActions({required void Function() onAddReminder}) {
   );
 }
 
-Widget _sectionTitle(String title, {String? trailing}) {
+// onTrailingTap : the trailing text becomes a link , exp : See all
+Widget _sectionTitle(
+  String title, {
+  String? trailing,
+  void Function()? onTrailingTap,
+}) {
   return Padding(
     padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 10.h),
     child: Row(
@@ -385,7 +392,30 @@ Widget _sectionTitle(String title, {String? trailing}) {
             ),
           ),
         ),
-        if (trailing != null) text14Normal(text: trailing),
+        if (trailing != null && onTrailingTap == null)
+          text14Normal(text: trailing),
+        if (trailing != null && onTrailingTap != null)
+          GestureDetector(
+            onTap: onTrailingTap,
+            behavior: HitTestBehavior.opaque,
+            child: Row(
+              children: [
+                Text(
+                  trailing,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.primaryElement,
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right,
+                  size: 18.sp,
+                  color: AppColors.primaryElement,
+                ),
+              ],
+            ),
+          ),
       ],
     ),
   );
@@ -415,23 +445,50 @@ Widget _sectionLoader() {
   );
 }
 
-IconData _taskIcon(String? type) {
-  switch (type) {
-    case "feeding":
-      return Icons.restaurant;
-    case "medication":
-      return Icons.medication_outlined;
-    case "vaccination":
-      return Icons.vaccines_outlined;
-    case "grooming":
-      return Icons.content_cut;
-    case "walk":
-      return Icons.directions_walk;
-    case "appointment":
-      return Icons.local_hospital_outlined;
-    default:
-      return Icons.event_note;
+// how many "My reminders" fit on home , "See all" shows the rest
+const int _homeReminderCount = 5;
+
+// the selected pet's reminders , right under "Add reminder"
+Widget myRemindersSection({
+  required List<ReminderItem> reminders,
+  required bool isLoading,
+  required void Function(ReminderItem reminder) onTap,
+  required void Function() onSeeAll,
+}) {
+  Widget content;
+  if (isLoading && reminders.isEmpty) {
+    content = _sectionLoader();
+  } else if (reminders.isEmpty) {
+    content = _sectionMessage(
+      child: text14Normal(
+        text: "No reminders yet. Tap Add reminder to create one.",
+      ),
+    );
+  } else {
+    content = tileCard([
+      for (var reminder in reminders.take(_homeReminderCount))
+        reminderTile(
+          reminder: reminder,
+          // home already shows one pet
+          showPet: false,
+          onTap: () => onTap(reminder),
+        ),
+    ]);
   }
+
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _sectionTitle(
+        "My reminders",
+        trailing: reminders.length > _homeReminderCount
+            ? "See all (${reminders.length})"
+            : "See all",
+        onTrailingTap: onSeeAll,
+      ),
+      content,
+    ],
+  );
 }
 
 Widget todayTasksSection({
@@ -439,9 +496,11 @@ Widget todayTasksSection({
   required bool isLoading,
   required String? errorMsg,
   required void Function(TaskItem task) onToggle,
+  required void Function(TaskItem task) onLongPress,
   required void Function() onRetry,
 }) {
-  int doneCount = tasks.where((t) => t.done).length;
+  // skipped counts as handled
+  int doneCount = tasks.where((t) => t.isClosed).length;
 
   Widget content;
   if (isLoading && tasks.isEmpty) {
@@ -470,7 +529,7 @@ Widget todayTasksSection({
                 indent: 56.w,
                 color: AppColors.primarySecondaryBackground,
               ),
-            _taskTile(tasks[i], onToggle),
+            _taskTile(tasks[i], onToggle, onLongPress),
           ],
         ],
       ),
@@ -489,11 +548,16 @@ Widget todayTasksSection({
   );
 }
 
-Widget _taskTile(TaskItem task, void Function(TaskItem task) onToggle) {
+// tap : tick / untick , long press : skip , snooze , reschedule ...
+Widget _taskTile(
+  TaskItem task,
+  void Function(TaskItem task) onToggle,
+  void Function(TaskItem task) onLongPress,
+) {
   DateTime? due = task.dueAtLocal;
   Color titleColor = task.overdue
       ? AppColors.primaryElementError
-      : task.done
+      : task.isClosed
       ? AppColors.primaryThirdElementText
       : AppColors.primaryText;
 
@@ -506,6 +570,7 @@ Widget _taskTile(TaskItem task, void Function(TaskItem task) onToggle) {
 
   return InkWell(
     onTap: () => onToggle(task),
+    onLongPress: () => onLongPress(task),
     child: Padding(
       padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
       child: Row(
@@ -543,7 +608,7 @@ Widget _taskTile(TaskItem task, void Function(TaskItem task) onToggle) {
                 Row(
                   children: [
                     Icon(
-                      _taskIcon(task.type),
+                      reminderTypeIcon(task.type),
                       size: 13.sp,
                       color: task.overdue
                           ? AppColors.primaryElementError
@@ -568,22 +633,12 @@ Widget _taskTile(TaskItem task, void Function(TaskItem task) onToggle) {
               ],
             ),
           ),
-          if (task.overdue)
-            Container(
-              margin: EdgeInsets.only(right: 8.w),
-              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
-              decoration: BoxDecoration(
-                color: AppColors.primaryElementError.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10.r),
-              ),
-              child: Text(
-                "Overdue",
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primaryElementError,
-                ),
-              ),
+          if (task.overdue || task.skipped)
+            Padding(
+              padding: EdgeInsets.only(right: 8.w),
+              child: task.overdue
+                  ? statusBadge("Overdue", AppColors.primaryElementError)
+                  : statusBadge("Skipped", AppColors.primaryThirdElementText),
             ),
         ],
       ),

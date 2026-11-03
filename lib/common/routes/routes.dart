@@ -8,6 +8,9 @@ import 'package:smart_pet_care/pages/coming_soon/view/coming_soon.dart';
 import 'package:smart_pet_care/pages/global.dart';
 import 'package:smart_pet_care/pages/phone_sign_in/view/phone_sign_in.dart';
 import 'package:smart_pet_care/pages/register/view/register.dart';
+import 'package:smart_pet_care/pages/reminders/view/reminder_form.dart';
+import 'package:smart_pet_care/pages/reminders/view/reminder_history.dart';
+import 'package:smart_pet_care/pages/reminders/view/reminders.dart';
 import 'package:smart_pet_care/pages/sign_in/view/sign_in.dart';
 import 'package:smart_pet_care/pages/welcome/view/welcome.dart';
 
@@ -24,9 +27,11 @@ class AppPages {
         path: AppRoutesNames.ADD_PET,
         page: ComingSoon(title: "Add Pet", icon: Icons.pets),
       ),
+      RouteEntity(path: AppRoutesNames.ADD_REMINDER, page: ReminderForm()),
+      RouteEntity(path: AppRoutesNames.REMINDERS, page: Reminders()),
       RouteEntity(
-        path: AppRoutesNames.ADD_REMINDER,
-        page: ComingSoon(title: "Add Reminder", icon: Icons.alarm_add),
+        path: AppRoutesNames.REMINDER_HISTORY,
+        page: ReminderHistory(),
       ),
       RouteEntity(
         path: AppRoutesNames.CHAT,

@@ -3,6 +3,7 @@
 export 'package:smart_pet_care/common/models/user.dart';
 export 'package:smart_pet_care/common/models/pet.dart';
 export 'package:smart_pet_care/common/models/task.dart';
+export 'package:smart_pet_care/common/models/reminder.dart';
 
 // export 'contact.dart';
 // export 'course.dart';

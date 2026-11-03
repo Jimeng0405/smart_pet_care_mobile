@@ -10,6 +10,9 @@ class HomeState {
   final int? selectedPetId;
   final List<TaskItem> tasks;
   final List<TaskItem> appointments;
+  // the selected pet's reminders ("My reminders" , first few)
+  final List<ReminderItem> reminders;
+  final bool isRemindersLoading;
   // badges on the chat & notification icons
   final int unreadMessages;
   final int unreadNotifications;
@@ -22,6 +25,8 @@ class HomeState {
     this.selectedPetId,
     this.tasks = const [],
     this.appointments = const [],
+    this.reminders = const [],
+    this.isRemindersLoading = false,
     this.unreadMessages = 0,
     this.unreadNotifications = 0,
   });
@@ -42,6 +47,8 @@ class HomeState {
     int? selectedPetId,
     List<TaskItem>? tasks,
     List<TaskItem>? appointments,
+    List<ReminderItem>? reminders,
+    bool? isRemindersLoading,
     int? unreadMessages,
     int? unreadNotifications,
   }) {
@@ -53,6 +60,8 @@ class HomeState {
       selectedPetId: selectedPetId ?? this.selectedPetId,
       tasks: tasks ?? this.tasks,
       appointments: appointments ?? this.appointments,
+      reminders: reminders ?? this.reminders,
+      isRemindersLoading: isRemindersLoading ?? this.isRemindersLoading,
       unreadMessages: unreadMessages ?? this.unreadMessages,
       unreadNotifications: unreadNotifications ?? this.unreadNotifications,
     );

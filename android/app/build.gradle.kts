@@ -14,6 +14,8 @@ android {
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // flutter_local_notifications needs newer Java time APIs on old Android versions
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -53,6 +55,9 @@ flutter {
 }
 
 dependencies {
+  // see isCoreLibraryDesugaringEnabled above
+  coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+
   // Import the Firebase BoM
   implementation(platform("com.google.firebase:firebase-bom:35.1.0"))
 

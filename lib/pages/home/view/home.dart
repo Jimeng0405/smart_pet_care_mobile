@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:smart_pet_care/common/services/reminder_notifications.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/widgets/button_widgets.dart';
 import 'package:smart_pet_care/common/widgets/text_widgets.dart';
@@ -22,10 +23,22 @@ class _HomeState extends ConsumerState<Home> {
   void initState() {
     _controller = HomeController();
     super.initState();
+    // a notification button (Done) changed a reminder
+    ReminderNotifications.changes.addListener(_onRemindersChanged);
     // a provider cannot be changed while the widget tree is building , so wait for the first frame
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _controller.init(ref);
     });
+  }
+
+  @override
+  void dispose() {
+    ReminderNotifications.changes.removeListener(_onRemindersChanged);
+    super.dispose();
+  }
+
+  void _onRemindersChanged() {
+    ref.read(homeProvider.notifier).loadTasks();
   }
 
   @override
@@ -94,13 +107,21 @@ class _HomeState extends ConsumerState<Home> {
               ),
               if (selectedPet != null) petCard(selectedPet),
             ],
-            quickActions(onAddReminder: _controller.goToAddReminder),
+            quickActions(onAddReminder: () => _controller.goToAddReminder(ref)),
             if (state.pets.isNotEmpty) ...[
+              myRemindersSection(
+                reminders: state.reminders,
+                isLoading: state.isRemindersLoading,
+                onTap: (reminder) =>
+                    _controller.openReminder(context, ref, reminder),
+                onSeeAll: () => _controller.goToReminders(ref),
+              ),
               todayTasksSection(
                 tasks: state.tasks,
                 isLoading: state.isTasksLoading,
                 errorMsg: state.errorMsg,
                 onToggle: (task) => _controller.toggleTask(ref, task),
+                onLongPress: (task) => _controller.openTask(context, ref, task),
                 onRetry: () => _controller.refresh(ref),
               ),
               appointmentsSection(

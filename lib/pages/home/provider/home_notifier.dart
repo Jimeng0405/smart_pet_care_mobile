@@ -8,8 +8,9 @@ part 'home_notifier.g.dart';
 
 @riverpod
 class HomeNotifier extends _$HomeNotifier {
-  // switching pets fast , only the latest request may update the tasks
+  // switching pets fast , only the latest request may update the tasks / reminders
   int _taskRequestId = 0;
+  int _reminderRequestId = 0;
 
   @override
   HomeState build() {
@@ -53,7 +54,12 @@ class HomeNotifier extends _$HomeNotifier {
     }
   }
 
+  // today's tasks + the pet's reminders , at the same time
   Future<void> loadTasks() async {
+    await Future.wait([_loadTodayTasks(), loadReminders()]);
+  }
+
+  Future<void> _loadTodayTasks() async {
     int requestId = ++_taskRequestId;
     state = state.copyWith(isTasksLoading: true, errorMsg: state.errorMsg);
     try {
@@ -83,6 +89,34 @@ class HomeNotifier extends _$HomeNotifier {
     }
   }
 
+  // a failure only empties the section , today's tasks show the error
+  Future<void> loadReminders() async {
+    int requestId = ++_reminderRequestId;
+    state = state.copyWith(isRemindersLoading: true, errorMsg: state.errorMsg);
+    try {
+      final result = await HomeRepo.getReminders(petId: state.selectedPetId);
+      if (!ref.mounted || requestId != _reminderRequestId) return;
+      if (result.code != 200 || result.data == null) {
+        throw Exception(result.msg);
+      }
+      state = state.copyWith(
+        isRemindersLoading: false,
+        reminders: result.data,
+        errorMsg: state.errorMsg,
+      );
+    } catch (e) {
+      if (!ref.mounted || requestId != _reminderRequestId) return;
+      if (kDebugMode) {
+        print("Load reminders failed: $e");
+      }
+      state = state.copyWith(
+        isRemindersLoading: false,
+        reminders: [],
+        errorMsg: state.errorMsg,
+      );
+    }
+  }
+
   // unread chat messages + notifications for the header badges
   // a failure only hides the badges , so it never shows an error
   Future<void> loadUnreadCounts() async {
@@ -103,7 +137,12 @@ class HomeNotifier extends _$HomeNotifier {
 
   Future<void> selectPet(int petId) async {
     if (petId == state.selectedPetId) return;
-    state = state.copyWith(selectedPetId: petId, tasks: [], appointments: []);
+    state = state.copyWith(
+      selectedPetId: petId,
+      tasks: [],
+      appointments: [],
+      reminders: [],
+    );
     await loadTasks();
   }
 
@@ -113,7 +152,8 @@ class HomeNotifier extends _$HomeNotifier {
     bool done = !task.done;
     DateTime? due = task.dueAtLocal;
     bool overdue = !done && due != null && due.isBefore(DateTime.now());
-    _replaceTask(task.copyWith(done: done, overdue: overdue));
+    // ticking a skipped task makes it done
+    _replaceTask(task.copyWith(done: done, skipped: false, overdue: overdue));
 
     try {
       if (done) {

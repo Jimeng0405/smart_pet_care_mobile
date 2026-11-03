@@ -16,6 +16,21 @@ const _months = [
   'Dec',
 ];
 
+const _fullMonths = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
 String _twoDigits(int n) => n.toString().padLeft(2, '0');
 
 // 2026-11-03 , the format the server expects for ?date=
@@ -47,3 +62,40 @@ String formatShortDate(DateTime date) {
 }
 
 String formatMonth(DateTime date) => _months[date.month - 1].toUpperCase();
+
+// November 2026 , calendar header
+String formatMonthYear(DateTime date) {
+  return "${_fullMonths[date.month - 1]} ${date.year}";
+}
+
+// Tue, 3 Nov 2026
+String formatFullDate(DateTime date) {
+  return "${formatShortDate(date)} ${date.year}";
+}
+
+// Today · 8:05 AM , Thu, 5 Nov · 8:05 AM
+String formatDayTime(DateTime date) {
+  return "${formatDayLabel(date)} · ${formatTime(date)}";
+}
+
+// 1st , 2nd , 3rd , 4th ... 11th , 12th , 13th ... 21st
+String ordinal(int n) {
+  if (n % 100 >= 11 && n % 100 <= 13) return "${n}th";
+  switch (n % 10) {
+    case 1:
+      return "${n}st";
+    case 2:
+      return "${n}nd";
+    case 3:
+      return "${n}rd";
+    default:
+      return "${n}th";
+  }
+}
+
+bool isSameDay(DateTime a, DateTime b) {
+  return a.year == b.year && a.month == b.month && a.day == b.day;
+}
+
+// midnight of that day
+DateTime dateOnly(DateTime date) => DateTime(date.year, date.month, date.day);

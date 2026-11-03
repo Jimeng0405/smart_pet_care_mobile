@@ -1,20 +1,35 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
+import 'package:smart_pet_care/common/services/reminder_notifications.dart';
 import 'package:smart_pet_care/common/widgets/popup_messages.dart';
 import 'package:smart_pet_care/main.dart';
 import 'package:smart_pet_care/pages/home/provider/home_notifier.dart';
+import 'package:smart_pet_care/pages/reminders/controller/reminder_actions.dart';
 
 class HomeController {
   HomeController();
 
   Future<void> init(WidgetRef ref) async {
+    // the app was opened by tapping a reminder notification
+    ReminderNotifications.handleLaunch();
     await ref.read(homeProvider.notifier).loadAll();
+    // first page after signing in : schedule this user's reminders on the phone
+    ReminderNotifications.sync();
   }
 
   // pull to refresh
   Future<void> refresh(WidgetRef ref) async {
     await ref.read(homeProvider.notifier).loadAll();
+    ReminderNotifications.sync();
+  }
+
+  // after a reminder changed : today's tasks + my reminders
+  Future<void> _reloadTasks(WidgetRef ref, bool changed) async {
+    if (changed && ref.context.mounted) {
+      await ref.read(homeProvider.notifier).loadTasks();
+    }
   }
 
   void selectPet(WidgetRef ref, int petId) {
@@ -25,16 +40,54 @@ class HomeController {
     bool ok = await ref.read(homeProvider.notifier).toggleTask(task);
     if (!ok) {
       toastInfo(msg: "Could not update the task. Please try again");
+      return;
     }
+    // a ticked task must not ring any more
+    ReminderNotifications.sync();
   }
 
-  // quick actions , these pages are placeholders for now (see routes.dart)
+  // long press a task : skip , snooze , reschedule , edit ...
+  Future<void> openTask(
+    BuildContext context,
+    WidgetRef ref,
+    TaskItem task,
+  ) async {
+    await _reloadTasks(
+      ref,
+      await ReminderActions.openOccurrence(context, task),
+    );
+  }
+
+  // tap a reminder of "My reminders"
+  Future<void> openReminder(
+    BuildContext context,
+    WidgetRef ref,
+    ReminderItem reminder,
+  ) async {
+    await _reloadTasks(
+      ref,
+      await ReminderActions.openReminder(context, reminder),
+    );
+  }
+
+  Future<void> goToAddReminder(WidgetRef ref) async {
+    int? petId = ref.read(homeProvider).selectedPetId;
+    await _reloadTasks(ref, await ReminderActions.addReminder(petId: petId));
+  }
+
+  // "See all" : list + calendar , filtered on the selected pet
+  Future<void> goToReminders(WidgetRef ref) async {
+    await navKey.currentState?.pushNamed(
+      AppRoutesNames.REMINDERS,
+      arguments: ref.read(homeProvider).selectedPetId,
+    );
+    // anything may have changed there
+    await _reloadTasks(ref, true);
+  }
+
+  // these pages are placeholders for now (see routes.dart)
   void goToAddPet() {
     navKey.currentState?.pushNamed(AppRoutesNames.ADD_PET);
-  }
-
-  void goToAddReminder() {
-    navKey.currentState?.pushNamed(AppRoutesNames.ADD_REMINDER);
   }
 
   void goToChat() {

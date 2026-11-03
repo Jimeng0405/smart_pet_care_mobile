@@ -1,6 +1,7 @@
 import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/services/http_util.dart';
 import 'package:smart_pet_care/common/utils/date_format.dart';
+import 'package:smart_pet_care/pages/reminders/repo/reminders_repo.dart';
 
 class HomeRepo {
   // GET /pets -> pets table
@@ -22,6 +23,11 @@ class HomeRepo {
       },
     );
     return TaskListResponseEntity.fromJson(response);
+  }
+
+  // GET /reminders?pet_id= -> reminders ("My reminders" section)
+  static Future<ReminderListResponseEntity> getReminders({int? petId}) {
+    return RemindersRepo.getReminders(petId: petId);
   }
 
   // badges on the home header
