@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
 import 'package:smart_pet_care/common/utils/constants.dart';
 import 'package:smart_pet_care/pages/application/view/application.dart';
+import 'package:smart_pet_care/pages/coming_soon/view/coming_soon.dart';
 import 'package:smart_pet_care/pages/global.dart';
 import 'package:smart_pet_care/pages/phone_sign_in/view/phone_sign_in.dart';
 import 'package:smart_pet_care/pages/register/view/register.dart';
@@ -18,7 +19,26 @@ class AppPages {
       RouteEntity(path: AppRoutesNames.REGISTER, page: Register()),
       RouteEntity(path: AppRoutesNames.PHONE_SIGN_IN, page: PhoneSignIn()),
       RouteEntity(path: AppRoutesNames.APPLICATION, page: Application()),
-  
+      // TODO : replace with the real pages
+      RouteEntity(
+        path: AppRoutesNames.ADD_PET,
+        page: ComingSoon(title: "Add Pet", icon: Icons.pets),
+      ),
+      RouteEntity(
+        path: AppRoutesNames.ADD_REMINDER,
+        page: ComingSoon(title: "Add Reminder", icon: Icons.alarm_add),
+      ),
+      RouteEntity(
+        path: AppRoutesNames.CHAT,
+        page: ComingSoon(title: "Chat", icon: Icons.chat_bubble_outline),
+      ),
+      RouteEntity(
+        path: AppRoutesNames.NOTIFICATIONS,
+        page: ComingSoon(
+          title: "Notifications",
+          icon: Icons.notifications_none,
+        ),
+      ),
     ];
   }
 

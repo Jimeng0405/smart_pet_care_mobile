@@ -9,54 +9,54 @@ import 'package:smart_pet_care/common/widgets/button_widgets.dart';
 import 'package:smart_pet_care/common/widgets/image_widgets.dart';
 import 'package:smart_pet_care/main.dart';
 import 'package:smart_pet_care/pages/global.dart';
+import 'package:smart_pet_care/pages/home/view/home.dart';
 import 'package:smart_pet_care/pages/sign_in/repo/sign_in_repo.dart';
 
 var bottomTabs = <BottomNavigationBarItem>[
   BottomNavigationBarItem(
-    icon: _bottomContainer(imagePath: ImageRes.defualtImg),
-    // TODO : Home
-    activeIcon: _bottomContainer(
-      imagePath: ImageRes.defualtImg,
+    // Home : outline when not selected , filled when selected
+    icon: _bottomIcon(icon: Icons.home_outlined),
+    activeIcon: _bottomIcon(
+      icon: Icons.home_rounded,
       color: AppColors.primaryElement,
     ),
-
     label: "Home",
   ),
   BottomNavigationBarItem(
-    icon: _bottomContainer(imagePath: ImageRes.defualtImg),
+    icon: _bottomContainer(imagePath: ImageRes.defaultImg),
     // Search
     activeIcon: _bottomContainer(
-      imagePath: ImageRes.defualtImg,
+      imagePath: ImageRes.defaultImg,
       color: AppColors.primaryElement,
     ),
     backgroundColor: AppColors.primaryBackground,
     label: "Search",
   ),
   BottomNavigationBarItem(
-    icon: _bottomContainer(imagePath: ImageRes.defualtImg),
+    icon: _bottomContainer(imagePath: ImageRes.defaultImg),
     // TODO ; others
     activeIcon: _bottomContainer(
-      imagePath: ImageRes.defualtImg,
+      imagePath: ImageRes.defaultImg,
       color: AppColors.primaryElement,
     ),
     backgroundColor: AppColors.primaryBackground,
     label: "Play",
   ),
   BottomNavigationBarItem(
-    icon: _bottomContainer(imagePath: ImageRes.defualtImg),
+    icon: _bottomContainer(imagePath: ImageRes.defaultImg),
     // TODO : message
     activeIcon: _bottomContainer(
-      imagePath: ImageRes.defualtImg,
+      imagePath: ImageRes.defaultImg,
       color: AppColors.primaryElement,
     ),
     backgroundColor: AppColors.primaryBackground,
     label: "Message",
   ),
   BottomNavigationBarItem(
-    icon: _bottomContainer(imagePath: ImageRes.defualtImg),
+    icon: _bottomContainer(imagePath: ImageRes.defaultImg),
     // TODO : Profile
     activeIcon: _bottomContainer(
-      imagePath: ImageRes.defualtImg,
+      imagePath: ImageRes.defaultImg,
       color: AppColors.primaryElement,
     ),
     backgroundColor: AppColors.primaryBackground,
@@ -67,7 +67,7 @@ var bottomTabs = <BottomNavigationBarItem>[
 Widget _bottomContainer({
   double width = 15,
   double height = 15,
-  String imagePath = ImageRes.defualtImg,
+  String imagePath = ImageRes.defaultImg,
   Color color = AppColors.primaryFourthElementText,
 }) {
   return Container(
@@ -77,9 +77,77 @@ Widget _bottomContainer({
   );
 }
 
+// how long switching tabs animates (sliding background , label color , icon size)
+const Duration navBarAnimationDuration = Duration(milliseconds: 300);
+
+// light rounded background behind the selected tab , slides between tabs (see application.dart)
+Widget navBarIndicator() {
+  return Container(
+    decoration: BoxDecoration(
+      color: AppColors.primaryElement.withValues(alpha: 0.1),
+      borderRadius: BorderRadius.circular(24.r),
+    ),
+  );
+}
+
+// one tab of the floating nav bar
+// selected : primary color icon & label , icon slightly bigger
+Widget navBarItem({
+  required BottomNavigationBarItem item,
+  required bool selected,
+  required void Function() onTap,
+}) {
+  return GestureDetector(
+    onTap: onTap,
+    behavior: HitTestBehavior.opaque,
+    child: Padding(
+      padding: EdgeInsets.symmetric(vertical: 6.h),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // small pop when the tab becomes selected
+          AnimatedScale(
+            scale: selected ? 1.12 : 1.0,
+            duration: navBarAnimationDuration,
+            curve: Curves.easeInOut,
+            child: selected ? item.activeIcon : item.icon,
+          ),
+          SizedBox(height: 3.h),
+          // label color fades between grey and primary
+          AnimatedDefaultTextStyle(
+            duration: navBarAnimationDuration,
+            curve: Curves.easeInOut,
+            style: TextStyle(
+              fontSize: 11.sp,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
+              color: selected
+                  ? AppColors.primaryElement
+                  : AppColors.primaryThirdElementText,
+            ),
+            child: Text(
+              item.label ?? "",
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+// material icon version of _bottomContainer , for tabs without an image asset
+Widget _bottomIcon({
+  required IconData icon,
+  // same grey as the unselected label
+  Color color = AppColors.primaryThirdElementText,
+}) {
+  return Icon(icon, size: 24.sp, color: color);
+}
+
 Widget appScreen(int index) {
   List<Widget> screens = [
-    Center(child: Text('Home')),
+    const Home(),
     Center(child: Text('Search')),
     Center(child: Text('Play')),
     Center(child: Text('Message')),

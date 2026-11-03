@@ -10,4 +10,12 @@ class AppRoutesNames {
   static const String APPLICATION = "/application";
 
   static const String HOME = "/home";
+
+  static const String ADD_PET = "/addPet";
+
+  static const String ADD_REMINDER = "/addReminder";
+
+  static const String CHAT = "/chat";
+
+  static const String NOTIFICATIONS = "/notifications";
 }

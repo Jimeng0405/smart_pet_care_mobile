@@ -21,7 +21,7 @@ Widget searchBar() {
           children: [
             Container(
               margin: EdgeInsets.only(left: 17),
-              child: appImage(imagePath: ImageRes.defualtImg),
+              child: appImage(imagePath: ImageRes.defaultImg),
               // TODO : Search
             ),
             Container(
@@ -45,7 +45,7 @@ Widget searchBar() {
           decoration: appBoxShadow(
             boxBorder: Border.all(color: AppColors.primaryElement),
           ),
-          child: appImage(imagePath: ImageRes.defualtImg),
+          child: appImage(imagePath: ImageRes.defaultImg),
           // TODO : Search
         ),
       ),

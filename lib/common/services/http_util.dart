@@ -24,9 +24,10 @@ class HttpUtil {
       baseUrl: AppConstants.SERVER_API_URI,
       //connectTimeout = connecting to the server; receiveTimeout = waiting for response data.
       // The maximum time allowed for establishing a connection to the server.
-      connectTimeout: const Duration(seconds: 5),
+      connectTimeout: const Duration(seconds: 10),
       //This limits how long Dio waits to receive data from the server.
-      receiveTimeout: const Duration(seconds: 5),
+      // the first sign in after a server restart is slower (the server downloads google's keys)
+      receiveTimeout: const Duration(seconds: 15),
       // Headers provide extra information about the request. Accept: the response format your app prefers. Authorization: credentials used to authenticate a request.
       headers: {},
       // This sets the default format of the request body.
@@ -76,6 +77,26 @@ class HttpUtil {
     if (kDebugMode) {
       print(response.data["msg"]);
     }
+    return response.data;
+  }
+
+  Future get(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+  }) async {
+    Options requestOptions = options ?? Options();
+    requestOptions.headers = requestOptions.headers ?? {};
+
+    Map<String, dynamic>? authorization = await getAuthorizationHeader();
+    if (authorization != null) {
+      requestOptions.headers!.addAll(authorization);
+    }
+    var response = await dio.get(
+      path,
+      queryParameters: queryParameters,
+      options: requestOptions,
+    );
     return response.data;
   }
 }
