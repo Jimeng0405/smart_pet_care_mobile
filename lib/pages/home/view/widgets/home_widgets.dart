@@ -452,7 +452,9 @@ const int _homeReminderCount = 5;
 Widget myRemindersSection({
   required List<ReminderItem> reminders,
   required bool isLoading,
-  required void Function(ReminderItem reminder) onTap,
+  // slide "Edit" : the form , marking done is on Today's tasks
+  required void Function(ReminderItem reminder) onEdit,
+  required void Function(ReminderItem reminder) onDelete,
   required void Function() onSeeAll,
 }) {
   Widget content;
@@ -461,17 +463,21 @@ Widget myRemindersSection({
   } else if (reminders.isEmpty) {
     content = _sectionMessage(
       child: text14Normal(
-        text: "No reminders yet. Tap Add reminder to create one.",
+        text: "No upcoming reminders. Tap Add reminder to create one.",
       ),
     );
   } else {
-    content = tileCard([
+    content = cardList([
       for (var reminder in reminders.take(_homeReminderCount))
-        reminderTile(
-          reminder: reminder,
-          // home already shows one pet
-          showPet: false,
-          onTap: () => onTap(reminder),
+        swipeCard(
+          key: ValueKey("reminder-${reminder.id}"),
+          onEdit: () => onEdit(reminder),
+          onDelete: () => onDelete(reminder),
+          child: reminderTile(
+            reminder: reminder,
+            // home already shows one pet
+            showPet: false,
+          ),
         ),
     ]);
   }
@@ -496,11 +502,13 @@ Widget todayTasksSection({
   required bool isLoading,
   required String? errorMsg,
   required void Function(TaskItem task) onToggle,
-  required void Function(TaskItem task) onLongPress,
+  // slide "Edit" : the form of its reminder
+  required void Function(TaskItem task) onEdit,
+  required void Function(TaskItem task) onDelete,
   required void Function() onRetry,
 }) {
-  // skipped counts as handled
-  int doneCount = tasks.where((t) => t.isClosed).length;
+  // done tasks are dropped on refresh , so count what is still left
+  int leftCount = tasks.where((t) => !t.isClosed).length;
 
   Widget content;
   if (isLoading && tasks.isEmpty) {
@@ -517,23 +525,15 @@ Widget todayTasksSection({
   } else if (tasks.isEmpty) {
     content = _sectionMessage(child: text14Normal(text: "Nothing due today"));
   } else {
-    content = Container(
-      margin: EdgeInsets.symmetric(horizontal: 20.w),
-      decoration: appBoxShadow(color: AppColors.primaryBackground),
-      child: Column(
-        children: [
-          for (int i = 0; i < tasks.length; i++) ...[
-            if (i > 0)
-              Divider(
-                height: 1,
-                indent: 56.w,
-                color: AppColors.primarySecondaryBackground,
-              ),
-            _taskTile(tasks[i], onToggle, onLongPress),
-          ],
-        ],
-      ),
-    );
+    content = cardList([
+      for (var task in tasks)
+        swipeCard(
+          key: ValueKey("task-${task.id}"),
+          onEdit: () => onEdit(task),
+          onDelete: () => onDelete(task),
+          child: _taskTile(task, onToggle),
+        ),
+    ]);
   }
 
   return Column(
@@ -541,19 +541,19 @@ Widget todayTasksSection({
     children: [
       _sectionTitle(
         "Today's tasks",
-        trailing: tasks.isEmpty ? null : "$doneCount/${tasks.length} done",
+        trailing: tasks.isEmpty
+            ? null
+            : leftCount == 0
+            ? "All done"
+            : "$leftCount left",
       ),
       content,
     ],
   );
 }
 
-// tap : tick / untick , long press : skip , snooze , reschedule ...
-Widget _taskTile(
-  TaskItem task,
-  void Function(TaskItem task) onToggle,
-  void Function(TaskItem task) onLongPress,
-) {
+// circle : tick / untick , edit only from the slide "Edit" button
+Widget _taskTile(TaskItem task, void Function(TaskItem task) onToggle) {
   DateTime? due = task.dueAtLocal;
   Color titleColor = task.overdue
       ? AppColors.primaryElementError
@@ -568,80 +568,67 @@ Widget _taskTile(
     timeText = day == "Today" ? formatTime(due) : "$day · ${formatTime(due)}";
   }
 
-  return InkWell(
-    onTap: () => onToggle(task),
-    onLongPress: () => onLongPress(task),
-    child: Padding(
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
-      child: Row(
-        children: [
-          Checkbox(
-            value: task.done,
-            onChanged: (_) => onToggle(task),
-            activeColor: AppColors.primaryElement,
-            side: BorderSide(
-              color: task.overdue
-                  ? AppColors.primaryElementError
-                  : AppColors.primaryThirdElementText,
-              width: 1.5,
-            ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(4.r),
-            ),
-          ),
-          SizedBox(width: 4.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  task.title ?? "",
-                  style: TextStyle(
-                    fontSize: 15.sp,
-                    fontWeight: FontWeight.w500,
-                    color: titleColor,
-                    decoration: task.done ? TextDecoration.lineThrough : null,
-                    decorationColor: AppColors.primaryThirdElementText,
-                  ),
+  return Padding(
+    padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
+    child: Row(
+      children: [
+        doneCircle(
+          done: task.done,
+          overdue: task.overdue,
+          onTap: () => onToggle(task),
+        ),
+        SizedBox(width: 4.w),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                task.title ?? "",
+                style: TextStyle(
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.w500,
+                  color: titleColor,
+                  decoration: task.done ? TextDecoration.lineThrough : null,
+                  decorationColor: AppColors.primaryThirdElementText,
                 ),
-                SizedBox(height: 2.h),
-                Row(
-                  children: [
-                    Icon(
-                      reminderTypeIcon(task.type),
-                      size: 13.sp,
-                      color: task.overdue
-                          ? AppColors.primaryElementError
-                          : AppColors.primaryThirdElementText,
-                    ),
-                    SizedBox(width: 4.w),
-                    Flexible(
-                      child: Text(
-                        timeText,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12.sp,
-                          color: task.overdue
-                              ? AppColors.primaryElementError
-                              : AppColors.primarySecondaryElementText,
-                        ),
+              ),
+              SizedBox(height: 2.h),
+              Row(
+                children: [
+                  Icon(
+                    reminderTypeIcon(task.type),
+                    size: 13.sp,
+                    color: task.overdue
+                        ? AppColors.primaryElementError
+                        : AppColors.primaryThirdElementText,
+                  ),
+                  SizedBox(width: 4.w),
+                  Flexible(
+                    child: Text(
+                      timeText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: task.overdue
+                            ? AppColors.primaryElementError
+                            : AppColors.primarySecondaryElementText,
                       ),
                     ),
-                  ],
-                ),
-              ],
-            ),
+                  ),
+                ],
+              ),
+            ],
           ),
-          if (task.overdue || task.skipped)
-            Padding(
-              padding: EdgeInsets.only(right: 8.w),
-              child: task.overdue
-                  ? statusBadge("Overdue", AppColors.primaryElementError)
-                  : statusBadge("Skipped", AppColors.primaryThirdElementText),
-            ),
-        ],
-      ),
+        ),
+        if (task.overdue || task.skipped)
+          Padding(
+            padding: EdgeInsets.only(right: 8.w),
+            child: task.overdue
+                ? statusBadge("Overdue", AppColors.primaryElementError)
+                : statusBadge("Skipped", AppColors.primaryThirdElementText),
+          ),
+      ],
     ),
   );
 }

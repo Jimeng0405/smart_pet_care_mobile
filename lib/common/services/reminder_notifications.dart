@@ -17,7 +17,7 @@ import 'package:timezone/timezone.dart' as tz;
 // Local notifications for reminders.
 // The next 14 days of occurrences are scheduled on the phone itself ,
 // so they still fire at the right time when the phone is offline.
-// Call sync() after anything changes (add , edit , delete , done , skip , reschedule).
+// Call sync() after anything changes (add , edit , delete , done).
 class ReminderNotifications {
   static final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
@@ -25,11 +25,9 @@ class ReminderNotifications {
   static const String _channelId = "reminders";
   static const String _categoryId = "reminder";
   static const String _actionDone = "done";
-  static const String _actionSnooze10 = "snooze_10";
-  static const String _actionSnooze30 = "snooze_30";
 
   // how far ahead to schedule , and at most how many
-  // (iOS only keeps 64 pending notifications , leave room for snoozes)
+  // (iOS only keeps 64 pending notifications)
   static const int _scheduleDays = 14;
   static const int _maxScheduled = 50;
 
@@ -67,16 +65,6 @@ class ReminderNotifications {
                 DarwinNotificationAction.plain(
                   _actionDone,
                   "Done",
-                  options: {DarwinNotificationActionOption.foreground},
-                ),
-                DarwinNotificationAction.plain(
-                  _actionSnooze10,
-                  "Snooze 10 min",
-                  options: {DarwinNotificationActionOption.foreground},
-                ),
-                DarwinNotificationAction.plain(
-                  _actionSnooze30,
-                  "Snooze 30 min",
                   options: {DarwinNotificationActionOption.foreground},
                 ),
               ],
@@ -145,15 +133,10 @@ class ReminderNotifications {
     }
 
     try {
-      Map<String, TaskItem> byKey = {for (var t in occurrences) _key(t): t};
-
-      // drop the old schedule , and snoozes of occurrences that are done now
+      // drop the old schedule (also old snoozes , snooze was removed)
       for (var pending in await _plugin.pendingNotificationRequests()) {
-        Map<String, dynamic>? payload = _decode(pending.payload);
-        if (payload == null) continue;
-        bool isSnooze = payload["snooze"] == true;
-        bool closed = byKey[payload["key"]]?.isClosed ?? false;
-        if (!isSnooze || closed) await _plugin.cancel(id: pending.id);
+        if (_decode(pending.payload) == null) continue;
+        await _plugin.cancel(id: pending.id);
       }
 
       AndroidScheduleMode mode = await _scheduleMode();
@@ -166,19 +149,6 @@ class ReminderNotifications {
       }
     } catch (e) {
       debugPrint("Reminder notifications sync error: $e");
-    }
-  }
-
-  // remind again in a few minutes , returns false when notifications are not available
-  static Future<bool> snooze(TaskItem task, int minutes) async {
-    if (!_ready) return false;
-    try {
-      DateTime when = DateTime.now().add(Duration(minutes: minutes));
-      await _schedule(task, when, await _scheduleMode(), snooze: true);
-      return true;
-    } catch (e) {
-      debugPrint("Snooze error: $e");
-      return false;
     }
   }
 
@@ -195,9 +165,8 @@ class ReminderNotifications {
   static Future<void> _schedule(
     TaskItem task,
     DateTime when,
-    AndroidScheduleMode mode, {
-    bool snooze = false,
-  }) async {
+    AndroidScheduleMode mode,
+  ) async {
     String key = _key(task);
     String? detail = reminderDetail(
       type: task.type,
@@ -207,7 +176,7 @@ class ReminderNotifications {
     );
 
     await _plugin.zonedSchedule(
-      id: _notificationId(snooze ? "snooze-$key" : key),
+      id: _notificationId(key),
       scheduledDate: tz.TZDateTime.from(when, tz.local),
       notificationDetails: _details(),
       androidScheduleMode: mode,
@@ -216,7 +185,6 @@ class ReminderNotifications {
       body: [task.pet_name, detail].whereType<String>().join(" · "),
       payload: jsonEncode({
         "key": key,
-        "snooze": snooze,
         "reminder_id": task.reminder_id,
         "scheduled_for": task.logScheduledFor,
         "due_at": task.due_at,
@@ -244,16 +212,6 @@ class ReminderNotifications {
           AndroidNotificationAction(
             _actionDone,
             "Done",
-            showsUserInterface: true,
-          ),
-          AndroidNotificationAction(
-            _actionSnooze10,
-            "Snooze 10 min",
-            showsUserInterface: true,
-          ),
-          AndroidNotificationAction(
-            _actionSnooze30,
-            "Snooze 30 min",
             showsUserInterface: true,
           ),
         ],
@@ -299,13 +257,6 @@ class ReminderNotifications {
           sync();
         } catch (e) {
           toastInfo(msg: "Could not update the reminder. Please try again");
-        }
-        break;
-      case _actionSnooze10:
-      case _actionSnooze30:
-        int minutes = response.actionId == _actionSnooze10 ? 10 : 30;
-        if (await snooze(task, minutes)) {
-          toastInfo(msg: "Snoozed for $minutes min");
         }
         break;
       default:

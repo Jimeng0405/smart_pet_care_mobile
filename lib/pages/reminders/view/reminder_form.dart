@@ -165,7 +165,7 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
                     child: TextButton.icon(
                       onPressed: state.isSaving
                           ? null
-                          : () => _controller.delete(context, ref),
+                          : () => _controller.delete(ref),
                       icon: const Icon(
                         Icons.delete_outline,
                         color: AppColors.primaryElementError,
@@ -227,7 +227,7 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
           selectChip(
             label: "All pets",
             selected: state.petIds.length == state.pets.length,
-            onTap: notifier.selectAllPets,
+            onTap: notifier.toggleAllPets,
           ),
       ]);
     }
@@ -357,9 +357,9 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
   ) async {
     DateTime today = dateOnly(DateTime.now());
     DateTime start = dateOnly(state.startAt);
-    DateTime? date = await showDatePicker(
-      context: context,
-      initialDate: state.startAt,
+    DateTime? date = await showDateCalendar(
+      context,
+      initial: state.startAt,
       // editing an old reminder keeps its start date pickable
       firstDate: start.isBefore(today) ? start : today,
       lastDate: DateTime(today.year + 2, today.month, today.day),
@@ -371,10 +371,8 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
     ReminderFormState state,
     ReminderFormNotifier notifier,
   ) async {
-    TimeOfDay? time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(state.startAt),
-    );
+    // scroll wheels instead of the clock face
+    TimeOfDay? time = await showTimeWheel(context, initial: state.startAt);
     if (time != null) notifier.onTimeChange(time.hour, time.minute);
   }
 
@@ -383,13 +381,12 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
     ReminderFormNotifier notifier,
   ) async {
     DateTime start = dateOnly(state.startAt);
-    DateTime? date = await showDatePicker(
-      context: context,
-      initialDate:
+    DateTime? date = await showDateCalendar(
+      context,
+      initial:
           state.endDate ?? DateTime(start.year, start.month + 1, start.day),
       firstDate: start,
       lastDate: DateTime(start.year + 5, start.month, start.day),
-      helpText: "Last day",
     );
     if (date != null) notifier.onEndDateChange(date);
   }

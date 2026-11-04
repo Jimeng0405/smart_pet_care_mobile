@@ -200,6 +200,19 @@ void main() {
       expect(container.read(reminderFormProvider).repeatDays, isNotEmpty);
     });
 
+    test('All pets selects every pet , pressing again unselects them', () {
+      container.read(reminderFormProvider.notifier).state = container
+          .read(reminderFormProvider)
+          .copyWith(
+            pets: [PetItem(id: 1), PetItem(id: 2), PetItem(id: 3)],
+            petIds: {2},
+          );
+      form.toggleAllPets();
+      expect(container.read(reminderFormProvider).petIds, {1, 2, 3});
+      form.toggleAllPets();
+      expect(container.read(reminderFormProvider).petIds, isEmpty);
+    });
+
     test('toReminder only sends the fields of the chosen type / repeat', () {
       form.togglePet(1);
       form.onTitleChange("  Pill  ");

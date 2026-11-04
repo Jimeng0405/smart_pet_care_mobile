@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:smart_pet_care/common/services/reminder_notifications.dart';
 import 'package:smart_pet_care/common/widgets/popup_messages.dart';
@@ -55,15 +54,10 @@ class ReminderFormController {
     }
   }
 
-  Future<void> delete(BuildContext context, WidgetRef ref) async {
+  Future<void> delete(WidgetRef ref) async {
     final reminder = ref.read(reminderFormProvider).editing;
     if (reminder == null) return;
-    bool deleted = await ReminderActions.deleteReminder(
-      context,
-      reminder.id!,
-      reminder.title ?? "this reminder",
-      reminder.pet_name,
-    );
+    bool deleted = await ReminderActions.deleteReminder(reminder.id!);
     if (deleted) navKey.currentState?.pop(true);
   }
 

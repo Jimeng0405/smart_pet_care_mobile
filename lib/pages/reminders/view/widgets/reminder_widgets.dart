@@ -1,5 +1,7 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/utils/date_format.dart';
@@ -78,6 +80,150 @@ Widget statusBadge(String text, Color color) {
         fontSize: 11.sp,
         fontWeight: FontWeight.w600,
         color: color,
+      ),
+    ),
+  );
+}
+
+// round tick on the left of a task , like the iOS Reminders app
+// done : filled ring with a dot , not done : empty ring
+Widget doneCircle({
+  required bool done,
+  required void Function() onTap,
+  bool overdue = false,
+}) {
+  Color color = done
+      ? AppColors.primaryElement
+      : overdue
+      ? AppColors.primaryElementError
+      : AppColors.primaryThirdElementText;
+  return GestureDetector(
+    onTap: onTap,
+    // the whole 40 x 40 area is tappable , not only the ring
+    behavior: HitTestBehavior.opaque,
+    child: SizedBox(
+      width: 40.w,
+      height: 40.w,
+      child: Center(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          width: 22.w,
+          height: 22.w,
+          padding: EdgeInsets.all(3.w),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: color, width: 1.5),
+          ),
+          child: done
+              ? Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: color,
+                  ),
+                )
+              : null,
+        ),
+      ),
+    ),
+  );
+}
+
+// cards stacked with a gap , each one slides on its own (see swipeCard)
+Widget cardList(List<Widget> cards) {
+  return Padding(
+    padding: EdgeInsets.symmetric(horizontal: 20.w),
+    child: Column(
+      children: [
+        for (int i = 0; i < cards.length; i++) ...[
+          if (i > 0) SizedBox(height: 10.h),
+          cards[i],
+        ],
+      ],
+    ),
+  );
+}
+
+// one rounded card , slide left : the whole card moves and shows
+// Edit + Delete (red) as their own rounded buttons beside it
+Widget swipeCard({
+  required Key key,
+  required Widget child,
+  required void Function() onEdit,
+  required void Function() onDelete,
+}) {
+  return Slidable(
+    key: key,
+    endActionPane: ActionPane(
+      // the buttons come in with the card instead of being uncovered
+      motion: const ScrollMotion(),
+      extentRatio: 0.42,
+      children: [
+        _swipeButton(
+          icon: Icons.edit_outlined,
+          label: "Edit",
+          color: AppColors.primaryThirdElementText,
+          onTap: onEdit,
+        ),
+        _swipeButton(
+          icon: Icons.delete_outline,
+          label: "Delete",
+          color: AppColors.primaryElementError,
+          onTap: onDelete,
+        ),
+      ],
+    ),
+    child: plainCard(child),
+  );
+}
+
+// one white rounded card , for a list made with cardList
+Widget plainCard(Widget child) {
+  return Container(
+    width: double.infinity,
+    decoration: appBoxShadow(color: AppColors.primaryBackground),
+    clipBehavior: Clip.antiAlias,
+    child: child,
+  );
+}
+
+// the left gap keeps each button apart from the card and from each other
+Widget _swipeButton({
+  required IconData icon,
+  required String label,
+  required Color color,
+  required void Function() onTap,
+}) {
+  return Expanded(
+    child: Padding(
+      padding: EdgeInsets.only(left: 8.w),
+      // Builder : a context under the Slidable , to close it
+      child: Builder(
+        builder: (context) => Material(
+          color: color,
+          borderRadius: BorderRadius.circular(15.r),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () {
+              Slidable.of(context)?.close();
+              onTap();
+            },
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, color: AppColors.primaryElementText, size: 20.sp),
+                SizedBox(height: 4.h),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primaryElementText,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     ),
   );
@@ -166,17 +312,38 @@ Widget viewToggle({
   required bool showCalendar,
   required void Function(bool showCalendar) onChange,
 }) {
-  Widget option(String label, IconData icon, bool selected, bool value) {
+  return segmentedToggle(
+    options: const [
+      ("List", Icons.view_list_outlined),
+      ("Calendar", Icons.calendar_month_outlined),
+    ],
+    selected: showCalendar ? 1 : 0,
+    onChange: (index) => onChange(index == 1),
+  );
+}
+
+// grey pill with one white segment for the selected option
+// used by List | Calendar and History's Completed | Deleted
+Widget segmentedToggle({
+  required List<(String label, IconData icon)> options,
+  required int selected,
+  required void Function(int index) onChange,
+}) {
+  Widget option(int index) {
+    bool isSelected = index == selected;
+    var (label, icon) = options[index];
     return Expanded(
       child: GestureDetector(
-        onTap: () => onChange(value),
+        onTap: () => onChange(index),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           padding: EdgeInsets.symmetric(vertical: 8.h),
           decoration: BoxDecoration(
-            color: selected ? AppColors.primaryBackground : Colors.transparent,
+            color: isSelected
+                ? AppColors.primaryBackground
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(10.r),
-            boxShadow: selected
+            boxShadow: isSelected
                 ? [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.06),
@@ -191,7 +358,7 @@ Widget viewToggle({
               Icon(
                 icon,
                 size: 18.sp,
-                color: selected
+                color: isSelected
                     ? AppColors.primaryElement
                     : AppColors.primaryThirdElementText,
               ),
@@ -200,8 +367,8 @@ Widget viewToggle({
                 label,
                 style: TextStyle(
                   fontSize: 14.sp,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
-                  color: selected
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                  color: isSelected
                       ? AppColors.primaryText
                       : AppColors.primarySecondaryElementText,
                 ),
@@ -220,12 +387,7 @@ Widget viewToggle({
       color: AppColors.primaryFourthElementText.withValues(alpha: 0.35),
       borderRadius: BorderRadius.circular(12.r),
     ),
-    child: Row(
-      children: [
-        option("List", Icons.view_list_outlined, !showCalendar, false),
-        option("Calendar", Icons.calendar_month_outlined, showCalendar, true),
-      ],
-    ),
+    child: Row(children: [for (int i = 0; i < options.length; i++) option(i)]),
   );
 }
 
@@ -234,11 +396,8 @@ Widget viewToggle({
 // ----------------------------------------------------------------------------
 
 // one reminder (the schedule) : type icon , title , repeat , next due time
-Widget reminderTile({
-  required ReminderItem reminder,
-  required void Function() onTap,
-  bool showPet = true,
-}) {
+// edit only from the slide "Edit" button , tapping the tile does nothing
+Widget reminderTile({required ReminderItem reminder, bool showPet = true}) {
   DateTime? next = reminder.nextDueLocal;
   bool overdue = next != null && next.isBefore(DateTime.now());
   String? detail = reminderDetail(
@@ -248,69 +407,67 @@ Widget reminderTile({
     notes: reminder.notes,
   );
 
-  return InkWell(
-    onTap: onTap,
-    child: Padding(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          reminderTypeAvatar(reminder.type),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  reminder.title ?? "",
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 15.sp,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.primaryText,
-                  ),
+  return Padding(
+    padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        reminderTypeAvatar(reminder.type),
+        SizedBox(width: 12.w),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                reminder.title ?? "",
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.primaryText,
                 ),
+              ),
+              SizedBox(height: 2.h),
+              _smallText(
+                [
+                  if (showPet) reminder.pet_name,
+                  repeatText(reminder),
+                ].whereType<String>().join(" · "),
+              ),
+              if (detail != null) ...[
                 SizedBox(height: 2.h),
-                _smallText(
-                  [
-                    if (showPet) reminder.pet_name,
-                    repeatText(reminder),
-                  ].whereType<String>().join(" · "),
-                ),
-                if (detail != null) ...[
-                  SizedBox(height: 2.h),
-                  _smallText(detail, color: AppColors.primaryThirdElementText),
-                ],
-                SizedBox(height: 6.h),
-                next == null
-                    ? statusBadge(
-                        "Nothing coming up",
-                        AppColors.primaryThirdElementText,
-                      )
-                    : statusBadge(
-                        overdue
-                            ? "Overdue · ${formatDayTime(next)}"
-                            : "Next · ${formatDayTime(next)}",
-                        overdue
-                            ? AppColors.primaryElementError
-                            : AppColors.primaryElement,
-                      ),
+                _smallText(detail, color: AppColors.primaryThirdElementText),
               ],
-            ),
+              SizedBox(height: 6.h),
+              next == null
+                  ? statusBadge(
+                      "Nothing coming up",
+                      AppColors.primaryThirdElementText,
+                    )
+                  : statusBadge(
+                      overdue
+                          ? "Overdue · ${formatDayTime(next)}"
+                          : "Next · ${formatDayTime(next)}",
+                      overdue
+                          ? AppColors.primaryElementError
+                          : AppColors.primaryElement,
+                    ),
+            ],
           ),
-          Icon(Icons.more_vert, color: AppColors.primaryThirdElementText),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 }
 
 // one occurrence (one due time) : status icon , time , title , pet
 // subtitle / badge replace the default ones (history shows when it was done)
+// onToggle : shows the done circle instead of the type icon
 Widget occurrenceTile({
   required TaskItem task,
   void Function()? onTap,
+  void Function()? onToggle,
   bool showPet = true,
   String? subtitle,
   Widget? badge,
@@ -334,30 +491,38 @@ Widget occurrenceTile({
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
       child: Row(
         children: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              reminderTypeAvatar(task.type, color: color),
-              if (task.done || task.skipped)
-                Positioned(
-                  right: -2.w,
-                  bottom: -2.w,
-                  child: Container(
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.primaryBackground,
-                    ),
-                    child: Icon(
-                      task.done ? Icons.check_circle : Icons.remove_circle,
-                      size: 16.sp,
-                      color: task.done
-                          ? AppColors.primaryElementStatus
-                          : AppColors.primaryThirdElementText,
+          if (onToggle != null)
+            // checked for old skipped ones too , tapping undoes them
+            doneCircle(
+              done: task.isClosed,
+              overdue: task.overdue,
+              onTap: onToggle,
+            )
+          else
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                reminderTypeAvatar(task.type, color: color),
+                if (task.done || task.skipped)
+                  Positioned(
+                    right: -2.w,
+                    bottom: -2.w,
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: AppColors.primaryBackground,
+                      ),
+                      child: Icon(
+                        task.done ? Icons.check_circle : Icons.remove_circle,
+                        size: 16.sp,
+                        color: task.done
+                            ? AppColors.primaryElementStatus
+                            : AppColors.primaryThirdElementText,
+                      ),
                     ),
                   ),
-                ),
-            ],
-          ),
+              ],
+            ),
           SizedBox(width: 12.w),
           Expanded(
             child: Column(
@@ -461,28 +626,6 @@ Widget deletedReminderTile(ReminderItem reminder) {
             ],
           ),
         ),
-      ],
-    ),
-  );
-}
-
-// white card with thin dividers between the tiles
-Widget tileCard(List<Widget> tiles) {
-  return Container(
-    margin: EdgeInsets.symmetric(horizontal: 20.w),
-    decoration: appBoxShadow(color: AppColors.primaryBackground),
-    clipBehavior: Clip.antiAlias,
-    child: Column(
-      children: [
-        for (int i = 0; i < tiles.length; i++) ...[
-          if (i > 0)
-            Divider(
-              height: 1,
-              indent: 66.w,
-              color: AppColors.primarySecondaryBackground,
-            ),
-          tiles[i],
-        ],
       ],
     ),
   );
@@ -664,163 +807,6 @@ Widget monthCalendar({
 }
 
 // ----------------------------------------------------------------------------
-// action sheet
-// ----------------------------------------------------------------------------
-
-// everything the user can do from the sheet
-enum ReminderAction {
-  done,
-  undo,
-  skip,
-  snooze10,
-  snooze30,
-  reschedule,
-  edit,
-  delete,
-}
-
-// bottom sheet for one occurrence and / or its reminder
-// task : the occurrence (null = the reminder has nothing coming up)
-Future<ReminderAction?> showReminderActionSheet(
-  BuildContext context, {
-  required String title,
-  required String? subtitle,
-  required String? type,
-  TaskItem? task,
-  bool canEdit = true,
-}) {
-  Widget item(
-    BuildContext sheetContext,
-    IconData icon,
-    String label,
-    ReminderAction action, {
-    Color color = AppColors.primaryText,
-  }) {
-    return ListTile(
-      leading: Icon(icon, color: color),
-      title: Text(
-        label,
-        style: TextStyle(fontSize: 15.sp, color: color),
-      ),
-      dense: true,
-      onTap: () => Navigator.of(sheetContext).pop(action),
-    );
-  }
-
-  return showModalBottomSheet<ReminderAction>(
-    context: context,
-    backgroundColor: AppColors.primaryBackground,
-    isScrollControlled: true,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-    ),
-    builder: (sheetContext) {
-      bool waiting = task != null && !task.isClosed;
-      return SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: 12.h),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // drag handle
-                Container(
-                  width: 36.w,
-                  height: 4.h,
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryFourthElementText,
-                    borderRadius: BorderRadius.circular(2.r),
-                  ),
-                ),
-                ListTile(
-                  leading: reminderTypeAvatar(type),
-                  title: Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primaryText,
-                    ),
-                  ),
-                  subtitle: subtitle == null ? null : Text(subtitle),
-                ),
-                const Divider(height: 1),
-                if (waiting) ...[
-                  item(
-                    sheetContext,
-                    Icons.check_circle_outline,
-                    "Mark as done",
-                    ReminderAction.done,
-                    color: AppColors.primaryElementStatus,
-                  ),
-                  item(
-                    sheetContext,
-                    Icons.skip_next_outlined,
-                    "Skip this time",
-                    ReminderAction.skip,
-                  ),
-                  if (_canSnooze(task)) ...[
-                    item(
-                      sheetContext,
-                      Icons.snooze,
-                      "Snooze 10 min",
-                      ReminderAction.snooze10,
-                    ),
-                    item(
-                      sheetContext,
-                      Icons.snooze,
-                      "Snooze 30 min",
-                      ReminderAction.snooze30,
-                    ),
-                  ],
-                  item(
-                    sheetContext,
-                    Icons.schedule,
-                    "Reschedule this time",
-                    ReminderAction.reschedule,
-                  ),
-                ],
-                if (task != null && task.isClosed)
-                  item(
-                    sheetContext,
-                    Icons.undo,
-                    task.done ? "Mark as not done" : "Undo skip",
-                    ReminderAction.undo,
-                  ),
-                if (canEdit) ...[
-                  item(
-                    sheetContext,
-                    Icons.edit_outlined,
-                    "Edit reminder",
-                    ReminderAction.edit,
-                  ),
-                  item(
-                    sheetContext,
-                    Icons.delete_outline,
-                    "Delete reminder",
-                    ReminderAction.delete,
-                    color: AppColors.primaryElementError,
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-      );
-    },
-  );
-}
-
-// snoozing something due tomorrow or missed last week makes no sense
-// only offer it from an hour before until a day after it was due
-bool _canSnooze(TaskItem task) {
-  DateTime? due = task.dueAtLocal;
-  if (due == null) return false;
-  Duration untilDue = due.difference(DateTime.now());
-  return untilDue.inMinutes <= 60 && untilDue.inHours > -24;
-}
-
-// ----------------------------------------------------------------------------
 // form pieces
 // ----------------------------------------------------------------------------
 
@@ -875,6 +861,184 @@ Widget formTextField({
         border: InputBorder.none,
       ),
     ),
+  );
+}
+
+// the picked date on top + the calendar , without the "Select date" text of showDatePicker
+// returns null when the user cancels or taps outside
+Future<DateTime?> showDateCalendar(
+  BuildContext context, {
+  required DateTime initial,
+  required DateTime firstDate,
+  required DateTime lastDate,
+}) {
+  // the calendar only changes this , Done returns it
+  DateTime picked = dateOnly(initial);
+
+  return showDialog<DateTime>(
+    context: context,
+    // StatefulBuilder : the date on top follows the tapped day
+    builder: (dialogContext) => StatefulBuilder(
+      builder: (dialogContext, setDialogState) {
+        return Dialog(
+          backgroundColor: AppColors.primaryBackground,
+          surfaceTintColor: Colors.transparent,
+          insetPadding: EdgeInsets.symmetric(horizontal: 20.w),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20.r),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // exp : Wed, 4 Nov 2026
+              Padding(
+                padding: EdgeInsets.fromLTRB(24.w, 20.h, 24.w, 4.h),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Text(
+                    formatFullDate(picked),
+                    style: TextStyle(
+                      fontSize: 22.sp,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primaryText,
+                    ),
+                  ),
+                ),
+              ),
+              // CalendarDatePicker needs a fixed height (month header + 6 week rows)
+              SizedBox(
+                height: 360,
+                child: CalendarDatePicker(
+                  initialDate: picked,
+                  firstDate: firstDate,
+                  lastDate: lastDate,
+                  onDateChanged: (value) =>
+                      setDialogState(() => picked = value),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(8.w, 0, 8.w, 8.h),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(),
+                      child: Text(
+                        "Cancel",
+                        style: TextStyle(
+                          fontSize: 15.sp,
+                          color: AppColors.primarySecondaryElementText,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(picked),
+                      child: Text(
+                        "Done",
+                        style: TextStyle(
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primaryElement,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    ),
+  );
+}
+
+// time as scroll wheels (hour , minute , AM / PM) in a bottom sheet
+// returns null when the user cancels or closes it
+Future<TimeOfDay?> showTimeWheel(
+  BuildContext context, {
+  required DateTime initial,
+  String title = "Time",
+}) {
+  // the wheel only changes this , Done returns it
+  DateTime picked = initial;
+
+  Widget headerButton(
+    String label,
+    void Function() onTap, {
+    bool bold = false,
+  }) {
+    return TextButton(
+      onPressed: onTap,
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 15.sp,
+          fontWeight: bold ? FontWeight.w600 : FontWeight.normal,
+          color: bold
+              ? AppColors.primaryElement
+              : AppColors.primarySecondaryElementText,
+        ),
+      ),
+    );
+  }
+
+  return showModalBottomSheet<TimeOfDay>(
+    context: context,
+    backgroundColor: AppColors.primaryBackground,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+    ),
+    builder: (sheetContext) {
+      return SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Cancel · Time · Done
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+              child: Row(
+                children: [
+                  headerButton(
+                    "Cancel",
+                    () => Navigator.of(sheetContext).pop(),
+                  ),
+                  Expanded(
+                    child: Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primaryText,
+                      ),
+                    ),
+                  ),
+                  headerButton(
+                    "Done",
+                    () =>
+                        Navigator.of(sheetContext)
+                            .pop(TimeOfDay.fromDateTime(picked)),
+                    bold: true,
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            SizedBox(
+              height: 216.h,
+              child: CupertinoDatePicker(
+                mode: CupertinoDatePickerMode.time,
+                initialDateTime: initial,
+                // follows the phone's 12 / 24 hour setting
+                use24hFormat: MediaQuery.of(sheetContext).alwaysUse24HourFormat,
+                onDateTimeChanged: (value) => picked = value,
+              ),
+            ),
+          ],
+        ),
+      );
+    },
   );
 }
 

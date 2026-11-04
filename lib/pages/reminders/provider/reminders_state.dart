@@ -20,6 +20,9 @@ class RemindersState {
   final DateTime selectedDay;
   // every occurrence in the weeks shown by the month grid
   final List<TaskItem> occurrences;
+  // ids of the occurrences that were already done / skipped when the month loaded
+  // they are hidden from the day list , a tick made now stays visible until a refresh
+  final Set<String> hiddenIds;
   final bool isCalendarLoading;
   final String? calendarError;
 
@@ -33,6 +36,7 @@ class RemindersState {
     required this.month,
     required this.selectedDay,
     this.occurrences = const [],
+    this.hiddenIds = const {},
     this.isCalendarLoading = false,
     this.calendarError,
   });
@@ -58,10 +62,11 @@ class RemindersState {
     return DateTime(last.year, last.month, last.day + (7 - last.weekday));
   }
 
+  // the day list under the calendar , without the ones done before the last load
   List<TaskItem> occurrencesOn(DateTime day) {
     return occurrences.where((t) {
       DateTime? due = t.dueAtLocal;
-      return due != null && isSameDay(due, day);
+      return due != null && isSameDay(due, day) && !hiddenIds.contains(t.id);
     }).toList();
   }
 
@@ -76,6 +81,7 @@ class RemindersState {
     DateTime? month,
     DateTime? selectedDay,
     List<TaskItem>? occurrences,
+    Set<String>? hiddenIds,
     bool? isCalendarLoading,
     String? calendarError,
   }) {
@@ -89,6 +95,7 @@ class RemindersState {
       month: month ?? this.month,
       selectedDay: selectedDay ?? this.selectedDay,
       occurrences: occurrences ?? this.occurrences,
+      hiddenIds: hiddenIds ?? this.hiddenIds,
       isCalendarLoading: isCalendarLoading ?? this.isCalendarLoading,
       calendarError: calendarError,
     );

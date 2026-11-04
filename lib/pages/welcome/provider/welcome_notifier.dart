@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'welcome_notifier.g.dart';
+
 // part : Treat .dart + .g.dart as ONE file , This file and the generated file are ONE file split into two parts
 // .g stand for generated
 // .g.dart = generated Dart file

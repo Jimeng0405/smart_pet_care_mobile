@@ -1,10 +1,32 @@
 import 'dart:io';
 
 class AppConstants {
-  // android emulator reaches the computer at 10.0.2.2 , ios simulator at 127.0.0.1
-  // real phone : use the computer's wifi ip , exp : http://192.168.1.10:8000/
-  static String get SERVER_API_URI =>
-      Platform.isAndroid ? 'http://10.0.2.2:8000/' : 'http://127.0.0.1:8000/';
+  // the computer running the backend , as seen from a real phone on the same wifi
+  // 127.0.0.1 on a real phone is the phone itself , so it needs the computer's wifi ip
+  // find it on the mac with : ipconfig getifaddr en0 (it can change when the wifi changes)
+  static const String DEV_COMPUTER_IP = '172.18.106.189';
+
+  // optional override , exp : flutter run --dart-define=SERVER_URL=http://10.0.0.5:8000/
+  static const String _SERVER_URL = String.fromEnvironment('SERVER_URL');
+
+  // ios simulator reaches the computer at 127.0.0.1 , android emulator at 10.0.2.2
+  // a real iphone uses DEV_COMPUTER_IP
+  // (a real android phone : pass SERVER_URL , the emulator can't be told apart without a plugin)
+  static String get SERVER_API_URI {
+    if (_SERVER_URL.isNotEmpty) {
+      return _SERVER_URL.endsWith('/') ? _SERVER_URL : '$_SERVER_URL/';
+    }
+    if (Platform.isAndroid) return 'http://10.0.2.2:8000/';
+    // the simulator app runs from the mac's CoreSimulator folder , a real iphone never does
+    // (Platform.environment does not reliably show SIMULATOR_DEVICE_NAME to the app)
+    bool isSimulator =
+        Platform.resolvedExecutable.contains('CoreSimulator') ||
+        Platform.environment.containsKey('SIMULATOR_DEVICE_NAME');
+    return isSimulator
+        ? 'http://127.0.0.1:8000/'
+        : 'http://$DEV_COMPUTER_IP:8000/';
+  }
+
   static const String STORAGE_USER_PROFILE_TOKEN = 'user_profile';
   static const String STORAGE_USER_PROFILE_KEY = 'user_token';
   static const String STORAGE_DEVICE_OPEN_FIRST_KEY = 'first_time';

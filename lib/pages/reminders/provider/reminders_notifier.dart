@@ -1,7 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/utils/date_format.dart';
+import 'package:smart_pet_care/pages/reminders/controller/reminder_actions.dart';
 import 'package:smart_pet_care/pages/reminders/provider/reminders_state.dart';
 import 'package:smart_pet_care/pages/reminders/repo/reminders_repo.dart';
 part 'reminders_notifier.g.dart';
@@ -55,7 +57,9 @@ class RemindersNotifier extends _$RemindersNotifier {
       }
       state = state.copyWith(
         isLoading: false,
-        reminders: result.data,
+        // like today's tasks : a reminder with nothing left to do (all done / ended)
+        // is not shown after a refresh
+        reminders: result.data!.where((r) => r.next_due_at != null).toList(),
         calendarError: state.calendarError,
       );
     } catch (e) {
@@ -87,6 +91,10 @@ class RemindersNotifier extends _$RemindersNotifier {
       state = state.copyWith(
         isCalendarLoading: false,
         occurrences: result.data,
+        hiddenIds: {
+          for (var t in result.data!)
+            if (t.isClosed) ?t.id,
+        },
         errorMsg: state.errorMsg,
       );
     } catch (e) {
@@ -135,6 +143,31 @@ class RemindersNotifier extends _$RemindersNotifier {
       selectedDay: dateOnly(day),
       errorMsg: state.errorMsg,
       calendarError: state.calendarError,
+    );
+  }
+
+  // the done circle : update right away , put it back if the server fails
+  // returns false when it failed (ReminderActions already showed the toast)
+  Future<bool> toggleOccurrence(TaskItem task) async {
+    bool done = !task.isClosed;
+    DateTime? due = task.dueAtLocal;
+    bool overdue = !done && due != null && due.isBefore(DateTime.now());
+    _replaceOccurrence(
+      task.copyWith(done: done, skipped: false, overdue: overdue),
+    );
+
+    bool ok = await ReminderActions.toggleDone(task);
+    if (!ok && ref.mounted) _replaceOccurrence(task);
+    return ok;
+  }
+
+  void _replaceOccurrence(TaskItem task) {
+    state = state.copyWith(
+      errorMsg: state.errorMsg,
+      calendarError: state.calendarError,
+      occurrences: state.occurrences
+          .map((t) => t.id == task.id ? task : t)
+          .toList(),
     );
   }
 

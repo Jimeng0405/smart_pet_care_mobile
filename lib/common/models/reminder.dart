@@ -42,7 +42,7 @@ class OccurrenceListResponseEntity {
 }
 
 // GET /reminders/history response
-// completed / missed -> occurrences , deleted -> reminders
+// completed -> occurrences , deleted -> reminders
 class ReminderHistoryResponseEntity {
   int? code;
   String? msg;
@@ -165,7 +165,7 @@ class ReminderItem {
   DateTime? get endDate =>
       end_date == null ? null : DateTime.tryParse(end_date!);
 
-  // the next occurrence as a task , so the same actions (done , skip , snooze ...) work on it
+  // the next occurrence as a task , so the same actions (done , edit , delete) work on it
   TaskItem? get nextTask {
     if (next_due_at == null) return null;
     DateTime? due = nextDueLocal;

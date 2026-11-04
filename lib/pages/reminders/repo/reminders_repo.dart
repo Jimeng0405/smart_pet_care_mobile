@@ -49,7 +49,8 @@ class RemindersRepo {
     return OccurrenceListResponseEntity.fromJson(response);
   }
 
-  // GET /reminders/history?status=completed|missed|deleted
+  // GET /reminders/history?status=completed|deleted
+  // only the last 7 days , today included (7 Nov -> 1 Nov until 7 Nov)
   static Future<ReminderHistoryResponseEntity> getHistory({
     required String status,
     int? petId,
@@ -58,6 +59,7 @@ class RemindersRepo {
       'reminders/history',
       queryParameters: {
         "status": status,
+        "days": 7,
         "tz_offset": _tzOffset,
         "pet_id": ?petId,
       },
@@ -91,19 +93,11 @@ class RemindersRepo {
   }
 
   // POST /reminders/:id/log -> reminder_logs
-  // status : done , skipped , rescheduled (needs rescheduledTo) , undo
-  static Future<void> logOccurrence(
-    TaskItem task,
-    String status, {
-    DateTime? rescheduledTo,
-  }) async {
+  // status : done , undo
+  static Future<void> logOccurrence(TaskItem task, String status) async {
     await HttpUtil().post(
       'reminders/${task.reminder_id}/log',
-      data: {
-        "scheduled_for": task.logScheduledFor,
-        "status": status,
-        "rescheduled_to": ?rescheduledTo?.toUtc().toIso8601String(),
-      },
+      data: {"scheduled_for": task.logScheduledFor, "status": status},
     );
   }
 }

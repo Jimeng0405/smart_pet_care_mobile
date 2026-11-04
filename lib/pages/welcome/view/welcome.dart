@@ -36,8 +36,7 @@ class Welcome extends ConsumerWidget {
                   context,
                   imagePath: 'assets/images/WelcomeScreen_Image1.png',
                   title: 'Welcome to Smart Pet Care',
-                  subtitle:
-                      'Everything your pet needs, all in one place. Let\'s give them the best care together',
+                  subtitle: 'Everything your pet needs, all in one place. Let\'s give them the best care together',
                   index: 1,
                 ),
                 appOnBoardingPage(
@@ -45,8 +44,7 @@ class Welcome extends ConsumerWidget {
                   context,
                   imagePath: 'assets/images/WelcomeScreen_Image2.png',
                   title: 'Trusted Vet Care',
-                  subtitle:
-                      'Find nearby vets, book appointments and keep track of your pet\'s health records',
+                  subtitle: 'Find nearby vets, book appointments and keep track of your pet\'s health records',
                   index: 2,
                 ),
                 appOnBoardingPage(
@@ -54,8 +52,7 @@ class Welcome extends ConsumerWidget {
                   context,
                   imagePath: 'assets/images/WelcomeScreen_Image3.png',
                   title: 'Pet Marketplace',
-                  subtitle:
-                      'Shop food, toys and supplies for your pet anytime, anywhere',
+                  subtitle: 'Shop food, toys and supplies for your pet anytime, anywhere',
                   index: 3,
                 ),
               ],

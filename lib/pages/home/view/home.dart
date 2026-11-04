@@ -112,8 +112,9 @@ class _HomeState extends ConsumerState<Home> {
               myRemindersSection(
                 reminders: state.reminders,
                 isLoading: state.isRemindersLoading,
-                onTap: (reminder) =>
-                    _controller.openReminder(context, ref, reminder),
+                onEdit: (reminder) => _controller.editReminder(ref, reminder),
+                onDelete: (reminder) =>
+                    _controller.deleteReminder(ref, reminder),
                 onSeeAll: () => _controller.goToReminders(ref),
               ),
               todayTasksSection(
@@ -121,7 +122,8 @@ class _HomeState extends ConsumerState<Home> {
                 isLoading: state.isTasksLoading,
                 errorMsg: state.errorMsg,
                 onToggle: (task) => _controller.toggleTask(ref, task),
-                onLongPress: (task) => _controller.openTask(context, ref, task),
+                onEdit: (task) => _controller.editTask(ref, task),
+                onDelete: (task) => _controller.deleteTask(ref, task),
                 onRetry: () => _controller.refresh(ref),
               ),
               appointmentsSection(

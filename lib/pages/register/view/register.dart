@@ -93,7 +93,7 @@ class _RegisterState extends ConsumerState<Register> {
                     },
                   ),
                   SizedBox(height: 20.h),
-                 
+
                   SizedBox(height: 60.h),
                   Center(
                     child: appButton(

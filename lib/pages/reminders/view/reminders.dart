@@ -148,7 +148,7 @@ class _RemindersState extends ConsumerState<Reminders> {
             Icon(Icons.alarm_add, size: 40.sp, color: AppColors.primaryElement),
             SizedBox(height: 8.h),
             text16Normal(
-              text: "No reminders yet",
+              text: "No upcoming reminders",
               color: AppColors.primaryText,
             ),
             SizedBox(height: 4.h),
@@ -157,16 +157,26 @@ class _RemindersState extends ConsumerState<Reminders> {
         ),
       );
     }
-    return tileCard([
+    return cardList([
       for (var reminder in state.reminders)
-        reminderTile(
-          reminder: reminder,
-          // the filter already shows one pet
-          showPet: state.petId == RemindersState.allPets,
-          onTap: () =>
-              _afterChange(ReminderActions.openReminder(context, reminder)),
+        swipeCard(
+          key: ValueKey("reminder-${reminder.id}"),
+          onEdit: () => _afterChange(ReminderActions.editReminder(reminder)),
+          onDelete: () =>
+              _afterChange(ReminderActions.deleteReminder(reminder.id!)),
+          child: reminderTile(
+            reminder: reminder,
+            // the filter already shows one pet
+            showPet: state.petId == RemindersState.allPets,
+          ),
         ),
     ]);
+  }
+
+  // due on a day after today
+  bool _isUpcoming(TaskItem task) {
+    DateTime? due = task.dueAtLocal;
+    return due != null && dateOnly(due).isAfter(dateOnly(DateTime.now()));
   }
 
   List<Widget> _calendar(RemindersState state) {
@@ -183,13 +193,21 @@ class _RemindersState extends ConsumerState<Reminders> {
         child: text14Normal(text: "Nothing due on this day"),
       );
     } else {
-      dayContent = tileCard([
+      dayContent = cardList([
         for (var task in dayTasks)
-          occurrenceTile(
-            task: task,
-            showPet: state.petId == RemindersState.allPets,
-            onTap: () =>
-                _afterChange(ReminderActions.openOccurrence(context, task)),
+          swipeCard(
+            key: ValueKey("task-${task.id}"),
+            onEdit: () => _afterChange(ReminderActions.editTask(task)),
+            onDelete: () => _afterChange(ReminderActions.deleteTask(task)),
+            child: occurrenceTile(
+              task: task,
+              showPet: state.petId == RemindersState.allPets,
+              // tick : line through now , gone from the list after a refresh
+              // a day after today is not due yet , so no circle (can't be marked done)
+              onToggle: _isUpcoming(task)
+                  ? null
+                  : () => notifier.toggleOccurrence(task),
+            ),
           ),
       ]);
     }

@@ -71,7 +71,9 @@ class HomeNotifier extends _$HomeNotifier {
       state = state.copyWith(
         isLoading: false,
         isTasksLoading: false,
-        tasks: result.data!.tasks,
+        // like iOS Reminders : done / skipped tasks don't come back after a refresh
+        // (ticking one now only strikes it through , see toggleTask)
+        tasks: result.data!.tasks.where((t) => !t.isClosed).toList(),
         appointments: result.data!.upcoming_appointments,
       );
     } catch (e) {
@@ -101,7 +103,9 @@ class HomeNotifier extends _$HomeNotifier {
       }
       state = state.copyWith(
         isRemindersLoading: false,
-        reminders: result.data,
+        // like today's tasks : a reminder with nothing left to do (all done / ended)
+        // is not shown after a refresh
+        reminders: result.data!.where((r) => r.next_due_at != null).toList(),
         errorMsg: state.errorMsg,
       );
     } catch (e) {

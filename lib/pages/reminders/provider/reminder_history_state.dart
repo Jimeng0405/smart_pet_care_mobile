@@ -3,7 +3,6 @@ import 'package:smart_pet_care/common/models/entities.dart';
 // tabs of the history page , value is the server's ?status=
 const historyTabs = <(String, String)>[
   ("completed", "Completed"),
-  ("missed", "Missed"),
   ("deleted", "Deleted"),
 ];
 
@@ -12,7 +11,7 @@ class HistoryTabState {
   final bool isLoading;
   final bool loaded;
   final String? errorMsg;
-  // completed / missed
+  // completed
   final List<TaskItem> occurrences;
   // deleted
   final List<ReminderItem> reminders;

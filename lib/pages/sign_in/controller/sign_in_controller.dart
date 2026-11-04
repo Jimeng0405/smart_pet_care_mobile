@@ -125,13 +125,17 @@ class SignInController {
     try {
       await SignInRepo.sendPasswordResetEmail(email: email);
       // same message whether the account exists or not , so emails cannot be guessed
-      toastInfo(msg: "If an account exists for $email, a reset link has been sent");
+      toastInfo(
+        msg: "If an account exists for $email, a reset link has been sent",
+      );
     } on FirebaseAuthException catch (e) {
       if (kDebugMode) {
         print("Password reset failed: ${e.code} ${e.message}");
       }
       if (e.code == "user-not-found") {
-        toastInfo(msg: "If an account exists for $email, a reset link has been sent");
+        toastInfo(
+          msg: "If an account exists for $email, a reset link has been sent",
+        );
       } else if (e.code == "invalid-email") {
         toastInfo(msg: "Please enter a valid email address");
       } else if (e.code == "too-many-requests") {
@@ -213,6 +217,8 @@ class SignInController {
     } catch (e) {
       if (kDebugMode) {
         print("Sync user failed: $e");
+        // shows which server address the app tried , exp : http://127.0.0.1:8000/auth/sync
+        if (e is DioException) print("Sync user url: ${e.requestOptions.uri}");
       }
       // the server reply msg , exp : "Please verify your email address first"
       String? serverMsg;

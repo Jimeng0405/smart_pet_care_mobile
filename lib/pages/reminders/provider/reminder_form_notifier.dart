@@ -69,8 +69,12 @@ class ReminderFormNotifier extends _$ReminderFormNotifier {
     state = state.copyWith(petIds: petIds);
   }
 
-  void selectAllPets() {
-    state = state.copyWith(petIds: state.pets.map((p) => p.id!).toSet());
+  // "All pets" : select every pet , or unselect all when they are all selected already
+  void toggleAllPets() {
+    bool allSelected = state.petIds.length == state.pets.length;
+    state = state.copyWith(
+      petIds: allSelected ? {} : state.pets.map((p) => p.id!).toSet(),
+    );
   }
 
   void onTypeChange(String type) {

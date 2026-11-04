@@ -4,4 +4,3 @@ class ImageRes {
   static const String google_login = "$_iconBase/google.png";
   static const String phone_login = "$_iconBase/phone_login.png";
 }
-

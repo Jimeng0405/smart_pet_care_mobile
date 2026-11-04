@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
@@ -46,28 +45,21 @@ class HomeController {
     ReminderNotifications.sync();
   }
 
-  // long press a task : skip , snooze , reschedule , edit ...
-  Future<void> openTask(
-    BuildContext context,
-    WidgetRef ref,
-    TaskItem task,
-  ) async {
-    await _reloadTasks(
-      ref,
-      await ReminderActions.openOccurrence(context, task),
-    );
+  // slide left on a task or reminder : Edit or Delete
+  Future<void> editTask(WidgetRef ref, TaskItem task) async {
+    await _reloadTasks(ref, await ReminderActions.editTask(task));
   }
 
-  // tap a reminder of "My reminders"
-  Future<void> openReminder(
-    BuildContext context,
-    WidgetRef ref,
-    ReminderItem reminder,
-  ) async {
-    await _reloadTasks(
-      ref,
-      await ReminderActions.openReminder(context, reminder),
-    );
+  Future<void> deleteTask(WidgetRef ref, TaskItem task) async {
+    await _reloadTasks(ref, await ReminderActions.deleteTask(task));
+  }
+
+  Future<void> editReminder(WidgetRef ref, ReminderItem reminder) async {
+    await _reloadTasks(ref, await ReminderActions.editReminder(reminder));
+  }
+
+  Future<void> deleteReminder(WidgetRef ref, ReminderItem reminder) async {
+    await _reloadTasks(ref, await ReminderActions.deleteReminder(reminder.id!));
   }
 
   Future<void> goToAddReminder(WidgetRef ref) async {
