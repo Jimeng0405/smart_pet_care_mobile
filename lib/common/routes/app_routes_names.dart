@@ -23,5 +23,8 @@ class AppRoutesNames {
 
   static const String CHAT = "/chat";
 
+  // PetBot conversations , pops with the id of the one to reopen
+  static const String CHAT_HISTORY = "/chatHistory";
+
   static const String NOTIFICATIONS = "/notifications";
 }

@@ -99,3 +99,18 @@ bool isSameDay(DateTime a, DateTime b) {
 
 // midnight of that day
 DateTime dateOnly(DateTime date) => DateTime(date.year, date.month, date.day);
+
+// chat history , exp : Just now , 5 min ago , 3:20 PM (today) , Yesterday , 2 days ago , Thu, 5 Nov
+String formatRelative(DateTime date) {
+  DateTime now = DateTime.now();
+  Duration diff = now.difference(date);
+  if (diff.inMinutes < 1) return "Just now";
+  if (diff.inMinutes < 60 && isSameDay(date, now)) {
+    return "${diff.inMinutes} min ago";
+  }
+  int days = dateOnly(now).difference(dateOnly(date)).inDays;
+  if (days == 0) return formatTime(date);
+  if (days == 1) return "Yesterday";
+  if (days < 7) return "$days days ago";
+  return date.year == now.year ? formatShortDate(date) : formatFullDate(date);
+}

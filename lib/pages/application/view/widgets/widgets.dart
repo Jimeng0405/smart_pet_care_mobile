@@ -9,6 +9,8 @@ import 'package:smart_pet_care/common/utils/image_res.dart';
 import 'package:smart_pet_care/common/widgets/button_widgets.dart';
 import 'package:smart_pet_care/common/widgets/image_widgets.dart';
 import 'package:smart_pet_care/main.dart';
+import 'package:smart_pet_care/pages/chatbot/provider/chatbot_notifier.dart';
+import 'package:smart_pet_care/pages/chatbot/view/chatbot.dart';
 import 'package:smart_pet_care/pages/global.dart';
 import 'package:smart_pet_care/pages/home/view/home.dart';
 import 'package:smart_pet_care/pages/sign_in/repo/sign_in_repo.dart';
@@ -34,14 +36,13 @@ var bottomTabs = <BottomNavigationBarItem>[
     label: "Search",
   ),
   BottomNavigationBarItem(
-    icon: _bottomContainer(imagePath: ImageRes.defaultImg),
-    // TODO ; others
-    activeIcon: _bottomContainer(
-      imagePath: ImageRes.defaultImg,
+    // PetBot , the AI pet care assistant : outline when not selected , filled when selected
+    icon: _bottomIcon(icon: Icons.smart_toy_outlined),
+    activeIcon: _bottomIcon(
+      icon: Icons.smart_toy,
       color: AppColors.primaryElement,
     ),
-    backgroundColor: AppColors.primaryBackground,
-    label: "Play",
+    label: "PetBot",
   ),
   BottomNavigationBarItem(
     icon: _bottomContainer(imagePath: ImageRes.defaultImg),
@@ -150,7 +151,7 @@ Widget appScreen(int index) {
   List<Widget> screens = [
     const Home(),
     Center(child: Text('Search')),
-    Center(child: Text('Play')),
+    const Chatbot(),
     Center(child: Text('Message')),
     Center(
       child: appButton(
@@ -168,6 +169,8 @@ Widget appScreen(int index) {
 Future<void> logout() async {
   // the next user on this phone must not get these reminders
   await ReminderNotifications.cancelAll();
+  // and must not reopen this user's PetBot conversation
+  ChatbotSession.clear();
   await FirebaseAuth.instance.signOut();
   await SignInRepo.googleSignOut();
   await Global.storageService.remove(AppConstants.STORAGE_USER_PROFILE_KEY);
