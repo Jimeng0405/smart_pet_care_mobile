@@ -41,7 +41,7 @@ final class ChatbotNotifierProvider
   }
 }
 
-String _$chatbotNotifierHash() => r'3078bd88a3e22a757c50187c224b2fd46b064a62';
+String _$chatbotNotifierHash() => r'691edd4731f16dcf6512a86b776981a744f5e7a8';
 
 abstract class _$ChatbotNotifier extends $Notifier<ChatbotState> {
   ChatbotState build();
@@ -94,7 +94,7 @@ final class ChatHistoryNotifierProvider
 }
 
 String _$chatHistoryNotifierHash() =>
-    r'736155a77857221c160532031b9c0930ca39e80b';
+    r'1a3feeb190d4bdf1efd8156d1a5bb57dafeeeb8b';
 
 abstract class _$ChatHistoryNotifier extends $Notifier<ChatHistoryState> {
   ChatHistoryState build();

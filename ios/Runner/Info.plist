@@ -33,6 +33,16 @@
 				<string>com.googleusercontent.apps.117802678719-686138uopnn4ceu4ca58b2ko7f64ia42</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLName</key>
+			<string>com.example.smartPetCare.listing</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>smartpetcare</string>
+			</array>
+		</dict>
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
@@ -47,6 +57,10 @@
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Smart Pet Care connects to the development server on your local network.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Smart Pet Care uses your photos to add pictures to your marketplace listings.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Smart Pet Care uses the camera to take photos for your marketplace listings.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Smart Pet Care uses your location to find nearby vets and pet shops.</string>
 	<key>UIApplicationSceneManifest</key>

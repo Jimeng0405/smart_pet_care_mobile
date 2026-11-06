@@ -42,7 +42,7 @@ final class ReminderFormNotifierProvider
 }
 
 String _$reminderFormNotifierHash() =>
-    r'76735070f5df3ec68e92338fedfcfcc6504694bb';
+    r'd55ba32970a0e5b9c71135248e8a7f16cf9198bd';
 
 abstract class _$ReminderFormNotifier extends $Notifier<ReminderFormState> {
   ReminderFormState build();

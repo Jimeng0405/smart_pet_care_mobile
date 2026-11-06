@@ -27,6 +27,13 @@ class AppConstants {
         : 'http://$DEV_COMPUTER_IP:8000/';
   }
 
+  // photos uploaded to the backend are saved as 'uploads/listings/x.jpg' ,
+  // put this phone's server address in front , full urls stay as they are
+  static String fileUrl(String path) {
+    if (path.startsWith('http://') || path.startsWith('https://')) return path;
+    return '$SERVER_API_URI${path.startsWith('/') ? path.substring(1) : path}';
+  }
+
   static const String STORAGE_USER_PROFILE_TOKEN = 'user_profile';
   static const String STORAGE_USER_PROFILE_KEY = 'user_token';
   static const String STORAGE_DEVICE_OPEN_FIRST_KEY = 'first_time';

@@ -114,3 +114,16 @@ String formatRelative(DateTime date) {
   if (days < 7) return "$days days ago";
   return date.year == now.year ? formatShortDate(date) : formatFullDate(date);
 }
+
+// marketplace listing age , exp : Just listed , Listed 5 hours ago , Listed 3 days ago , Listed on Thu, 5 Nov
+String listedAgo(DateTime date) {
+  Duration diff = DateTime.now().difference(date);
+  if (diff.inHours < 1) return "Just listed";
+  if (diff.inHours < 24) {
+    return "Listed ${diff.inHours} ${diff.inHours == 1 ? 'hour' : 'hours'} ago";
+  }
+  if (diff.inDays < 7) {
+    return "Listed ${diff.inDays} ${diff.inDays == 1 ? 'day' : 'days'} ago";
+  }
+  return "Listed on ${date.year == DateTime.now().year ? formatShortDate(date) : formatFullDate(date)}";
+}

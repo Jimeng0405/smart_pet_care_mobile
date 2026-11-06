@@ -77,11 +77,11 @@ class HomeController {
     await _reloadTasks(ref, true);
   }
 
-  // these pages are placeholders for now (see routes.dart)
   void goToAddPet() {
     navKey.currentState?.pushNamed(AppRoutesNames.ADD_PET);
   }
 
+  // Messages : every chat (buyers , sellers , pet sitters ...)
   void goToChat() {
     navKey.currentState?.pushNamed(AppRoutesNames.CHAT);
   }

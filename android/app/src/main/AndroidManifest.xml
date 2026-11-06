@@ -34,6 +34,15 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Marketplace share links : smartpetcare://listing/<id> opens the listing (handled by app_links) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="smartpetcare" android:host="listing" />
+            </intent-filter>
+            <!-- app_links handles the links , not Flutter's own router -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
         </activity>
         <!-- flutter_local_notifications : show scheduled reminders , reschedule them after a reboot ,
              and handle the Done / Snooze buttons -->

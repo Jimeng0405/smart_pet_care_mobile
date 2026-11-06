@@ -1,4 +1,6 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:smart_pet_care/pages/messages/provider/messages_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:smart_pet_care/common/services/reminder_notifications.dart';
@@ -39,6 +41,13 @@ class _HomeState extends ConsumerState<Home> {
 
   void _onRemindersChanged() {
     ref.read(homeProvider.notifier).loadTasks();
+  }
+
+  // unread chat messages , the badge on the message button
+  int _marketUnread() {
+    String? uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return 0;
+    return unreadTotal(ref.watch(myChatsProvider(uid)).value, uid);
   }
 
   @override
@@ -91,7 +100,7 @@ class _HomeState extends ConsumerState<Home> {
           ),
           children: [
             homeHeader(
-              unreadMessages: state.unreadMessages,
+              unreadMessages: _marketUnread(),
               unreadNotifications: state.unreadNotifications,
               onChat: _controller.goToChat,
               onNotifications: _controller.goToNotifications,

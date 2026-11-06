@@ -150,10 +150,11 @@ class ChatbotNotifier extends _$ChatbotNotifier {
       return SendResult.sent;
     } catch (e) {
       if (!ref.mounted) return SendResult.failed;
-      if (kDebugMode) {
+      int? status = e is DioException ? e.response?.statusCode : null;
+      // 429 = today's AI limit is used up , expected , shown to the user as a notice
+      if (kDebugMode && status != 429) {
         print("Chatbot send failed: $e");
       }
-      int? status = e is DioException ? e.response?.statusCode : null;
 
       if (status == 429) {
         // daily limit : nothing was sent , the text goes back into the input box

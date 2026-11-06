@@ -3,11 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:smart_pet_care/common/routes/routes.dart';
+import 'package:smart_pet_care/common/services/deep_links.dart';
 import 'package:smart_pet_care/common/utils/app_styles.dart';
 import 'package:smart_pet_care/pages/global.dart';
 
 void main() async {
   await Global.init();
+  // shared marketplace links (smartpetcare://listing/<id>)
+  DeepLinks.init();
   runApp(ProviderScope(child: const MyApp()));
   // ProviderScope : It “activates Riverpod for the whole app”
 }

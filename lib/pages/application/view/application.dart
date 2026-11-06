@@ -5,6 +5,7 @@ import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:smart_pet_care/pages/application/provider/application_nav_notifier.dart';
 import 'package:smart_pet_care/pages/application/view/widgets/widgets.dart';
+import 'package:smart_pet_care/common/services/deep_links.dart';
 
 class Application extends ConsumerStatefulWidget {
   const Application({super.key});
@@ -16,6 +17,19 @@ class Application extends ConsumerStatefulWidget {
 class _ApplicationState extends ConsumerState<Application> {
   // like facebook : scroll down hides the nav bar , scroll up shows it again
   bool _navBarVisible = true;
+
+  @override
+  void initState() {
+    super.initState();
+    // a shared listing link that opened the app (or came in before sign in)
+    WidgetsBinding.instance.addPostFrameCallback((_) => DeepLinks.attach());
+  }
+
+  @override
+  void dispose() {
+    DeepLinks.detach();
+    super.dispose();
+  }
 
   void _setNavBarVisible(bool visible) {
     if (visible != _navBarVisible) setState(() => _navBarVisible = visible);
@@ -77,24 +91,30 @@ class _ApplicationState extends ConsumerState<Application> {
             // can have a light rounded background behind its icon + label
             child: LayoutBuilder(
               builder: (context, constraints) {
-                // every tab has the same width
-                double itemWidth = constraints.maxWidth / bottomTabs.length;
+                // the selected tab is wider (icon + label) , the others only fit their icon
+                int count = bottomTabs.length;
+                double small = constraints.maxWidth / (count + 1.6);
+                double big = constraints.maxWidth - small * (count - 1);
                 return Stack(
                   children: [
-                    // one background that slides to the selected tab
+                    // one pill that slides (and stretches) from the old tab to the new one ,
+                    // same duration / curve as the tab widths so it stays under the selected tab
                     AnimatedPositioned(
                       duration: navBarAnimationDuration,
                       curve: Curves.easeInOut,
-                      left: index * itemWidth,
+                      left: index * small,
                       top: 0,
                       bottom: 0,
-                      width: itemWidth,
+                      width: big,
                       child: navBarIndicator(),
                     ),
                     Row(
                       children: [
-                        for (int i = 0; i < bottomTabs.length; i++)
-                          Expanded(
+                        for (int i = 0; i < count; i++)
+                          AnimatedContainer(
+                            duration: navBarAnimationDuration,
+                            curve: Curves.easeInOut,
+                            width: i == index ? big : small,
                             child: navBarItem(
                               item: bottomTabs[i],
                               selected: i == index,

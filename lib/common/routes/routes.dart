@@ -7,6 +7,13 @@ import 'package:smart_pet_care/pages/application/view/application.dart';
 import 'package:smart_pet_care/pages/chatbot/view/chatbot.dart';
 import 'package:smart_pet_care/pages/coming_soon/view/coming_soon.dart';
 import 'package:smart_pet_care/pages/global.dart';
+import 'package:smart_pet_care/pages/marketplace/view/listing_detail.dart';
+import 'package:smart_pet_care/pages/marketplace/view/listing_form.dart';
+import 'package:smart_pet_care/pages/marketplace/view/marketplace_search.dart';
+import 'package:smart_pet_care/pages/marketplace/view/my_listings.dart';
+import 'package:smart_pet_care/pages/marketplace/view/wishlist.dart';
+import 'package:smart_pet_care/pages/messages/view/chat_room.dart';
+import 'package:smart_pet_care/pages/messages/view/messages.dart';
 import 'package:smart_pet_care/pages/phone_sign_in/view/phone_sign_in.dart';
 import 'package:smart_pet_care/pages/register/view/register.dart';
 import 'package:smart_pet_care/pages/reminders/view/reminder_form.dart';
@@ -34,10 +41,8 @@ class AppPages {
         path: AppRoutesNames.REMINDER_HISTORY,
         page: ReminderHistory(),
       ),
-      RouteEntity(
-        path: AppRoutesNames.CHAT,
-        page: ComingSoon(title: "Chat", icon: Icons.chat_bubble_outline),
-      ),
+      RouteEntity(path: AppRoutesNames.CHAT, page: MessagesPage()),
+      RouteEntity(path: AppRoutesNames.CHAT_ROOM, page: ChatRoomPage()),
       RouteEntity(path: AppRoutesNames.CHAT_HISTORY, page: ChatHistory()),
       RouteEntity(
         path: AppRoutesNames.NOTIFICATIONS,
@@ -45,6 +50,21 @@ class AppPages {
           title: "Notifications",
           icon: Icons.notifications_none,
         ),
+      ),
+      // Marketplace
+      RouteEntity(
+        path: AppRoutesNames.MARKET_LISTING,
+        page: ListingDetailPage(),
+      ),
+      RouteEntity(path: AppRoutesNames.MARKET_FORM, page: ListingFormPage()),
+      RouteEntity(
+        path: AppRoutesNames.MARKET_MY_LISTINGS,
+        page: MyListingsPage(),
+      ),
+      RouteEntity(path: AppRoutesNames.MARKET_WISHLIST, page: WishlistPage()),
+      RouteEntity(
+        path: AppRoutesNames.MARKET_SEARCH,
+        page: MarketplaceSearchPage(),
       ),
     ];
   }

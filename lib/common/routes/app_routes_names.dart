@@ -21,10 +21,27 @@ class AppRoutesNames {
 
   static const String REMINDER_HISTORY = "/reminderHistory";
 
+  // Messages : every chat (from the message button on Home)
   static const String CHAT = "/chat";
+
+  // one chat (pass the chat id : String)
+  static const String CHAT_ROOM = "/chatRoom";
 
   // PetBot conversations , pops with the id of the one to reopen
   static const String CHAT_HISTORY = "/chatHistory";
 
   static const String NOTIFICATIONS = "/notifications";
+
+  // Marketplace
+  // listing detail (pass the listing id : int)
+  static const String MARKET_LISTING = "/marketListing";
+
+  // create & edit (pass a ListingDetail to edit , pops with the saved ListingDetail)
+  static const String MARKET_FORM = "/marketForm";
+
+  static const String MARKET_MY_LISTINGS = "/marketMyListings";
+
+  static const String MARKET_WISHLIST = "/marketWishlist";
+
+  static const String MARKET_SEARCH = "/marketSearch";
 }

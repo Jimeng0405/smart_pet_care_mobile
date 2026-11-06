@@ -1,0 +1,84 @@
+rules_version = '2';
+
+// Smart Pet Care : Firestore security rules
+// Paste into Firebase console > Firestore Database > Rules , then Publish.
+//
+// chats/{chatId}                     one-to-one chat between 2 users (members)
+//   listing_<listingId>_<buyerUid>   started from a marketplace listing ("Chat with seller")
+//   dm_<uidA>_<uidB>                 a plain chat (uids sorted) , exp : owner <-> pet sitter
+// chats/{chatId}/messages/{id}       its messages
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isMember(chat) {
+      return signedIn() && request.auth.uid in chat.members;
+    }
+
+    function chatData(chatId) {
+      return get(/databases/$(database)/documents/chats/$(chatId)).data;
+    }
+
+    function unchanged(field) {
+      return request.resource.data.get(field, null) == resource.data.get(field, null);
+    }
+
+    // the chat id must match who is in it , so nobody can make a chat for other people
+    function validNewChat(chatId, data) {
+      return data.members is list
+        && data.members.size() == 2
+        && request.auth.uid in data.members
+        && data.members[0] != data.members[1]
+        && (
+          // listing chat : started by the buyer , the seller is the other member
+          (data.get('listing_id', null) != null
+            && data.buyer_uid == request.auth.uid
+            && data.seller_uid != request.auth.uid
+            && data.seller_uid in data.members
+            && chatId == 'listing_' + string(data.listing_id) + '_' + request.auth.uid)
+          ||
+          // plain chat between the two members
+          (data.get('listing_id', null) == null
+            && data.members[0] < data.members[1]
+            && chatId == 'dm_' + data.members[0] + '_' + data.members[1])
+        );
+    }
+
+    match /chats/{chatId} {
+      // one chat : one that does not exist yet may be checked
+      allow get: if signedIn() && (resource == null || isMember(resource.data));
+      // the inbox query (members array-contains me) passes this check
+      allow list: if isMember(resource.data);
+
+      allow create: if signedIn() && validNewChat(chatId, request.resource.data);
+
+      // either member updates last message / unread / names / the listing copy ,
+      // the members and the listing never change ,
+      // only the seller marks it sold to the buyer , only the buyer marks it rated
+      allow update: if isMember(resource.data)
+        && unchanged('members') && unchanged('listing_id')
+        && unchanged('seller_uid') && unchanged('buyer_uid')
+        && (unchanged('sold_to_buyer') || request.auth.uid == resource.data.get('seller_uid', null))
+        && (unchanged('rated') || request.auth.uid == resource.data.get('buyer_uid', null));
+
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow read: if isMember(chatData(chatId));
+        allow create: if isMember(chatData(chatId))
+          && request.resource.data.sender_uid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() <= 2000;
+        allow update, delete: if false;
+      }
+    }
+
+    // everything else stays closed
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
