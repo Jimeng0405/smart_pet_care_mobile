@@ -1,3 +1,4 @@
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/utils/date_format.dart';
@@ -10,6 +11,9 @@ String _dobAgo({int years = 0, int months = 0, int days = 0}) {
 }
 
 void main() {
+  // the app loads these in Global.init
+  setUpAll(() => initializeDateFormatting());
+
   group('PetItem.ageText', () {
     test('years and months', () {
       expect(PetItem(dob: _dobAgo(years: 2, months: 3)).ageText, '2 yrs 3 mos');

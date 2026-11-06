@@ -4,14 +4,14 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
 
 BoxDecoration appBoxShadow({
-  Color color = AppColors.primaryElement,
+  Color? color,
   double radius = 15,
   double sR = 1,
   double bR = 2,
   BoxBorder? boxBorder,
 }) {
   return BoxDecoration(
-    color: color,
+    color: color ?? AppColors.primaryElement,
     borderRadius: BorderRadius.circular(radius.r),
     border: boxBorder,
     boxShadow: [
@@ -28,14 +28,14 @@ BoxDecoration appBoxShadow({
 }
 
 BoxDecoration appBoxShadowWithRadius({
-  Color color = AppColors.primaryElement,
+  Color? color,
   double radius = 15,
   double sR = 1,
   double bR = 2,
   BoxBorder? border,
 }) {
   return BoxDecoration(
-    color: color,
+    color: color ?? AppColors.primaryElement,
     borderRadius: BorderRadius.only(
       topLeft: Radius.circular(20.h),
       topRight: Radius.circular(20.h),
@@ -53,13 +53,15 @@ BoxDecoration appBoxShadowWithRadius({
 }
 
 BoxDecoration appBoxDecorationTextField({
-  Color color = AppColors.primaryBackground,
+  Color? color,
   double radius = 15,
-  Color borderColor = AppColors.primaryFourthElementText,
+  Color? borderColor,
 }) {
   return BoxDecoration(
-    color: color,
+    color: color ?? AppColors.primaryBackground,
     borderRadius: BorderRadius.circular(radius.r),
-    border: Border.all(color: borderColor),
+    border: Border.all(
+      color: borderColor ?? AppColors.primaryFourthElementText,
+    ),
   );
 }

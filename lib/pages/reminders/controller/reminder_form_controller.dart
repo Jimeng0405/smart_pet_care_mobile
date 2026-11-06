@@ -7,6 +7,7 @@ import 'package:smart_pet_care/main.dart';
 import 'package:smart_pet_care/pages/reminders/controller/reminder_actions.dart';
 import 'package:smart_pet_care/pages/reminders/provider/reminder_form_notifier.dart';
 import 'package:smart_pet_care/pages/reminders/repo/reminders_repo.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 class ReminderFormController {
   ReminderFormController();
@@ -38,10 +39,10 @@ class ReminderFormController {
       int pets = state.petIds.length;
       toastInfo(
         msg: state.isEditing
-            ? "Reminder updated"
+            ? tr.reminderUpdated
             : pets > 1
-            ? "Reminder added for $pets pets"
-            : "Reminder added",
+            ? tr.reminderAddedForPets(pets)
+            : tr.reminderAdded,
       );
       // true : the page below reloads
       navKey.currentState?.pop(true);
@@ -63,8 +64,8 @@ class ReminderFormController {
 
   String _errorMessage(Object e) {
     if (e is DioException && e.response?.data is Map) {
-      return e.response?.data["msg"] ?? "Something went wrong";
+      return e.response?.data["msg"] ?? tr.somethingWentWrong;
     }
-    return "Could not save the reminder. Please try again";
+    return tr.couldNotSaveReminder;
   }
 }

@@ -35,7 +35,7 @@ class ReminderFormState {
     this.location = "",
     this.notes = "",
     required this.startAt,
-    this.repeat = "daily",
+    this.repeat = "none",
     this.repeatDays = const {},
     this.repeatEvery = 2,
     this.endDate,

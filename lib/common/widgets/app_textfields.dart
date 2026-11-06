@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:smart_pet_care/common/widgets/app_shadow.dart';
 import 'package:smart_pet_care/common/widgets/text_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_colors.dart';
 
 Widget appTextField({
   String text = "",
@@ -28,13 +29,23 @@ Widget appTextField({
             children: [
               Container(
                 margin: EdgeInsets.only(left: 17.0),
-                child: Icon(icon, size: 20.w),
+                child: Icon(
+                  icon,
+                  size: 20.w,
+                  color: AppColors.primarySecondaryElementText,
+                ),
               ),
               // fixed text in front of the input , exp : country code +60
               if (prefixText != null)
                 Container(
                   margin: EdgeInsets.only(left: 10.0),
-                  child: Text(prefixText, style: TextStyle(fontSize: 16.sp)),
+                  child: Text(
+                    prefixText,
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      color: AppColors.primaryText,
+                    ),
+                  ),
                 ),
               appTextFieldOnly(
                 controller: controller,

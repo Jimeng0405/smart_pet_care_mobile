@@ -5,6 +5,7 @@ import 'package:smart_pet_care/common/services/reminder_notifications.dart';
 import 'package:smart_pet_care/common/widgets/popup_messages.dart';
 import 'package:smart_pet_care/main.dart';
 import 'package:smart_pet_care/pages/reminders/repo/reminders_repo.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // arguments of the ADD_REMINDER route
 class ReminderFormArgs {
@@ -12,8 +13,18 @@ class ReminderFormArgs {
   final ReminderItem? reminder;
   // add : preselect this pet
   final int? petId;
+  // add : start with these filled in (exp : from a vaccination's next due date)
+  final String? type;
+  final String? title;
+  final DateTime? startAt;
 
-  const ReminderFormArgs({this.reminder, this.petId});
+  const ReminderFormArgs({
+    this.reminder,
+    this.petId,
+    this.type,
+    this.title,
+    this.startAt,
+  });
 }
 
 // What the user can do with a reminder or one of its occurrences.
@@ -75,7 +86,7 @@ class ReminderActions {
     try {
       await RemindersRepo.deleteReminder(reminderId);
       ReminderNotifications.sync();
-      toastInfo(msg: "Reminder deleted");
+      toastInfo(msg: tr.reminderDeleted);
       return true;
     } catch (e) {
       toastInfo(msg: _errorMessage(e));
@@ -94,8 +105,8 @@ class ReminderActions {
 
   static String _errorMessage(Object e) {
     if (e is DioException && e.response?.data is Map) {
-      return e.response?.data["msg"] ?? "Something went wrong";
+      return e.response?.data["msg"] ?? tr.somethingWentWrong;
     }
-    return "Could not connect to the server. Please try again";
+    return tr.cannotConnect;
   }
 }

@@ -4,12 +4,12 @@ import 'package:smart_pet_care/common/utils/app_colors.dart';
 
 dynamic toastInfo({
   String msg = "",
-  Color backgroundColor = AppColors.primarySecondaryElementText,
+  Color? backgroundColor,
   Color textColor = AppColors.primaryElementText,
 }) {
   return Fluttertoast.showToast(
     msg: msg,
-    backgroundColor: backgroundColor,
+    backgroundColor: backgroundColor ?? AppColors.primarySecondaryElementText,
     textColor: textColor,
     timeInSecForIosWeb: 3,
   );

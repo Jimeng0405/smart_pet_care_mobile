@@ -9,6 +9,7 @@ import 'package:smart_pet_care/common/widgets/text_widgets.dart';
 import 'package:smart_pet_care/pages/reminders/provider/reminder_history_notifier.dart';
 import 'package:smart_pet_care/pages/reminders/provider/reminder_history_state.dart';
 import 'package:smart_pet_care/pages/reminders/view/widgets/reminder_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // completed (done + skipped) , deleted reminders , both from the last 7 days
 class ReminderHistory extends ConsumerStatefulWidget {
@@ -50,7 +51,7 @@ class _ReminderHistoryState extends ConsumerState<ReminderHistory> {
 
     return Scaffold(
       backgroundColor: AppColors.primarySecondaryBackground,
-      appBar: buildAppBar(title: "History"),
+      appBar: buildAppBar(title: tr.history),
       body: SafeArea(
         child: RefreshIndicator(
           color: AppColors.primaryElement,
@@ -61,9 +62,9 @@ class _ReminderHistoryState extends ConsumerState<ReminderHistory> {
             children: [
               // same switch as List | Calendar on the reminders page
               segmentedToggle(
-                options: const [
-                  ("Completed", Icons.check_circle_outline),
-                  ("Deleted", Icons.delete_outline),
+                options: [
+                  (tr.completed, Icons.check_circle_outline),
+                  (tr.deleted, Icons.delete_outline),
                 ],
                 selected: _selected,
                 onChange: _select,
@@ -84,19 +85,27 @@ class _ReminderHistoryState extends ConsumerState<ReminderHistory> {
     if (tab.errorMsg != null) {
       return reminderError(tab.errorMsg!, () => _load(force: true));
     }
+    final notifier = ref.read(reminderHistoryProvider.notifier);
     if (_status == "deleted") {
-      // only shown , nothing to do with a deleted reminder
       return tab.reminders.isEmpty
-          ? _empty("No reminders deleted in the last 7 days")
+          ? _empty(tr.noDeleted7Days)
           : cardList([
-              for (var r in tab.reminders) plainCard(deletedReminderTile(r)),
+              for (var r in tab.reminders)
+                _holdToRemove(
+                  onRemove: () => notifier.removeDeleted(r),
+                  child: plainCard(deletedReminderTile(r)),
+                ),
             ]);
     }
     if (tab.occurrences.isEmpty) {
-      return _empty("Nothing completed in the last 7 days");
+      return _empty(tr.noCompleted7Days);
     }
     return cardList([
-      for (var task in tab.occurrences) plainCard(_completedTile(task)),
+      for (var task in tab.occurrences)
+        _holdToRemove(
+          onRemove: () => notifier.removeCompleted(task),
+          child: plainCard(_completedTile(task)),
+        ),
     ]);
   }
 
@@ -115,9 +124,59 @@ class _ReminderHistoryState extends ConsumerState<ReminderHistory> {
       onToggle: () =>
           ref.read(reminderHistoryProvider.notifier).markNotDone(task),
       subtitle: [
-        "${task.skipped ? "Skipped" : "Done"} $when",
+        task.skipped ? tr.skippedAt(when) : tr.doneAt(when),
         task.pet_name,
       ].whereType<String>().join(" · "),
+    );
+  }
+
+  // press and hold : a small menu with Remove where the finger is ,
+  // so it leaves History now instead of after 7 days
+  Widget _holdToRemove({
+    required Widget child,
+    required void Function() onRemove,
+  }) {
+    return GestureDetector(
+      onLongPressStart: (details) async {
+        final overlay =
+            Overlay.of(context).context.findRenderObject() as RenderBox;
+        Offset at = details.globalPosition;
+        String? choice = await showMenu<String>(
+          context: context,
+          color: AppColors.primaryBackground,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12.r),
+          ),
+          position: RelativeRect.fromRect(
+            Rect.fromLTWH(at.dx, at.dy, 0, 0),
+            Offset.zero & overlay.size,
+          ),
+          items: [
+            PopupMenuItem(
+              value: "remove",
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.remove_circle_outline,
+                    size: 20.sp,
+                    color: AppColors.primaryElementError,
+                  ),
+                  SizedBox(width: 10.w),
+                  Text(
+                    tr.remove,
+                    style: TextStyle(
+                      fontSize: 15.sp,
+                      color: AppColors.primaryElementError,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+        if (choice == "remove") onRemove();
+      },
+      child: child,
     );
   }
 

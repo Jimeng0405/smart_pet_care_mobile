@@ -9,6 +9,7 @@ import 'package:smart_pet_care/common/widgets/button_widgets.dart';
 import 'package:smart_pet_care/common/widgets/text_widgets.dart';
 import 'package:smart_pet_care/pages/global.dart';
 import 'package:smart_pet_care/pages/reminders/view/widgets/reminder_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // "Hello, Ali" + today's date , chat & notification icons on the right
 Widget homeHeader({
@@ -17,12 +18,12 @@ Widget homeHeader({
   required void Function() onChat,
   required void Function() onNotifications,
 }) {
-  String name = "there";
+  String greeting = tr.hello;
   if (Global.storageService.isLoggedIn()) {
     String? profileName = Global.storageService.getUserProfile().name;
     if (profileName != null && profileName.trim().isNotEmpty) {
       // first name only
-      name = profileName.trim().split(" ").first;
+      greeting = tr.helloName(profileName.trim().split(" ").first);
     }
   }
 
@@ -36,7 +37,7 @@ Widget homeHeader({
             children: [
               text14Normal(text: formatShortDate(DateTime.now())),
               SizedBox(height: 2.h),
-              text24Normal(text: "Hello, $name", fontweight: FontWeight.w600),
+              text24Normal(text: greeting, fontweight: FontWeight.w600),
             ],
           ),
         ),
@@ -151,7 +152,7 @@ Widget petSwitcher({
       itemBuilder: (context, index) {
         if (index == pets.length) {
           return _switcherItem(
-            label: "Add",
+            label: tr.addShort,
             selected: false,
             onTap: onAddPet,
             avatar: Container(
@@ -240,7 +241,7 @@ Widget petCard(PetItem pet) {
       children: [
         Container(
           padding: EdgeInsets.all(3.w),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: AppColors.primaryBackground,
           ),
@@ -316,14 +317,14 @@ Widget noPetCard({required void Function() onAddPet}) {
       children: [
         Icon(Icons.pets, size: 48.sp, color: AppColors.primaryElement),
         SizedBox(height: 12.h),
-        text16Normal(text: "No pets yet", color: AppColors.primaryText),
+        text16Normal(text: tr.noPetsYet, color: AppColors.primaryText),
         SizedBox(height: 4.h),
-        text14Normal(text: "Add your first pet to see their daily tasks here."),
+        text14Normal(text: tr.addFirstPet),
         SizedBox(height: 20.h),
         appButton(
           width: 200,
           height: 44,
-          buttonName: "Add Pet",
+          buttonName: tr.addPet,
           func: onAddPet,
         ),
       ],
@@ -357,7 +358,7 @@ Widget quickActions({required void Function() onAddReminder}) {
           SizedBox(width: 12.w),
           Expanded(
             child: Text(
-              "Add reminder",
+              tr.addReminder,
               style: TextStyle(
                 fontSize: 15.sp,
                 fontWeight: FontWeight.w500,
@@ -437,7 +438,7 @@ Widget _sectionLoader() {
     child: SizedBox(
       width: 24.w,
       height: 24.w,
-      child: const CircularProgressIndicator(
+      child: CircularProgressIndicator(
         strokeWidth: 2,
         color: AppColors.primaryElement,
       ),
@@ -462,9 +463,7 @@ Widget myRemindersSection({
     content = _sectionLoader();
   } else if (reminders.isEmpty) {
     content = _sectionMessage(
-      child: text14Normal(
-        text: "No upcoming reminders. Tap Add reminder to create one.",
-      ),
+      child: text14Normal(text: tr.noUpcomingRemindersHome),
     );
   } else {
     content = cardList([
@@ -486,10 +485,10 @@ Widget myRemindersSection({
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       _sectionTitle(
-        "My reminders",
+        tr.myReminders,
         trailing: reminders.length > _homeReminderCount
-            ? "See all (${reminders.length})"
-            : "See all",
+            ? tr.seeAllCount(reminders.length)
+            : tr.seeAll,
         onTrailingTap: onSeeAll,
       ),
       content,
@@ -518,12 +517,12 @@ Widget todayTasksSection({
       child: Column(
         children: [
           text14Normal(text: errorMsg),
-          textUnderline(text: "Try again", func: onRetry),
+          textUnderline(text: tr.tryAgain, func: onRetry),
         ],
       ),
     );
   } else if (tasks.isEmpty) {
-    content = _sectionMessage(child: text14Normal(text: "Nothing due today"));
+    content = _sectionMessage(child: text14Normal(text: tr.nothingDueToday));
   } else {
     content = cardList([
       for (var task in tasks)
@@ -540,12 +539,12 @@ Widget todayTasksSection({
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       _sectionTitle(
-        "Today's tasks",
+        tr.todaysTasks,
         trailing: tasks.isEmpty
             ? null
             : leftCount == 0
-            ? "All done"
-            : "$leftCount left",
+            ? tr.allDone
+            : tr.leftCount(leftCount),
       ),
       content,
     ],
@@ -565,7 +564,7 @@ Widget _taskTile(TaskItem task, void Function(TaskItem task) onToggle) {
   if (due != null) {
     String day = formatDayLabel(due);
     // overdue from an earlier day shows the day too , exp : Yesterday · 9:00 AM
-    timeText = day == "Today" ? formatTime(due) : "$day · ${formatTime(due)}";
+    timeText = day == tr.today ? formatTime(due) : "$day · ${formatTime(due)}";
   }
 
   return Padding(
@@ -625,8 +624,8 @@ Widget _taskTile(TaskItem task, void Function(TaskItem task) onToggle) {
           Padding(
             padding: EdgeInsets.only(right: 8.w),
             child: task.overdue
-                ? statusBadge("Overdue", AppColors.primaryElementError)
-                : statusBadge("Skipped", AppColors.primaryThirdElementText),
+                ? statusBadge(tr.overdue, AppColors.primaryElementError)
+                : statusBadge(tr.skipped, AppColors.primaryThirdElementText),
           ),
       ],
     ),
@@ -637,25 +636,32 @@ Widget _taskTile(TaskItem task, void Function(TaskItem task) onToggle) {
 Widget appointmentsSection({
   required List<TaskItem> appointments,
   required bool isLoading,
+  // tap : Edit reminder
+  required void Function(TaskItem appointment) onEdit,
+  required void Function(TaskItem appointment) onDelete,
 }) {
   Widget content;
   if (isLoading && appointments.isEmpty) {
     content = _sectionLoader();
   } else if (appointments.isEmpty) {
     content = _sectionMessage(
-      child: text14Normal(text: "No upcoming appointments"),
+      child: text14Normal(text: tr.noUpcomingAppointments),
     );
   } else {
-    content = Column(
-      children: [
-        for (var appointment in appointments) _appointmentTile(appointment),
-      ],
-    );
+    content = cardList([
+      for (var appointment in appointments)
+        swipeCard(
+          key: ValueKey("appointment-${appointment.id}"),
+          onEdit: () => onEdit(appointment),
+          onDelete: () => onDelete(appointment),
+          child: _appointmentTile(appointment),
+        ),
+    ]);
   }
 
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
-    children: [_sectionTitle("Upcoming appointments"), content],
+    children: [_sectionTitle(tr.upcomingAppointments), content],
   );
 }
 
@@ -665,10 +671,9 @@ Widget _appointmentTile(TaskItem appointment) {
       ? ""
       : "${formatDayLabel(due)} · ${formatTime(due)}";
 
-  return Container(
-    margin: EdgeInsets.fromLTRB(20.w, 0, 20.w, 10.h),
+  // the card itself comes from swipeCard
+  return Padding(
     padding: EdgeInsets.all(12.w),
-    decoration: appBoxShadow(color: AppColors.primaryBackground),
     child: Row(
       children: [
         // date block , exp : 05 / NOV

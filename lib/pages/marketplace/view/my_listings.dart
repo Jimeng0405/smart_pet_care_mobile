@@ -256,7 +256,7 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
                       child: Text("Mark as sold"),
                     ),
                   const PopupMenuItem(value: "share", child: Text("Share")),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: "delete",
                     child: Text(
                       "Delete",

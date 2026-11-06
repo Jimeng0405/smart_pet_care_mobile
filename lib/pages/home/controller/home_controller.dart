@@ -6,6 +6,7 @@ import 'package:smart_pet_care/common/widgets/popup_messages.dart';
 import 'package:smart_pet_care/main.dart';
 import 'package:smart_pet_care/pages/home/provider/home_notifier.dart';
 import 'package:smart_pet_care/pages/reminders/controller/reminder_actions.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 class HomeController {
   HomeController();
@@ -38,7 +39,7 @@ class HomeController {
   Future<void> toggleTask(WidgetRef ref, TaskItem task) async {
     bool ok = await ref.read(homeProvider.notifier).toggleTask(task);
     if (!ok) {
-      toastInfo(msg: "Could not update the task. Please try again");
+      toastInfo(msg: tr.taskUpdateFailed);
       return;
     }
     // a ticked task must not ring any more
@@ -77,8 +78,22 @@ class HomeController {
     await _reloadTasks(ref, true);
   }
 
-  void goToAddPet() {
-    navKey.currentState?.pushNamed(AppRoutesNames.ADD_PET);
+  // the new pet shows on home after it was added
+  Future<void> goToAddPet(WidgetRef ref) async {
+    var result = await navKey.currentState?.pushNamed(AppRoutesNames.ADD_PET);
+    if (result != null && ref.context.mounted) {
+      await ref.read(homeProvider.notifier).loadAll();
+    }
+  }
+
+  // the pet page : edits , delete , vaccinations , QR tag
+  Future<void> goToPet(WidgetRef ref, int petId) async {
+    await navKey.currentState?.pushNamed(
+      AppRoutesNames.PET_DETAIL,
+      arguments: petId,
+    );
+    // anything may have changed there (also deleted)
+    if (ref.context.mounted) await ref.read(homeProvider.notifier).loadAll();
   }
 
   // Messages : every chat (buyers , sellers , pet sitters ...)

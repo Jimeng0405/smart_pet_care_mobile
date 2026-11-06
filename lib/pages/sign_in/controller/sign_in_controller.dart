@@ -12,9 +12,11 @@ import 'package:smart_pet_care/common/utils/constants.dart';
 import 'package:smart_pet_care/common/widgets/popup_messages.dart';
 import 'package:smart_pet_care/main.dart';
 import 'package:smart_pet_care/pages/global.dart';
+import 'package:smart_pet_care/pages/profile/repo/profile_repo.dart';
 import 'package:smart_pet_care/pages/sign_in/provider/sign_in_notifier.dart';
 import 'package:smart_pet_care/pages/sign_in/repo/sign_in_repo.dart';
 import 'package:smart_pet_care/pages/sign_in/view/widgets/sigin_in_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 class SignInController {
   TextEditingController emailController = TextEditingController();
@@ -30,12 +32,12 @@ class SignInController {
     passwordController.text = password;
 
     if (state.email.isEmpty || email.isEmpty) {
-      toastInfo(msg: "Your email is empty");
+      toastInfo(msg: tr.emailEmpty);
       return;
     }
 
     if ((state.password.isEmpty) || password.isEmpty) {
-      toastInfo(msg: "Your password is empty");
+      toastInfo(msg: tr.passwordEmpty);
       return;
     }
 
@@ -68,7 +70,7 @@ class SignInController {
         await asyncPostAllData(loginRequestEntity);
       }
     } on FirebaseAuthException catch (e) {
-      toastInfo(msg: "Incorrect Email or Password");
+      toastInfo(msg: tr.incorrectEmailOrPassword);
     } catch (e) {
       if (kDebugMode) {
         print("$e");
@@ -88,17 +90,15 @@ class SignInController {
     try {
       if (resend) {
         await user.sendEmailVerification();
-        toastInfo(
-          msg: "A new verification email has been sent to ${user.email}",
-        );
+        toastInfo(msg: tr.verificationEmailResent(user.email ?? ""));
       } else {
-        toastInfo(msg: "You must verify your email address first");
+        toastInfo(msg: tr.mustVerifyEmail);
       }
     } on FirebaseAuthException catch (e) {
       if (e.code == "too-many-requests") {
-        toastInfo(msg: "Too many requests. Please try again later");
+        toastInfo(msg: tr.tooManyRequests);
       } else {
-        toastInfo(msg: "Could not send the email. Please try again");
+        toastInfo(msg: tr.couldNotSendEmail);
       }
     } finally {
       await SignInRepo.firebaseSignOut();
@@ -117,7 +117,7 @@ class SignInController {
     if (email == null) return;
 
     if (email.isEmpty) {
-      toastInfo(msg: "Your email is empty");
+      toastInfo(msg: tr.emailEmpty);
       return;
     }
 
@@ -125,25 +125,21 @@ class SignInController {
     try {
       await SignInRepo.sendPasswordResetEmail(email: email);
       // same message whether the account exists or not , so emails cannot be guessed
-      toastInfo(
-        msg: "If an account exists for $email, a reset link has been sent",
-      );
+      toastInfo(msg: tr.resetLinkSent(email));
     } on FirebaseAuthException catch (e) {
       if (kDebugMode) {
         print("Password reset failed: ${e.code} ${e.message}");
       }
       if (e.code == "user-not-found") {
-        toastInfo(
-          msg: "If an account exists for $email, a reset link has been sent",
-        );
+        toastInfo(msg: tr.resetLinkSent(email));
       } else if (e.code == "invalid-email") {
-        toastInfo(msg: "Please enter a valid email address");
+        toastInfo(msg: tr.emailInvalid);
       } else if (e.code == "too-many-requests") {
-        toastInfo(msg: "Too many requests. Please try again later");
+        toastInfo(msg: tr.tooManyRequests);
       } else if (e.code == "network-request-failed") {
-        toastInfo(msg: "No internet connection. Please try again");
+        toastInfo(msg: tr.noInternet);
       } else {
-        toastInfo(msg: "Could not send the email. Please try again");
+        toastInfo(msg: tr.couldNotSendEmail);
       }
     } catch (e) {
       if (kDebugMode) {
@@ -178,15 +174,15 @@ class SignInController {
       if (kDebugMode) {
         print("Google sign in failed: ${e.code} ${e.description}");
       }
-      toastInfo(msg: "Google login failed. Please try again");
+      toastInfo(msg: tr.googleLoginFailed);
     } on FirebaseAuthException catch (e) {
       if (kDebugMode) {
         print("Firebase google sign in failed: ${e.code} ${e.message}");
       }
       if (e.code == "account-exists-with-different-credential") {
-        toastInfo(msg: "This email is already registered with another method");
+        toastInfo(msg: tr.emailUsedByOtherMethod);
       } else {
-        toastInfo(msg: "Google login failed. Please try again");
+        toastInfo(msg: tr.googleLoginFailed);
       }
     } catch (e) {
       if (kDebugMode) {
@@ -209,6 +205,13 @@ class SignInController {
         AppConstants.STORAGE_USER_PROFILE_KEY,
         jsonEncode(result.data!.toJson()),
       );
+      // the language picked on this phone (before signing in) wins , tell the server
+      if (result.data!.language != AppLocale.code) {
+        ProfileRepo.updateMe({"language": AppLocale.code}).catchError((e) {
+          if (kDebugMode) print("Save language failed: $e");
+          return UserLoginResponseEntity();
+        });
+      }
 
       navKey.currentState?.pushNamedAndRemoveUntil(
         '/application',
@@ -225,9 +228,7 @@ class SignInController {
       if (e is DioException && e.response?.data is Map) {
         serverMsg = e.response?.data["msg"];
       }
-      toastInfo(
-        msg: serverMsg ?? "Could not connect to the server. Please try again",
-      );
+      toastInfo(msg: serverMsg ?? tr.cannotConnect);
 
       // do not let the user in when the server does not know them
       await SignInRepo.firebaseSignOut();

@@ -3,9 +3,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:smart_pet_care/common/global_loader/global_loader.dart';
+import 'package:smart_pet_care/common/utils/phone_format.dart';
 import 'package:smart_pet_care/common/widgets/popup_messages.dart';
 import 'package:smart_pet_care/pages/register/provider/register_notifier.dart';
 import 'package:smart_pet_care/pages/register/repo/register_repo.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 class RegisterController {
   late WidgetRef ref;
@@ -20,32 +22,44 @@ class RegisterController {
 
     String email = state.email.trim();
 
+    String? phone = normalizePhone(state.phone);
+
     String password = state.password;
 
     String rePassword = state.rePassword;
 
     if (name.isEmpty) {
-      toastInfo(msg: "Your name is empty");
+      toastInfo(msg: tr.nameEmpty);
       return;
     }
 
     if (name.length < 2) {
-      toastInfo(msg: "Your name is too short");
+      toastInfo(msg: tr.nameTooShort);
       return;
     }
 
     if (email.isEmpty) {
-      toastInfo(msg: "Your email is empty");
+      toastInfo(msg: tr.emailEmpty);
       return;
     }
 
     if (!_emailRegex.hasMatch(email)) {
-      toastInfo(msg: "Please enter a valid email address");
+      toastInfo(msg: tr.emailInvalid);
+      return;
+    }
+
+    if (state.phone.trim().isEmpty) {
+      toastInfo(msg: tr.phoneEmpty);
+      return;
+    }
+
+    if (phone == null) {
+      toastInfo(msg: tr.phoneInvalidGeneric);
       return;
     }
 
     if (password.isEmpty || rePassword.isEmpty) {
-      toastInfo(msg: "Your password is empty");
+      toastInfo(msg: tr.passwordEmpty);
       return;
     }
 
@@ -53,15 +67,12 @@ class RegisterController {
     if (password.length < 8 ||
         !password.contains(RegExp(r'[A-Za-z]')) ||
         !password.contains(RegExp(r'[0-9]'))) {
-      toastInfo(
-        msg:
-            "Password must be at least 8 characters with a letter and a number",
-      );
+      toastInfo(msg: tr.passwordRule);
       return;
     }
 
     if (password != rePassword) {
-      toastInfo(msg: "Your password did not match");
+      toastInfo(msg: tr.passwordMismatch);
       return;
     }
 
@@ -78,12 +89,19 @@ class RegisterController {
       }
       if (credential.user != null) {
         await credential.user?.updateDisplayName(name);
+        // the phone is kept on our server , if that fails remove the Firebase account so they can try again
+        try {
+          await RegisterRepo.saveOnServer(name: name, phone: phone);
+        } catch (e) {
+          if (kDebugMode) print("Save register phone failed: $e");
+          await credential.user?.delete();
+          toastInfo(msg: tr.registerFailed);
+          return;
+        }
         await credential.user?.sendEmailVerification();
         // block the app until the email is verified , user must sign in again after verifying
         await RegisterRepo.firebaseSignOut();
-        toastInfo(
-          msg: "An email has been send to verify your account. Please open that email and confirm your identity",
-        );
+        toastInfo(msg: tr.registerEmailSent);
         context.pop();
       }
     }
@@ -93,21 +111,21 @@ class RegisterController {
         print("Firebase register failed: ${e.code} ${e.message}");
       }
       if (e.code == "email-already-in-use") {
-        toastInfo(msg: "This email address has already been registered");
+        toastInfo(msg: tr.emailAlreadyUsed);
       } else if (e.code == "invalid-email") {
-        toastInfo(msg: "This email address is badly formatted");
+        toastInfo(msg: tr.emailBadlyFormatted);
       } else if (e.code == "weak-password") {
-        toastInfo(msg: "Your password is too weak");
+        toastInfo(msg: tr.passwordTooWeak);
       } else if (e.code == "network-request-failed") {
-        toastInfo(msg: "No internet connection. Please try again");
+        toastInfo(msg: tr.noInternet);
       } else {
-        toastInfo(msg: "Register failed. Please try again");
+        toastInfo(msg: tr.registerFailed);
       }
     } catch (e) {
       if (kDebugMode) {
         print("$e");
       }
-      toastInfo(msg: "Register failed. Please try again");
+      toastInfo(msg: tr.registerFailed);
     } finally {
       ref.read(appLoaderProvider.notifier).setLoaderValue(false);
     }

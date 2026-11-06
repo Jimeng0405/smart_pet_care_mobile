@@ -41,7 +41,7 @@ final class ChatbotNotifierProvider
   }
 }
 
-String _$chatbotNotifierHash() => r'691edd4731f16dcf6512a86b776981a744f5e7a8';
+String _$chatbotNotifierHash() => r'02d38664d7faf5a5982d612dd14329e5fc70a57b';
 
 abstract class _$ChatbotNotifier extends $Notifier<ChatbotState> {
   ChatbotState build();

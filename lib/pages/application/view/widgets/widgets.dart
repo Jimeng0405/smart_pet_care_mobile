@@ -1,27 +1,22 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:smart_pet_care/common/routes/app_routes_names.dart';
-import 'package:smart_pet_care/common/services/reminder_notifications.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
-import 'package:smart_pet_care/common/utils/constants.dart';
-import 'package:smart_pet_care/common/widgets/button_widgets.dart';
-import 'package:smart_pet_care/main.dart';
-import 'package:smart_pet_care/pages/chatbot/provider/chatbot_notifier.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
+import 'package:smart_pet_care/common/widgets/text_widgets.dart';
 import 'package:smart_pet_care/pages/chatbot/view/chatbot.dart';
-import 'package:smart_pet_care/pages/global.dart';
 import 'package:smart_pet_care/pages/home/view/home.dart';
 import 'package:smart_pet_care/pages/marketplace/view/marketplace.dart';
-import 'package:smart_pet_care/pages/sign_in/repo/sign_in_repo.dart';
+import 'package:smart_pet_care/pages/profile/view/profile.dart';
 
 // 5 tabs : only the icon , the selected tab also shows its label (see navBarItem)
-var bottomTabs = <BottomNavigationBarItem>[
-  _tab(Icons.home_outlined, Icons.home_rounded, "Home"),
-  _tab(Icons.search, Icons.search, "Search"),
+// a getter so the labels follow the language
+List<BottomNavigationBarItem> get bottomTabs => [
+  _tab(Icons.home_outlined, Icons.home_rounded, tr.tabHome),
+  _tab(Icons.search, Icons.search, tr.tabSearch),
   // PetBot , the AI pet care assistant
-  _tab(Icons.smart_toy_outlined, Icons.smart_toy, "PetBot"),
-  _tab(Icons.storefront_outlined, Icons.storefront, "Market"),
-  _tab(Icons.person_outline, Icons.person, "Profile"),
+  _tab(Icons.smart_toy_outlined, Icons.smart_toy, tr.tabPetBot),
+  _tab(Icons.storefront_outlined, Icons.storefront, tr.tabMarket),
+  _tab(Icons.person_outline, Icons.person, tr.tabProfile),
 ];
 
 // outline when not selected , filled when selected
@@ -118,44 +113,24 @@ Widget navBarItem({
 // material icon for a tab
 Widget _bottomIcon({
   required IconData icon,
-  Color color = AppColors.primaryThirdElementText,
+  // default : same grey as the unselected label
+  Color? color,
 }) {
-  return Icon(icon, size: 24.sp, color: color);
+  return Icon(
+    icon,
+    size: 24.sp,
+    color: color ?? AppColors.primaryThirdElementText,
+  );
 }
 
 Widget appScreen(int index) {
   List<Widget> screens = [
     const Home(),
-    Center(child: Text('Search')),
+    Center(child: text16Normal(text: tr.tabSearch)),
     const Chatbot(),
     const Marketplace(),
-    Center(
-      child: appButton(
-        buttonName: "Logout",
-        func: () {
-          logout();
-        },
-      ),
-    ),
+    const Profile(),
   ];
 
   return screens[index];
-}
-
-Future<void> logout() async {
-  // the next user on this phone must not get these reminders
-  await ReminderNotifications.cancelAll();
-  // and must not reopen this user's PetBot conversation
-  ChatbotSession.clear();
-  await FirebaseAuth.instance.signOut();
-  await SignInRepo.googleSignOut();
-  await Global.storageService.remove(AppConstants.STORAGE_USER_PROFILE_KEY);
-  await Global.storageService.remove(AppConstants.STORAGE_USER_PROFILE_TOKEN);
-
-  // keep sign in page under register so register can still go back
-  navKey.currentState?.pushNamedAndRemoveUntil(
-    AppRoutesNames.SIGN_IN,
-    (route) => false,
-  );
-  navKey.currentState?.pushNamed(AppRoutesNames.REGISTER);
 }

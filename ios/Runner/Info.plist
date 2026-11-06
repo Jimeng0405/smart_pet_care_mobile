@@ -55,6 +55,12 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Smart Pet Care uses the camera to take your profile photo.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Smart Pet Care saves your pet's QR tag to your photos.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Smart Pet Care lets you choose a profile photo from your photo library.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Smart Pet Care connects to the development server on your local network.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

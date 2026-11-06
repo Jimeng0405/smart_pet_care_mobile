@@ -1,10 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/services/deep_links.dart';
 import 'package:smart_pet_care/common/utils/date_format.dart';
 import 'package:smart_pet_care/common/utils/price_format.dart';
 
 void main() {
+  // the app loads the date names at start (main.dart) , dates are language aware
+  setUpAll(() => initializeDateFormatting());
+
   group('formatRM', () {
     test('whole numbers have no decimals , thousands get commas', () {
       expect(formatRM(170), 'RM170');

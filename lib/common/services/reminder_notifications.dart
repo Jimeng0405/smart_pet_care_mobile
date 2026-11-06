@@ -10,9 +10,11 @@ import 'package:smart_pet_care/common/utils/date_format.dart';
 import 'package:smart_pet_care/common/utils/reminder_format.dart';
 import 'package:smart_pet_care/common/widgets/popup_messages.dart';
 import 'package:smart_pet_care/main.dart';
+import 'package:smart_pet_care/pages/global.dart';
 import 'package:smart_pet_care/pages/reminders/repo/reminders_repo.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // Local notifications for reminders.
 // The next 14 days of occurrences are scheduled on the phone itself ,
@@ -64,7 +66,7 @@ class ReminderNotifications {
               actions: [
                 DarwinNotificationAction.plain(
                   _actionDone,
-                  "Done",
+                  tr.done,
                   options: {DarwinNotificationActionOption.foreground},
                 ),
               ],
@@ -117,6 +119,16 @@ class ReminderNotifications {
   static Future<void> _sync() async {
     if (FirebaseAuth.instance.currentUser == null) return;
 
+    // turned off in settings (all notifications or only reminders) : nothing may ring
+    if (!_allowedInSettings()) {
+      try {
+        await _cancelReminders();
+      } catch (e) {
+        debugPrint("Reminder notifications cancel error: $e");
+      }
+      return;
+    }
+
     DateTime today = dateOnly(DateTime.now());
     List<TaskItem> occurrences;
     try {
@@ -134,10 +146,7 @@ class ReminderNotifications {
 
     try {
       // drop the old schedule (also old snoozes , snooze was removed)
-      for (var pending in await _plugin.pendingNotificationRequests()) {
-        if (_decode(pending.payload) == null) continue;
-        await _plugin.cancel(id: pending.id);
-      }
+      await _cancelReminders();
 
       AndroidScheduleMode mode = await _scheduleMode();
       DateTime now = DateTime.now();
@@ -150,6 +159,23 @@ class ReminderNotifications {
     } catch (e) {
       debugPrint("Reminder notifications sync error: $e");
     }
+  }
+
+  // the reminder notifications only (they carry a payload)
+  static Future<void> _cancelReminders() async {
+    for (var pending in await _plugin.pendingNotificationRequests()) {
+      if (_decode(pending.payload) == null) continue;
+      await _plugin.cancel(id: pending.id);
+    }
+  }
+
+  // the saved profile has the settings , so it also works offline
+  static bool _allowedInSettings() {
+    if (!Global.storageService.isLoggedIn()) return false;
+    return Global.storageService
+        .getUserProfile()
+        .notification_settings
+        .remindersOn;
   }
 
   // logout : the next user must not get these
@@ -199,11 +225,11 @@ class ReminderNotifications {
   }
 
   static NotificationDetails _details() {
-    return const NotificationDetails(
+    return NotificationDetails(
       android: AndroidNotificationDetails(
         _channelId,
-        "Reminders",
-        channelDescription: "Feeding, medication, grooming and other pet care",
+        tr.notifReminders,
+        channelDescription: tr.notifRemindersDesc,
         importance: Importance.high,
         priority: Priority.high,
         category: AndroidNotificationCategory.reminder,
@@ -211,7 +237,7 @@ class ReminderNotifications {
         actions: [
           AndroidNotificationAction(
             _actionDone,
-            "Done",
+            tr.done,
             showsUserInterface: true,
           ),
         ],
@@ -252,11 +278,13 @@ class ReminderNotifications {
       case _actionDone:
         try {
           await RemindersRepo.logOccurrence(task, "done");
-          toastInfo(msg: "${task.title ?? "Reminder"} marked as done");
+          toastInfo(
+            msg: tr.reminderMarkedDone(task.title ?? tr.reminderFallback),
+          );
           changes.value++;
           sync();
         } catch (e) {
-          toastInfo(msg: "Could not update the reminder. Please try again");
+          toastInfo(msg: tr.couldNotUpdateReminder);
         }
         break;
       default:

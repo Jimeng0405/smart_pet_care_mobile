@@ -8,6 +8,7 @@ import 'package:smart_pet_care/common/widgets/popup_messages.dart';
 import 'package:smart_pet_care/pages/phone_sign_in/provider/phone_sign_in_notifier.dart';
 import 'package:smart_pet_care/pages/phone_sign_in/repo/phone_sign_in_repo.dart';
 import 'package:smart_pet_care/pages/sign_in/controller/sign_in_controller.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 class PhoneSignInController {
   late WidgetRef ref;
@@ -22,13 +23,13 @@ class PhoneSignInController {
     String phoneNumber = state.fullPhoneNumber;
 
     if (state.phoneNumber.trim().isEmpty) {
-      toastInfo(msg: "Your mobile number is empty");
+      toastInfo(msg: tr.mobileEmpty);
       return;
     }
 
     // Malaysia mobile number , exp : +60123456789 or +601123456789
     if (!RegExp(r'^\+601\d{8,9}$').hasMatch(phoneNumber)) {
-      toastInfo(msg: "Please enter a valid mobile number");
+      toastInfo(msg: tr.mobileInvalid);
       return;
     }
 
@@ -49,15 +50,13 @@ class PhoneSignInController {
             print("Phone verification failed: ${e.code} ${e.message}");
           }
           if (e.code == "invalid-phone-number") {
-            toastInfo(msg: "This phone number is invalid");
+            toastInfo(msg: tr.phoneInvalid);
           } else if (e.code == "too-many-requests") {
-            toastInfo(msg: "Too many attempts. Please try again later");
+            toastInfo(msg: tr.tooManyAttempts);
           } else {
             // show the real firebase error while debugging
             toastInfo(
-              msg: kDebugMode
-                  ? "${e.code}: ${e.message}"
-                  : "Failed to send the code. Please try again",
+              msg: kDebugMode ? "${e.code}: ${e.message}" : tr.sendCodeFailed,
             );
           }
         },
@@ -66,7 +65,7 @@ class PhoneSignInController {
           ref
               .read(phoneSignInProvider.notifier)
               .onCodeSent(verificationId, resendToken);
-          toastInfo(msg: "A verification code has been sent to $phoneNumber");
+          toastInfo(msg: tr.codeSentToast(phoneNumber));
         },
         codeAutoRetrievalTimeout: (verificationId) {},
       );
@@ -84,7 +83,7 @@ class PhoneSignInController {
     String smsCode = state.smsCode.trim();
 
     if (smsCode.length != 6) {
-      toastInfo(msg: "Please enter the 6 digit code");
+      toastInfo(msg: tr.enterSixDigitCode);
       return;
     }
 
@@ -115,11 +114,11 @@ class PhoneSignInController {
       }
     } on FirebaseAuthException catch (e) {
       if (e.code == "invalid-verification-code") {
-        toastInfo(msg: "The verification code is incorrect");
+        toastInfo(msg: tr.codeIncorrect);
       } else if (e.code == "session-expired") {
-        toastInfo(msg: "The code has expired. Please resend the code");
+        toastInfo(msg: tr.codeExpired);
       } else {
-        toastInfo(msg: "Phone login failed. Please try again");
+        toastInfo(msg: tr.phoneLoginFailed);
       }
     } catch (e) {
       if (kDebugMode) {

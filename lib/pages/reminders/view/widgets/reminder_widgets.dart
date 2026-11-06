@@ -8,6 +8,7 @@ import 'package:smart_pet_care/common/utils/date_format.dart';
 import 'package:smart_pet_care/common/utils/reminder_format.dart';
 import 'package:smart_pet_care/common/widgets/app_shadow.dart';
 import 'package:smart_pet_care/common/widgets/text_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // ----------------------------------------------------------------------------
 // shared pieces : section boxes , chips , status badges
@@ -29,7 +30,7 @@ Widget reminderLoader() {
     child: SizedBox(
       width: 24.w,
       height: 24.w,
-      child: const CircularProgressIndicator(
+      child: CircularProgressIndicator(
         strokeWidth: 2,
         color: AppColors.primaryElement,
       ),
@@ -42,7 +43,7 @@ Widget reminderError(String msg, void Function() onRetry) {
     child: Column(
       children: [
         text14Normal(text: msg),
-        textUnderline(text: "Try again", func: onRetry),
+        textUnderline(text: tr.tryAgain, func: onRetry),
       ],
     ),
   );
@@ -159,20 +160,25 @@ Widget swipeCard({
       extentRatio: 0.42,
       children: [
         _swipeButton(
-          icon: Icons.edit_outlined,
-          label: "Edit",
+          icon: Icons.info_outline,
+          label: tr.details,
           color: AppColors.primaryThirdElementText,
           onTap: onEdit,
         ),
         _swipeButton(
           icon: Icons.delete_outline,
-          label: "Delete",
+          label: tr.delete,
           color: AppColors.primaryElementError,
           onTap: onDelete,
         ),
       ],
     ),
-    child: plainCard(child),
+    // a tap anywhere on the card (except the done circle) opens Edit reminder
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onEdit,
+      child: plainCard(child),
+    ),
   );
 }
 
@@ -290,7 +296,7 @@ Widget petFilterBar({
       padding: EdgeInsets.symmetric(horizontal: 20.w),
       children: [
         selectChip(
-          label: "All pets",
+          label: tr.allPets,
           selected: selectedPetId == allPetsId,
           onTap: () => onSelect(allPetsId),
         ),
@@ -313,9 +319,9 @@ Widget viewToggle({
   required void Function(bool showCalendar) onChange,
 }) {
   return segmentedToggle(
-    options: const [
-      ("List", Icons.view_list_outlined),
-      ("Calendar", Icons.calendar_month_outlined),
+    options: [
+      (tr.list, Icons.view_list_outlined),
+      (tr.calendar, Icons.calendar_month_outlined),
     ],
     selected: showCalendar ? 1 : 0,
     onChange: (index) => onChange(index == 1),
@@ -442,13 +448,13 @@ Widget reminderTile({required ReminderItem reminder, bool showPet = true}) {
               SizedBox(height: 6.h),
               next == null
                   ? statusBadge(
-                      "Nothing coming up",
+                      tr.nothingComingUp,
                       AppColors.primaryThirdElementText,
                     )
                   : statusBadge(
                       overdue
-                          ? "Overdue · ${formatDayTime(next)}"
-                          : "Next · ${formatDayTime(next)}",
+                          ? tr.overdueAt(formatDayTime(next))
+                          : tr.nextAt(formatDayTime(next)),
                       overdue
                           ? AppColors.primaryElementError
                           : AppColors.primaryElement,
@@ -508,7 +514,7 @@ Widget occurrenceTile({
                     right: -2.w,
                     bottom: -2.w,
                     child: Container(
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: AppColors.primaryBackground,
                       ),
@@ -558,13 +564,13 @@ Widget occurrenceTile({
           if (badge != null)
             badge
           else if (task.overdue)
-            statusBadge("Overdue", AppColors.primaryElementError)
+            statusBadge(tr.overdue, AppColors.primaryElementError)
           else if (task.skipped)
-            statusBadge("Skipped", AppColors.primaryThirdElementText)
+            statusBadge(tr.skipped, AppColors.primaryThirdElementText)
           else if (task.done)
-            statusBadge("Done", AppColors.primaryElementStatus)
+            statusBadge(tr.done, AppColors.primaryElementStatus)
           else if (task.rescheduled)
-            statusBadge("Moved", AppColors.primaryElementBg),
+            statusBadge(tr.moved, AppColors.primaryElementBg),
         ],
       ),
     ),
@@ -619,7 +625,7 @@ Widget deletedReminderTile(ReminderItem reminder) {
               if (deleted != null) ...[
                 SizedBox(height: 2.h),
                 _smallText(
-                  "Deleted ${formatDayTime(deleted)}",
+                  tr.deletedAt(formatDayTime(deleted)),
                   color: AppColors.primaryThirdElementText,
                 ),
               ],
@@ -635,7 +641,10 @@ Widget deletedReminderTile(ReminderItem reminder) {
 // calendar
 // ----------------------------------------------------------------------------
 
-const _weekdayHeaders = ["M", "T", "W", "T", "F", "S", "S"];
+// M T W T F S S , Monday first like the grid
+List<String> get _weekdayHeaders => [
+  for (int weekday = 1; weekday <= 7; weekday++) weekdayLetter(weekday),
+];
 
 // month grid , Monday first , a dot under days that have something due
 Widget monthCalendar({
@@ -737,7 +746,7 @@ Widget monthCalendar({
           children: [
             IconButton(
               onPressed: () => onChangeMonth(-1),
-              icon: const Icon(Icons.chevron_left),
+              icon: Icon(Icons.chevron_left, color: AppColors.primaryText),
             ),
             Expanded(
               child: Row(
@@ -756,7 +765,7 @@ Widget monthCalendar({
                     SizedBox(
                       width: 12.w,
                       height: 12.w,
-                      child: const CircularProgressIndicator(
+                      child: CircularProgressIndicator(
                         strokeWidth: 1.5,
                         color: AppColors.primaryElement,
                       ),
@@ -767,7 +776,7 @@ Widget monthCalendar({
             ),
             IconButton(
               onPressed: () => onChangeMonth(1),
-              icon: const Icon(Icons.chevron_right),
+              icon: Icon(Icons.chevron_right, color: AppColors.primaryText),
             ),
           ],
         ),
@@ -856,7 +865,13 @@ Widget formTextField({
       decoration: InputDecoration(
         hintText: hintText,
         counterText: "",
-        prefixIcon: icon == null ? null : Icon(icon, size: 20.sp),
+        prefixIcon: icon == null
+            ? null
+            : Icon(
+                icon,
+                size: 20.sp,
+                color: AppColors.primarySecondaryElementText,
+              ),
         contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
         border: InputBorder.none,
       ),
@@ -924,7 +939,7 @@ Future<DateTime?> showDateCalendar(
                     TextButton(
                       onPressed: () => Navigator.of(dialogContext).pop(),
                       child: Text(
-                        "Cancel",
+                        tr.cancel,
                         style: TextStyle(
                           fontSize: 15.sp,
                           color: AppColors.primarySecondaryElementText,
@@ -934,7 +949,7 @@ Future<DateTime?> showDateCalendar(
                     TextButton(
                       onPressed: () => Navigator.of(dialogContext).pop(picked),
                       child: Text(
-                        "Done",
+                        tr.done,
                         style: TextStyle(
                           fontSize: 15.sp,
                           fontWeight: FontWeight.w600,
@@ -958,7 +973,7 @@ Future<DateTime?> showDateCalendar(
 Future<TimeOfDay?> showTimeWheel(
   BuildContext context, {
   required DateTime initial,
-  String title = "Time",
+  String? title,
 }) {
   // the wheel only changes this , Done returns it
   DateTime picked = initial;
@@ -1000,12 +1015,12 @@ Future<TimeOfDay?> showTimeWheel(
               child: Row(
                 children: [
                   headerButton(
-                    "Cancel",
+                    tr.cancel,
                     () => Navigator.of(sheetContext).pop(),
                   ),
                   Expanded(
                     child: Text(
-                      title,
+                      title ?? tr.time,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 16.sp,
@@ -1015,7 +1030,7 @@ Future<TimeOfDay?> showTimeWheel(
                     ),
                   ),
                   headerButton(
-                    "Done",
+                    tr.done,
                     () =>
                         Navigator.of(sheetContext)
                             .pop(TimeOfDay.fromDateTime(picked)),

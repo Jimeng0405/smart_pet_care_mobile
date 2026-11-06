@@ -41,7 +41,7 @@ final class RemindersNotifierProvider
   }
 }
 
-String _$remindersNotifierHash() => r'ee1223185bc461826db6206394c11ec6c911459f';
+String _$remindersNotifierHash() => r'1f9c2a6a809088e725147bd25e2c935948a5be83';
 
 abstract class _$RemindersNotifier extends $Notifier<RemindersState> {
   RemindersState build();

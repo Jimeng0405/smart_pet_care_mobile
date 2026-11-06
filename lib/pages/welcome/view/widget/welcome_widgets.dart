@@ -5,6 +5,8 @@ import 'package:smart_pet_care/common/widgets/text_widgets.dart';
 import 'package:smart_pet_care/common/widgets/app_shadow.dart';
 import 'package:smart_pet_care/pages/global.dart';
 import 'package:smart_pet_care/pages/sign_in/view/sign_in.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
+import 'package:smart_pet_care/common/utils/app_colors.dart';
 
 Widget appOnBoardingPage(
   PageController controller,
@@ -70,8 +72,8 @@ Widget _nextButton(int index, PageController controller, BuildContext context) {
       margin: EdgeInsets.only(top: 60.h, left: 25.w, right: 25.w),
       decoration: appBoxShadow(),
       child: text16Normal(
-        text: index < 3 ? 'Next' : "Get started",
-        color: Colors.white,
+        text: index < 3 ? tr.next : tr.getStarted,
+        color: AppColors.primaryElementText,
       ),
     ),
   );

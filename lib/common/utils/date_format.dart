@@ -1,35 +1,15 @@
-// small date helpers , so we don't need the intl package
+import 'package:intl/intl.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
-const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const _months = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
+// small date helpers in the app's language (DateFormat translates the month / weekday names)
+// English keeps the Malaysian style , exp : Tue, 3 Nov · 8:05 AM
 
-const _fullMonths = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
+// DateFormat pattern of each language , [en / ms , zh]
+String _pattern(String other, String zh) => AppLocale.code == 'zh' ? zh : other;
+
+String _format(DateTime date, String pattern) {
+  return DateFormat(pattern, AppLocale.code).format(date);
+}
 
 String _twoDigits(int n) => n.toString().padLeft(2, '0');
 
@@ -38,11 +18,9 @@ String formatApiDate(DateTime date) {
   return "${date.year}-${_twoDigits(date.month)}-${_twoDigits(date.day)}";
 }
 
-// 8:05 AM
+// 8:05 AM , 上午8:05 , 8:05 PG
 String formatTime(DateTime date) {
-  int hour = date.hour % 12 == 0 ? 12 : date.hour % 12;
-  String period = date.hour < 12 ? "AM" : "PM";
-  return "$hour:${_twoDigits(date.minute)} $period";
+  return _format(date, _pattern("h:mm a", "ah:mm"));
 }
 
 // Today , Tomorrow , Yesterday , or Thu, 5 Nov
@@ -50,27 +28,41 @@ String formatDayLabel(DateTime date) {
   DateTime now = DateTime.now();
   DateTime today = DateTime(now.year, now.month, now.day);
   int diff = DateTime(date.year, date.month, date.day).difference(today).inDays;
-  if (diff == 0) return "Today";
-  if (diff == 1) return "Tomorrow";
-  if (diff == -1) return "Yesterday";
-  return "${_weekdays[date.weekday - 1]}, ${date.day} ${_months[date.month - 1]}";
+  if (diff == 0) return tr.today;
+  if (diff == 1) return tr.tomorrow;
+  if (diff == -1) return tr.yesterday;
+  return formatShortDate(date);
 }
 
-// Tuesday-style header , exp : Tue, 3 Nov
+// Tuesday-style header , exp : Tue, 3 Nov , 11月3日 周二
 String formatShortDate(DateTime date) {
-  return "${_weekdays[date.weekday - 1]}, ${date.day} ${_months[date.month - 1]}";
+  return _format(date, _pattern("EEE, d MMM", "M月d日 EEE"));
 }
 
-String formatMonth(DateTime date) => _months[date.month - 1].toUpperCase();
+// NOV , 11月
+String formatMonth(DateTime date) {
+  return _format(date, _pattern("MMM", "M月")).toUpperCase();
+}
 
 // November 2026 , calendar header
 String formatMonthYear(DateTime date) {
-  return "${_fullMonths[date.month - 1]} ${date.year}";
+  return _format(date, _pattern("MMMM y", "y年M月"));
 }
 
 // Tue, 3 Nov 2026
 String formatFullDate(DateTime date) {
-  return "${formatShortDate(date)} ${date.year}";
+  return _format(date, _pattern("EEE, d MMM y", "y年M月d日 EEE"));
+}
+
+// Mon , 周一 , Isn (weekday is DateTime.weekday , 1 = Monday ... 7 = Sunday)
+String weekdayShortName(int weekday) {
+  // 2024-01-01 was a Monday
+  return _format(DateTime(2024, 1, weekday), "EEE");
+}
+
+// M , 一 , I (the calendar header)
+String weekdayLetter(int weekday) {
+  return _format(DateTime(2024, 1, weekday), "EEEEE");
 }
 
 // Today · 8:05 AM , Thu, 5 Nov · 8:05 AM
@@ -79,7 +71,9 @@ String formatDayTime(DateTime date) {
 }
 
 // 1st , 2nd , 3rd , 4th ... 11th , 12th , 13th ... 21st
+// only English has these endings , the other languages show the number
 String ordinal(int n) {
+  if (AppLocale.code != 'en') return "$n";
   if (n % 100 >= 11 && n % 100 <= 13) return "${n}th";
   switch (n % 10) {
     case 1:

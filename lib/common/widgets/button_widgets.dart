@@ -24,7 +24,7 @@ Widget appButton({
       child: Center(
         child: text16Normal(
           text: buttonName,
-          color: isLogin ? AppColors.primaryBackground : AppColors.primaryText,
+          color: isLogin ? AppColors.primaryElementText : AppColors.primaryText,
         ),
       ),
     ),

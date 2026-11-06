@@ -13,6 +13,7 @@ import 'package:smart_pet_care/pages/reminders/controller/reminder_form_controll
 import 'package:smart_pet_care/pages/reminders/provider/reminder_form_notifier.dart';
 import 'package:smart_pet_care/pages/reminders/provider/reminder_form_state.dart';
 import 'package:smart_pet_care/pages/reminders/view/widgets/reminder_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // add & edit reminder , route argument : ReminderFormArgs
 // pops true after saving / deleting so the page below reloads
@@ -58,12 +59,20 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
       _location.text = reminder.location ?? "";
       _notes.text = reminder.notes ?? "";
       _repeatEvery.text = "${reminder.repeat_every ?? 2}";
+    } else {
+      _title.text = formArgs.title ?? "";
     }
     // a provider cannot be changed while the widget tree is building , so wait for the first frame
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref
           .read(reminderFormProvider.notifier)
-          .init(reminder: reminder, petId: formArgs.petId);
+          .init(
+            reminder: reminder,
+            petId: formArgs.petId,
+            type: formArgs.type,
+            title: formArgs.title,
+            startAt: formArgs.startAt,
+          );
     });
   }
 
@@ -83,7 +92,7 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
     return Scaffold(
       backgroundColor: AppColors.primarySecondaryBackground,
       appBar: buildAppBar(
-        title: state.isEditing ? "Edit Reminder" : "Add Reminder",
+        title: state.isEditing ? tr.details : tr.addReminderTitle,
       ),
       body: SafeArea(
         child: Stack(
@@ -92,7 +101,7 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
               padding: EdgeInsets.only(bottom: 32.h),
               children: [
                 ..._petSection(state, notifier),
-                formLabel("Type"),
+                formLabel(tr.type),
                 chipWrap([
                   for (var type in reminderTypes)
                     selectChip(
@@ -102,7 +111,7 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
                       onTap: () => notifier.onTypeChange(type.value),
                     ),
                 ]),
-                formLabel("Title"),
+                formLabel(tr.title),
                 formTextField(
                   controller: _title,
                   hintText: _titleHint(state.type),
@@ -110,42 +119,42 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
                   onChanged: notifier.onTitleChange,
                 ),
                 if (state.type == "feeding") ...[
-                  formLabel("Portion"),
+                  formLabel(tr.portion),
                   formTextField(
                     controller: _portion,
                     icon: Icons.scale_outlined,
-                    hintText: "e.g. 1 cup dry food",
+                    hintText: tr.portionHint,
                     maxLength: 100,
                     onChanged: notifier.onPortionChange,
                   ),
                 ],
                 if (state.type == "medication") ...[
-                  formLabel("Dose"),
+                  formLabel(tr.dose),
                   formTextField(
                     controller: _dose,
                     icon: Icons.medication_outlined,
-                    hintText: "e.g. 1 tablet with food, as the vet said",
+                    hintText: tr.doseHint,
                     maxLines: 3,
                     maxLength: 500,
                     onChanged: notifier.onDoseChange,
                   ),
                 ],
                 if (_showsLocation(state.type)) ...[
-                  formLabel("Location (optional)"),
+                  formLabel(tr.locationOptional),
                   formTextField(
                     controller: _location,
                     icon: Icons.location_on_outlined,
-                    hintText: "Clinic or address",
+                    hintText: tr.locationHint,
                     maxLength: 255,
                     onChanged: notifier.onLocationChange,
                   ),
                 ],
                 ..._timeSection(state, notifier),
                 ..._repeatSection(state, notifier),
-                formLabel("Notes (optional)"),
+                formLabel(tr.notesOptional),
                 formTextField(
                   controller: _notes,
-                  hintText: "Anything to remember",
+                  hintText: tr.notesHint,
                   maxLines: 4,
                   maxLength: 1000,
                   onChanged: notifier.onNotesChange,
@@ -154,8 +163,8 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
                 Center(
                   child: appButton(
                     buttonName: state.isEditing
-                        ? "Save changes"
-                        : "Add reminder",
+                        ? tr.saveChanges
+                        : tr.addReminder,
                     func: state.isSaving ? null : () => _controller.save(ref),
                   ),
                 ),
@@ -166,12 +175,12 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
                       onPressed: state.isSaving
                           ? null
                           : () => _controller.delete(ref),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.delete_outline,
                         color: AppColors.primaryElementError,
                       ),
                       label: Text(
-                        "Delete reminder",
+                        tr.deleteReminder,
                         style: TextStyle(
                           fontSize: 15.sp,
                           color: AppColors.primaryElementError,
@@ -183,9 +192,9 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
               ],
             ),
             if (state.isSaving)
-              const Positioned.fill(
+              Positioned.fill(
                 child: ColoredBox(
-                  color: Color(0x33FFFFFF),
+                  color: AppColors.primaryBackground.withValues(alpha: 0.2),
                   child: Center(
                     child: CircularProgressIndicator(
                       color: AppColors.primaryElement,
@@ -207,12 +216,12 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
     if (state.isLoadingPets) {
       content = Padding(
         padding: EdgeInsets.symmetric(horizontal: 20.w),
-        child: const LinearProgressIndicator(color: AppColors.primaryElement),
+        child: LinearProgressIndicator(color: AppColors.primaryElement),
       );
     } else if (state.pets.isEmpty) {
       content = Padding(
         padding: EdgeInsets.symmetric(horizontal: 20.w),
-        child: text14Normal(text: "Add a pet first to set reminders for it."),
+        child: text14Normal(text: tr.addPetFirst),
       );
     } else {
       content = chipWrap([
@@ -225,14 +234,14 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
           ),
         if (!state.isEditing && state.pets.length > 1)
           selectChip(
-            label: "All pets",
+            label: tr.allPets,
             selected: state.petIds.length == state.pets.length,
             onTap: notifier.toggleAllPets,
           ),
       ]);
     }
 
-    return [formLabel(state.isEditing ? "Pet" : "For which pets?"), content];
+    return [formLabel(state.isEditing ? tr.pet : tr.forWhichPets), content];
   }
 
   List<Widget> _timeSection(
@@ -240,7 +249,7 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
     ReminderFormNotifier notifier,
   ) {
     return [
-      formLabel(state.repeat == "none" ? "When" : "Starts on"),
+      formLabel(state.repeat == "none" ? tr.when : tr.startsOn),
       Padding(
         padding: EdgeInsets.symmetric(horizontal: 20.w),
         child: Row(
@@ -273,7 +282,7 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
     ReminderFormNotifier notifier,
   ) {
     return [
-      formLabel("Repeat"),
+      formLabel(tr.repeat),
       chipWrap([
         for (var option in repeatOptions)
           selectChip(
@@ -283,7 +292,7 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
           ),
       ]),
       if (state.repeat == "weekly") ...[
-        formLabel("On these days"),
+        formLabel(tr.onTheseDays),
         chipWrap([
           for (var day in weekdayChips)
             selectChip(
@@ -294,7 +303,7 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
         ]),
       ],
       if (state.repeat == "interval") ...[
-        formLabel("Every how many days?"),
+        formLabel(tr.everyHowManyDays),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 20.w),
           child: Row(
@@ -319,7 +328,7 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(15.r),
-                      borderSide: const BorderSide(
+                      borderSide: BorderSide(
                         color: AppColors.primaryFourthElementText,
                       ),
                     ),
@@ -327,20 +336,20 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
                 ),
               ),
               SizedBox(width: 10.w),
-              text14Normal(text: "days"),
+              text14Normal(text: tr.days),
             ],
           ),
         ),
       ],
       if (state.repeat != "none") ...[
-        formLabel("Ends"),
+        formLabel(tr.ends),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 20.w),
           child: pickerField(
             icon: Icons.event_busy_outlined,
             text: state.endDate == null
-                ? "Never"
-                : "On ${formatFullDate(state.endDate!)}",
+                ? tr.never
+                : tr.endsOn(formatFullDate(state.endDate!)),
             onTap: () => _pickEndDate(state, notifier),
             onClear: state.endDate == null
                 ? null
@@ -394,19 +403,19 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
   String _titleHint(String type) {
     switch (type) {
       case "feeding":
-        return "e.g. Breakfast";
+        return tr.hintBreakfast;
       case "medication":
-        return "e.g. Heartworm pill";
+        return tr.hintHeartworm;
       case "vaccination":
-        return "e.g. Rabies booster";
+        return tr.hintRabies;
       case "deworming":
-        return "e.g. Deworming tablet";
+        return tr.hintDeworming;
       case "walk":
-        return "e.g. Evening walk";
+        return tr.hintEveningWalk;
       case "appointment":
-        return "e.g. Annual checkup";
+        return tr.hintCheckup;
       default:
-        return "e.g. ${reminderType(type).label}";
+        return tr.hintGeneric(reminderType(type).label);
     }
   }
 

@@ -80,7 +80,9 @@ class _ApplicationState extends ConsumerState<Application> {
               borderRadius: BorderRadius.circular(30.r),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.12),
+                  color: Colors.black.withValues(
+                    alpha: AppColors.isDark ? 0.4 : 0.12,
+                  ),
                   blurRadius: 20.r,
                   offset: Offset(0, 6),
                 ),

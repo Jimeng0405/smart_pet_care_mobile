@@ -33,6 +33,15 @@ class StorageService {
     return _pref.getBool(AppConstants.STORAGE_PERMISSION_ASKED_KEY) ?? false;
   }
 
+  // null on the first launch
+  String? getLanguage() {
+    return _pref.getString(AppConstants.STORAGE_LANGUAGE_KEY);
+  }
+
+  bool getDarkMode() {
+    return _pref.getBool(AppConstants.STORAGE_DARK_MODE_KEY) ?? false;
+  }
+
   bool isLoggedIn() {
     return _pref.getString(AppConstants.STORAGE_USER_PROFILE_KEY) != null
         ? true
@@ -48,6 +57,14 @@ class StorageService {
     var profileJson = jsonDecode(profile!);
     var userProfile = UserProfile.fromJson(profileJson);
     return userProfile;
+  }
+
+  // after GET / PUT /me , so the next app start shows the new name / photo / settings
+  Future<bool> saveUserProfile(UserProfile profile) async {
+    return await _pref.setString(
+      AppConstants.STORAGE_USER_PROFILE_KEY,
+      jsonEncode(profile.toJson()),
+    );
   }
 
   String getUserToken() {

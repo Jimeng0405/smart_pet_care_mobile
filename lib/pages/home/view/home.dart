@@ -10,6 +10,7 @@ import 'package:smart_pet_care/common/widgets/text_widgets.dart';
 import 'package:smart_pet_care/pages/home/controller/home_controller.dart';
 import 'package:smart_pet_care/pages/home/provider/home_notifier.dart';
 import 'package:smart_pet_care/pages/home/view/widgets/home_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 class Home extends ConsumerStatefulWidget {
   const Home({super.key});
@@ -79,7 +80,7 @@ class _HomeState extends ConsumerState<Home> {
               text16Normal(text: state.errorMsg!),
               SizedBox(height: 24.h),
               appButton(
-                buttonName: "Try again",
+                buttonName: tr.tryAgain,
                 func: () => _controller.init(ref),
               ),
             ],
@@ -106,15 +107,19 @@ class _HomeState extends ConsumerState<Home> {
               onNotifications: _controller.goToNotifications,
             ),
             if (state.pets.isEmpty)
-              noPetCard(onAddPet: _controller.goToAddPet)
+              noPetCard(onAddPet: () => _controller.goToAddPet(ref))
             else ...[
               petSwitcher(
                 pets: state.pets,
                 selectedPetId: state.selectedPetId,
                 onSelect: (petId) => _controller.selectPet(ref, petId),
-                onAddPet: _controller.goToAddPet,
+                onAddPet: () => _controller.goToAddPet(ref),
               ),
-              if (selectedPet != null) petCard(selectedPet),
+              if (selectedPet != null)
+                GestureDetector(
+                  onTap: () => _controller.goToPet(ref, selectedPet.id!),
+                  child: petCard(selectedPet),
+                ),
             ],
             quickActions(onAddReminder: () => _controller.goToAddReminder(ref)),
             if (state.pets.isNotEmpty) ...[
@@ -138,6 +143,8 @@ class _HomeState extends ConsumerState<Home> {
               appointmentsSection(
                 appointments: state.appointments,
                 isLoading: state.isTasksLoading,
+                onEdit: (task) => _controller.editTask(ref, task),
+                onDelete: (task) => _controller.deleteTask(ref, task),
               ),
             ],
           ],

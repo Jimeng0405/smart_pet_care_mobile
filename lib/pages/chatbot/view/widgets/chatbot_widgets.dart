@@ -237,7 +237,7 @@ class _TypingBubbleState extends State<TypingBubble>
       child: Container(
         width: 7.w,
         height: 7.w,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: AppColors.primaryThirdElementText,
         ),
@@ -649,8 +649,10 @@ PopupMenuItem<String> _menuItem(
   String value,
   IconData icon,
   String label, {
-  Color color = AppColors.primaryText,
+  // default : the normal text colour (follows dark mode , so not a const default)
+  Color? color,
 }) {
+  color ??= AppColors.primaryText;
   return PopupMenuItem<String>(
     value: value,
     child: Row(

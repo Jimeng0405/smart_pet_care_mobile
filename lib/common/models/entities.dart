@@ -7,6 +7,7 @@ export 'package:smart_pet_care/common/models/reminder.dart';
 export 'package:smart_pet_care/common/models/chat.dart';
 export 'package:smart_pet_care/common/models/listing.dart';
 export 'package:smart_pet_care/common/models/direct_chat.dart';
+export 'package:smart_pet_care/common/models/vaccination.dart';
 
 // export 'contact.dart';
 // export 'course.dart';

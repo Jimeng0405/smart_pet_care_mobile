@@ -10,6 +10,7 @@ import 'package:smart_pet_care/common/widgets/text_widgets.dart';
 import 'package:smart_pet_care/pages/sign_in/provider/sign_in_notifier.dart';
 import 'package:smart_pet_care/pages/sign_in/view/widgets/sigin_in_widgets.dart';
 import 'package:smart_pet_care/pages/sign_in/controller/sign_in_controller.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 class SignIn extends ConsumerStatefulWidget {
   const SignIn({super.key});
@@ -36,8 +37,8 @@ class _SignInState extends ConsumerState<SignIn> {
     ref.watch(signInProvider);
     final loader = ref.watch(appLoaderProvider);
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: buildAppBar(title: "Login"),
+      backgroundColor: AppColors.primaryBackground,
+      appBar: buildAppBar(title: tr.login),
       body: SafeArea(
         child: loader == false
             ? SingleChildScrollView(
@@ -50,17 +51,13 @@ class _SignInState extends ConsumerState<SignIn> {
                         _controller.handleGoogleSignIn(ref);
                       },
                     ),
-                    Center(
-                      child: text16Normal(
-                        text: "Or choose another sign-in option",
-                      ),
-                    ),
+                    Center(child: text16Normal(text: tr.otherSignInOptions)),
                     SizedBox(height: 40.0),
                     appTextField(
                       controller: _controller.emailController,
-                      text: "Email",
+                      text: tr.email,
                       icon: Icons.email_outlined,
-                      hintText: "Enter your email address",
+                      hintText: tr.emailHint,
                       func: (value) {
                         ref
                             .read(signInProvider.notifier)
@@ -70,9 +67,9 @@ class _SignInState extends ConsumerState<SignIn> {
                     SizedBox(height: 20.0),
                     appTextField(
                       controller: _controller.passwordController,
-                      text: "Password",
+                      text: tr.password,
                       icon: Icons.lock_outline,
-                      hintText: "Enter your password",
+                      hintText: tr.passwordHint,
                       obsecureText: true,
                       func: (value) {
                         ref
@@ -85,7 +82,7 @@ class _SignInState extends ConsumerState<SignIn> {
                       alignment: Alignment.centerRight,
                       margin: EdgeInsets.only(right: 25),
                       child: textUnderline(
-                        text: "Forgot Password?",
+                        text: tr.forgotPasswordLink,
                         func: () {
                           _controller.handleForgotPassword(ref);
                         },
@@ -94,7 +91,7 @@ class _SignInState extends ConsumerState<SignIn> {
                     SizedBox(height: 60.0),
                     Center(
                       child: appButton(
-                        buttonName: "Login",
+                        buttonName: tr.login,
                         func: () {
                           _controller.handleSignIn(ref);
                         },
@@ -103,7 +100,7 @@ class _SignInState extends ConsumerState<SignIn> {
                     SizedBox(height: 20.0),
                     Center(
                       child: appButton(
-                        buttonName: "Register",
+                        buttonName: tr.register,
                         isLogin: false,
                         context: context,
                         func: () {

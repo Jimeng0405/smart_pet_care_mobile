@@ -1,28 +1,54 @@
 import 'package:flutter/material.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 import 'package:smart_pet_care/common/utils/date_format.dart';
 
 // one reminder type , value is what the server stores
 class ReminderType {
   final String value;
-  final String label;
   final IconData icon;
 
-  const ReminderType(this.value, this.label, this.icon);
+  const ReminderType(this.value, this.icon);
+
+  // in the app's language
+  String get label {
+    switch (value) {
+      case "feeding":
+        return tr.typeFeeding;
+      case "medication":
+        return tr.typeMedication;
+      case "grooming":
+        return tr.typeGrooming;
+      case "bath":
+        return tr.typeBath;
+      case "nail":
+        return tr.typeNail;
+      case "vaccination":
+        return tr.typeVaccination;
+      case "deworming":
+        return tr.typeDeworming;
+      case "walk":
+        return tr.typeWalk;
+      case "appointment":
+        return tr.typeAppointment;
+      default:
+        return tr.typeOther;
+    }
+  }
 }
 
 // same order as the chips on the add reminder page
 const reminderTypes = <ReminderType>[
-  ReminderType("feeding", "Feeding", Icons.restaurant),
-  ReminderType("medication", "Medication", Icons.medication_outlined),
-  ReminderType("grooming", "Grooming", Icons.content_cut),
-  ReminderType("bath", "Bath", Icons.bathtub_outlined),
-  ReminderType("nail", "Nail trim", Icons.back_hand_outlined),
-  ReminderType("vaccination", "Vaccination", Icons.vaccines_outlined),
-  ReminderType("deworming", "Deworming", Icons.bug_report_outlined),
-  ReminderType("walk", "Walk", Icons.directions_walk),
-  ReminderType("appointment", "Vet visit", Icons.local_hospital_outlined),
-  ReminderType("other", "Custom", Icons.event_note),
+  ReminderType("feeding", Icons.restaurant),
+  ReminderType("medication", Icons.medication_outlined),
+  ReminderType("grooming", Icons.content_cut),
+  ReminderType("bath", Icons.bathtub_outlined),
+  ReminderType("nail", Icons.back_hand_outlined),
+  ReminderType("vaccination", Icons.vaccines_outlined),
+  ReminderType("deworming", Icons.bug_report_outlined),
+  ReminderType("walk", Icons.directions_walk),
+  ReminderType("appointment", Icons.local_hospital_outlined),
+  ReminderType("other", Icons.event_note),
 ];
 
 ReminderType reminderType(String? value) {
@@ -35,23 +61,19 @@ ReminderType reminderType(String? value) {
 IconData reminderTypeIcon(String? value) => reminderType(value).icon;
 
 // repeat options , value is what the server stores
-const repeatOptions = <(String, String)>[
-  ("none", "Once"),
-  ("daily", "Daily"),
-  ("weekly", "Weekly"),
-  ("monthly", "Monthly"),
-  ("interval", "Every N days"),
+List<(String, String)> get repeatOptions => [
+  ("none", tr.repeatOnce),
+  ("daily", tr.repeatDaily),
+  ("weekly", tr.repeatWeekly),
+  ("monthly", tr.repeatMonthly),
+  ("interval", tr.repeatInterval),
 ];
 
 // weekday chips start on Monday , the server counts 0 = Sunday ... 6 = Saturday
-const weekdayChips = <(int, String)>[
-  (1, "Mon"),
-  (2, "Tue"),
-  (3, "Wed"),
-  (4, "Thu"),
-  (5, "Fri"),
-  (6, "Sat"),
-  (0, "Sun"),
+// DateTime.weekday is 1 = Mon ... 7 = Sun , % 7 turns Sunday into 0
+List<(int, String)> get weekdayChips => [
+  for (int weekday = 1; weekday <= 7; weekday++)
+    (weekday % 7, weekdayShortName(weekday)),
 ];
 
 // DateTime.weekday is 1 = Mon ... 7 = Sun
@@ -66,7 +88,7 @@ String repeatText(ReminderItem reminder) {
   String text;
   switch (reminder.repeat) {
     case "daily":
-      text = "Daily · $time";
+      text = tr.repeatTextDaily(time);
       break;
     case "weekly":
       List<int> days = reminder.repeat_days.isEmpty
@@ -76,21 +98,21 @@ String repeatText(ReminderItem reminder) {
           .where((d) => days.contains(d.$1))
           .map((d) => d.$2)
           .join(", ");
-      text = days.length == 7 ? "Every day · $time" : "$names · $time";
+      text = days.length == 7 ? tr.repeatTextEveryDay(time) : "$names · $time";
       break;
     case "monthly":
-      text = "Monthly on the ${ordinal(start.day)} · $time";
+      text = tr.repeatTextMonthly(ordinal(start.day), time);
       break;
     case "interval":
       int n = reminder.repeat_every ?? 1;
-      text = n == 1 ? "Daily · $time" : "Every $n days · $time";
+      text = n == 1 ? tr.repeatTextDaily(time) : tr.repeatTextInterval(n, time);
       break;
     default:
-      return "Once · ${formatShortDate(start)} · $time";
+      return tr.repeatTextOnce(formatShortDate(start), time);
   }
 
   DateTime? end = reminder.endDate;
-  if (end != null) text += " · until ${formatShortDate(end)}";
+  if (end != null) text += " · ${tr.repeatUntil(formatShortDate(end))}";
   return text;
 }
 

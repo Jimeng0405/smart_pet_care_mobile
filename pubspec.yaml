@@ -53,8 +53,17 @@ dependencies:
   timezone: ^0.11.2
   flutter_timezone: ^5.1.1
   flutter_slidable: ^5.2.0
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.3
   image_picker: ^1.2.4
+  firebase_storage: ^13.6.1
+  qr_flutter: ^4.1.0
   share_plus: ^13.3.1
+  gal: ^2.3.3
+  pdf: ^3.13.1
+  printing: ^5.15.1
+  path_provider: ^2.1.6
   app_links: ^7.2.2
 
 dev_dependencies:
@@ -78,6 +87,9 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # translations , see l10n.yaml
+  generate: true
 
   # To add assets to your application, add an assets section, like this:
   assets:

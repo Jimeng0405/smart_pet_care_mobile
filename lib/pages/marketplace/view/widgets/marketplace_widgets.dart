@@ -156,7 +156,7 @@ class ListingGridCard extends StatelessWidget {
                       item.originalPrice! > item.price)
                     TextSpan(
                       text: " ${formatRM(item.originalPrice!)}",
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.primarySecondaryElementText,
                         decoration: TextDecoration.lineThrough,
                         decorationColor: AppColors.primarySecondaryElementText,

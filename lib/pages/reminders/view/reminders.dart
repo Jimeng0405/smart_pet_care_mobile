@@ -13,6 +13,7 @@ import 'package:smart_pet_care/pages/reminders/controller/reminder_actions.dart'
 import 'package:smart_pet_care/pages/reminders/provider/reminders_notifier.dart';
 import 'package:smart_pet_care/pages/reminders/provider/reminders_state.dart';
 import 'package:smart_pet_care/pages/reminders/view/widgets/reminder_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // all reminders : List (the schedules) or Calendar (what is due each day)
 // route argument : a pet id to start filtered on that pet
@@ -64,7 +65,7 @@ class _RemindersState extends ConsumerState<Reminders> {
 
     Widget body;
     if (state.isLoading) {
-      body = const Center(
+      body = Center(
         child: CircularProgressIndicator(color: AppColors.primaryElement),
       );
     } else if (state.pets.isEmpty && state.errorMsg != null) {
@@ -73,9 +74,7 @@ class _RemindersState extends ConsumerState<Reminders> {
       );
     } else if (state.pets.isEmpty) {
       body = Center(
-        child: reminderMessageBox(
-          child: text14Normal(text: "Add a pet first to set reminders for it."),
-        ),
+        child: reminderMessageBox(child: text14Normal(text: tr.addPetFirst)),
       );
     } else {
       body = RefreshIndicator(
@@ -109,10 +108,10 @@ class _RemindersState extends ConsumerState<Reminders> {
     return Scaffold(
       backgroundColor: AppColors.primarySecondaryBackground,
       appBar: buildAppBar(
-        title: "Reminders",
+        title: tr.reminders,
         actions: [
           IconButton(
-            tooltip: "History",
+            tooltip: tr.history,
             icon: const Icon(Icons.history),
             onPressed: () async {
               await navKey.currentState?.pushNamed(
@@ -131,7 +130,7 @@ class _RemindersState extends ConsumerState<Reminders> {
               backgroundColor: AppColors.primaryElement,
               foregroundColor: AppColors.primaryElementText,
               icon: const Icon(Icons.add),
-              label: const Text("Add reminder"),
+              label: Text(tr.addReminder),
             ),
       body: SafeArea(child: body),
     );
@@ -148,11 +147,11 @@ class _RemindersState extends ConsumerState<Reminders> {
             Icon(Icons.alarm_add, size: 40.sp, color: AppColors.primaryElement),
             SizedBox(height: 8.h),
             text16Normal(
-              text: "No upcoming reminders",
+              text: tr.noUpcomingReminders,
               color: AppColors.primaryText,
             ),
             SizedBox(height: 4.h),
-            text14Normal(text: "Tap Add reminder to create one."),
+            text14Normal(text: tr.tapAddReminder),
           ],
         ),
       );
@@ -190,7 +189,7 @@ class _RemindersState extends ConsumerState<Reminders> {
       dayContent = reminderLoader();
     } else if (dayTasks.isEmpty) {
       dayContent = reminderMessageBox(
-        child: text14Normal(text: "Nothing due on this day"),
+        child: text14Normal(text: tr.nothingDueOnDay),
       );
     } else {
       dayContent = cardList([

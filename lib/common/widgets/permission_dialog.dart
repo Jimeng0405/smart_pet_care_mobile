@@ -7,6 +7,7 @@ import 'package:smart_pet_care/common/utils/constants.dart';
 import 'package:smart_pet_care/common/widgets/button_widgets.dart';
 import 'package:smart_pet_care/common/widgets/text_widgets.dart';
 import 'package:smart_pet_care/pages/global.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // show the permission explanation dialog only once (first launch after the welcome slides)
 Future<void> showPermissionDialogIfNeeded(BuildContext context) async {
@@ -33,35 +34,32 @@ Widget _permissionDialog(BuildContext context) {
   return AlertDialog(
     backgroundColor: AppColors.primaryBackground,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
-    title: Center(child: text24Normal(text: "Permissions")),
+    title: Center(child: text24Normal(text: tr.permissionsTitle)),
     content: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        text14Normal(
-          text: "Smart Pet Care needs a few permissions to work at its best:",
-        ),
+        text14Normal(text: tr.permissionsIntro),
         SizedBox(height: 20.h),
         _permissionItem(
           icon: Icons.notifications_outlined,
-          title: "Notifications",
-          subtitle:
-              "Get reminders for feeding, vaccinations and vet appointments",
+          title: tr.notifications,
+          subtitle: tr.notificationsPermissionDesc,
         ),
         SizedBox(height: 15.h),
         _permissionItem(
           icon: Icons.location_on_outlined,
-          title: "Location",
-          subtitle: "Find nearby vets, clinics and pet shops",
+          title: tr.location,
+          subtitle: tr.locationPermissionDesc,
         ),
         SizedBox(height: 15.h),
-        text14Normal(text: "You can change this anytime in Settings."),
+        text14Normal(text: tr.changeAnytime),
       ],
     ),
     actionsAlignment: MainAxisAlignment.center,
     actions: [
       appButton(
         width: 250,
-        buttonName: "OK",
+        buttonName: tr.ok,
         func: () => Navigator.of(context).pop(),
       ),
     ],

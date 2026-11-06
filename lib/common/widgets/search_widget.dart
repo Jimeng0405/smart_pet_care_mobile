@@ -5,6 +5,7 @@ import 'package:smart_pet_care/common/widgets/app_textfields.dart';
 import 'package:smart_pet_care/common/widgets/image_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 Widget searchBar() {
   return Row(
@@ -30,7 +31,7 @@ Widget searchBar() {
               child: appTextFieldOnly(
                 width: 240.w,
                 height: 40.h,
-                hintText: "Search Your Course .....",
+                hintText: tr.tabSearch,
               ),
             ),
           ],

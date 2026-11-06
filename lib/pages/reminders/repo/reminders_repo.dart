@@ -100,4 +100,17 @@ class RemindersRepo {
       data: {"scheduled_for": task.logScheduledFor, "status": status},
     );
   }
+
+  // History > Completed : hide this tick from the list (it stays done)
+  static Future<void> hideHistoryEntry(TaskItem task) async {
+    await HttpUtil().delete(
+      'reminders/${task.reminder_id}/history',
+      queryParameters: {"scheduled_for": task.logScheduledFor},
+    );
+  }
+
+  // History > Deleted : remove the reminder for good
+  static Future<void> deleteReminderForever(int id) async {
+    await HttpUtil().delete('reminders/$id/permanent');
+  }
 }

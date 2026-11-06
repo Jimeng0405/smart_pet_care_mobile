@@ -9,6 +9,7 @@ import 'package:smart_pet_care/common/widgets/button_widgets.dart';
 import 'package:smart_pet_care/common/widgets/text_widgets.dart';
 import 'package:smart_pet_care/pages/register/provider/register_notifier.dart';
 import 'package:smart_pet_care/pages/register/controller/register_controller.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 class Register extends ConsumerStatefulWidget {
   const Register({super.key});
@@ -30,8 +31,8 @@ class _RegisterState extends ConsumerState<Register> {
     final regProvider = ref.watch(registerProvider);
     final loader = ref.watch(appLoaderProvider);
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: buildAppBar(title: "Register"),
+      backgroundColor: AppColors.primaryBackground,
+      appBar: buildAppBar(title: tr.register),
       body: SafeArea(
         // keep the form mounted under the loader so the typed values are not lost
         child: Stack(
@@ -41,16 +42,12 @@ class _RegisterState extends ConsumerState<Register> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(height: 30.0),
-                  Center(
-                    child: text16Normal(
-                      text: "Enter your details below & free sign up",
-                    ),
-                  ),
+                  Center(child: text16Normal(text: tr.registerSubtitle)),
                   SizedBox(height: 45.h),
                   appTextField(
-                    text: "Username",
+                    text: tr.username,
                     icon: Icons.person_outline,
-                    hintText: "Enter your user name",
+                    hintText: tr.usernameHint,
                     func: (value) {
                       ref
                           .read(registerProvider.notifier)
@@ -59,9 +56,9 @@ class _RegisterState extends ConsumerState<Register> {
                   ),
                   SizedBox(height: 20.h),
                   appTextField(
-                    text: "Email",
+                    text: tr.email,
                     icon: Icons.email_outlined,
-                    hintText: "Enter your email address",
+                    hintText: tr.emailHint,
                     func: (value) {
                       ref
                           .read(registerProvider.notifier)
@@ -70,9 +67,21 @@ class _RegisterState extends ConsumerState<Register> {
                   ),
                   SizedBox(height: 20.h),
                   appTextField(
-                    text: "Password",
+                    text: tr.phoneNumber,
+                    icon: Icons.phone_outlined,
+                    hintText: tr.phoneOptionalHint,
+                    keyboardType: TextInputType.phone,
+                    func: (value) {
+                      ref
+                          .read(registerProvider.notifier)
+                          .onUserPhoneChange(value);
+                    },
+                  ),
+                  SizedBox(height: 20.h),
+                  appTextField(
+                    text: tr.password,
                     icon: Icons.lock_outline,
-                    hintText: "Enter your password",
+                    hintText: tr.passwordHint,
                     obsecureText: true,
                     func: (value) {
                       ref
@@ -82,9 +91,9 @@ class _RegisterState extends ConsumerState<Register> {
                   ),
                   SizedBox(height: 20.h),
                   appTextField(
-                    text: "Confirm your password",
+                    text: tr.confirmPassword,
                     icon: Icons.lock_outline,
-                    hintText: "Confirm your password",
+                    hintText: tr.confirmPassword,
                     obsecureText: true,
                     func: (value) {
                       ref
@@ -97,7 +106,7 @@ class _RegisterState extends ConsumerState<Register> {
                   SizedBox(height: 60.h),
                   Center(
                     child: appButton(
-                      buttonName: "Register",
+                      buttonName: tr.register,
                       func: () {
                         _controller.handleSingUp();
                       },
@@ -108,7 +117,7 @@ class _RegisterState extends ConsumerState<Register> {
             ),
             if (loader)
               Container(
-                color: Colors.white,
+                color: AppColors.primaryBackground,
                 child: Center(
                   child: CircularProgressIndicator(
                     backgroundColor: Colors.blue,

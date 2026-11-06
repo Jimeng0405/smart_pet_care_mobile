@@ -1,0 +1,7 @@
+# flutter gen-l10n : lib/l10n/app_*.arb -> lib/l10n/app_localizations*.dart
+# (also runs on flutter pub get / flutter run because pubspec has generate: true)
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-dir: lib/l10n
+nullable-getter: false

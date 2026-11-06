@@ -42,7 +42,7 @@ final class ReminderHistoryNotifierProvider
 }
 
 String _$reminderHistoryNotifierHash() =>
-    r'ab5819537cc7ebede46f05852dfdaf2d05f20ac6';
+    r'b0295828aa08da7847088f968392d7ec81523083';
 
 abstract class _$ReminderHistoryNotifier
     extends $Notifier<ReminderHistoryState> {

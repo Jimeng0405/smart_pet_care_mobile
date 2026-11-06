@@ -5,6 +5,7 @@ import 'package:smart_pet_care/common/utils/date_format.dart';
 import 'package:smart_pet_care/common/utils/reminder_format.dart';
 import 'package:smart_pet_care/pages/reminders/provider/reminder_form_state.dart';
 import 'package:smart_pet_care/pages/reminders/repo/reminders_repo.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 part 'reminder_form_notifier.g.dart';
 
 @riverpod
@@ -18,8 +19,15 @@ class ReminderFormNotifier extends _$ReminderFormNotifier {
     );
   }
 
-  // edit : fill the form from the reminder , add : preselect the pet from home
-  Future<void> init({ReminderItem? reminder, int? petId}) async {
+  // edit : fill the form from the reminder
+  // add : preselect the pet from home , or start filled in (type / title / time)
+  Future<void> init({
+    ReminderItem? reminder,
+    int? petId,
+    String? type,
+    String? title,
+    DateTime? startAt,
+  }) async {
     if (reminder != null) {
       state = ReminderFormState(
         editing: reminder,
@@ -36,8 +44,13 @@ class ReminderFormNotifier extends _$ReminderFormNotifier {
         repeatEvery: reminder.repeat_every ?? 2,
         endDate: reminder.endDate,
       );
-    } else if (petId != null) {
-      state = state.copyWith(petIds: {petId});
+    } else {
+      state = state.copyWith(
+        petIds: petId == null ? null : {petId},
+        type: type,
+        title: title,
+        startAt: startAt,
+      );
     }
 
     try {
@@ -156,20 +169,20 @@ class ReminderFormNotifier extends _$ReminderFormNotifier {
 
   // returns what is wrong , or null when the form can be saved
   String? validate() {
-    if (state.petIds.isEmpty) return "Choose at least one pet";
-    if (state.title.trim().isEmpty) return "Enter a title";
+    if (state.petIds.isEmpty) return tr.chooseOnePet;
+    if (state.title.trim().isEmpty) return tr.enterTitle;
     if (state.repeat == "interval" &&
         (state.repeatEvery < 1 || state.repeatEvery > 365)) {
-      return "Repeat every 1 - 365 days";
+      return tr.repeatRange;
     }
     if (state.repeat == "none" &&
         !state.isEditing &&
         state.startAt.isBefore(DateTime.now())) {
-      return "Pick a time in the future";
+      return tr.pickFutureTime;
     }
     DateTime? end = state.endDate;
     if (end != null && dateOnly(end).isBefore(dateOnly(state.startAt))) {
-      return "The end date is before the start date";
+      return tr.endBeforeStart;
     }
     return null;
   }

@@ -6,6 +6,7 @@ import 'package:smart_pet_care/common/utils/image_res.dart';
 import 'package:smart_pet_care/common/widgets/app_shadow.dart';
 import 'package:smart_pet_care/common/widgets/button_widgets.dart';
 import 'package:smart_pet_care/common/widgets/text_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 Widget thirdPartyLogin(BuildContext context, {void Function()? onGoogleTap}) {
   return Container(
@@ -83,11 +84,11 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
   void _submit() {
     final email = _emailController.text.trim();
     if (email.isEmpty) {
-      setState(() => _errorText = "Your email is empty");
+      setState(() => _errorText = tr.emailEmpty);
       return;
     }
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-      setState(() => _errorText = "Please enter a valid email address");
+      setState(() => _errorText = tr.emailInvalid);
       return;
     }
     Navigator.of(context).pop(email);
@@ -122,7 +123,7 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
             ),
             SizedBox(height: 16.h),
             Text(
-              "Forgot password?",
+              tr.forgotPasswordTitle,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 22.sp,
@@ -132,7 +133,7 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
             ),
             SizedBox(height: 8.h),
             Text(
-              "Enter your email and we'll send you a reset password link.",
+              tr.forgotPasswordBody,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14.sp,
@@ -141,7 +142,7 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
               ),
             ),
             SizedBox(height: 24.h),
-            text14Normal(text: "Email"),
+            text14Normal(text: tr.email),
             SizedBox(height: 6.h),
             TextField(
               controller: _emailController,
@@ -154,13 +155,17 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
               onSubmitted: (_) => _submit(),
               style: TextStyle(fontSize: 14.sp, color: AppColors.primaryText),
               decoration: InputDecoration(
-                hintText: "Enter your email address",
+                hintText: tr.emailHint,
                 hintStyle: TextStyle(
                   fontSize: 14.sp,
                   color: AppColors.primaryThirdElementText,
                 ),
                 errorText: _errorText,
-                prefixIcon: Icon(Icons.email_outlined, size: 20.w),
+                prefixIcon: Icon(
+                  Icons.email_outlined,
+                  size: 20.w,
+                  color: AppColors.primarySecondaryElementText,
+                ),
                 filled: true,
                 fillColor: AppColors.primarySecondaryBackground,
                 contentPadding: EdgeInsets.symmetric(vertical: 14.h),
@@ -178,7 +183,7 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
                 decoration: appBoxShadow(),
                 child: Center(
                   child: text16Normal(
-                    text: "Send reset link",
+                    text: tr.sendResetLink,
                     color: AppColors.primaryElementText,
                   ),
                 ),
@@ -197,7 +202,7 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
                 ),
                 child: Center(
                   child: text16Normal(
-                    text: "Back to login",
+                    text: tr.backToLogin,
                     color: AppColors.primaryText,
                   ),
                 ),
@@ -224,23 +229,21 @@ Future<bool> showVerifyEmailDialog(BuildContext context) async {
     builder: (context) => AlertDialog(
       backgroundColor: AppColors.primaryBackground,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
-      title: Center(child: text24Normal(text: "Verify your email")),
-      content: text14Normal(
-        text: "Please open the verification email we sent you and confirm your account before signing in.",
-      ),
+      title: Center(child: text24Normal(text: tr.verifyEmailTitle)),
+      content: text14Normal(text: tr.verifyEmailBody),
       actionsAlignment: MainAxisAlignment.center,
       actions: [
         Column(
           children: [
             appButton(
               width: 250,
-              buttonName: "Resend email",
+              buttonName: tr.resendEmail,
               func: () => Navigator.of(context).pop(true),
             ),
             SizedBox(height: 10.h),
             appButton(
               width: 250,
-              buttonName: "OK",
+              buttonName: tr.ok,
               isLogin: false,
               func: () => Navigator.of(context).pop(false),
             ),

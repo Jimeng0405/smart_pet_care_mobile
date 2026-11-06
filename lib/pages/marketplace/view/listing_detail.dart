@@ -267,7 +267,7 @@ class _ListingDetailPageState extends ConsumerState<ListingDetailPage> {
                       value: "sold",
                       child: Text("Mark as sold"),
                     ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: "delete",
                     child: Text(
                       "Delete",
@@ -594,7 +594,7 @@ class _ListingDetailPageState extends ConsumerState<ListingDetailPage> {
               ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primaryElement,
-                side: const BorderSide(color: AppColors.primaryElement),
+                side: BorderSide(color: AppColors.primaryElement),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12.r),
                 ),

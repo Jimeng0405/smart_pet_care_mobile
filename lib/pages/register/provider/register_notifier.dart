@@ -21,6 +21,10 @@ class RegisterNotifier extends _$RegisterNotifier {
     state = state.copyWith(email: email);
   }
 
+  void onUserPhoneChange(String phone) {
+    state = state.copyWith(phone: phone);
+  }
+
   void onUserPasswordChange(String password) {
     state = state.copyWith(password: password);
   }

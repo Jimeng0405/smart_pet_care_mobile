@@ -21,13 +21,13 @@ Widget appImageWithColor({
   String imagePath = ImageRes.defaultImg,
   double width = 16,
   double height = 16,
-  Color color = AppColors.primaryElement,
+  Color? color,
 }) {
   //width height 16
   return Image.asset(
     imagePath.isEmpty ? ImageRes.defaultImg : imagePath,
     height: height.h,
     width: width.w,
-    color: color,
+    color: color ?? AppColors.primaryElement,
   );
 }

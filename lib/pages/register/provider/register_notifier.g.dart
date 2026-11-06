@@ -41,7 +41,7 @@ final class RegisterNotifierProvider
   }
 }
 
-String _$registerNotifierHash() => r'19c9488a2d6abde03543fbf4fc8fcf460273fb69';
+String _$registerNotifierHash() => r'f93c95968f84662704bc39449c70d2ddcc505c8e';
 
 abstract class _$RegisterNotifier extends $Notifier<RegisterState> {
   RegisterState build();

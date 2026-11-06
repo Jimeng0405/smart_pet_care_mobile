@@ -38,6 +38,9 @@ class AppConstants {
   static const String STORAGE_USER_PROFILE_KEY = 'user_token';
   static const String STORAGE_DEVICE_OPEN_FIRST_KEY = 'first_time';
   static const String STORAGE_PERMISSION_ASKED_KEY = 'permission_asked';
+  // en / zh / ms , saved on the phone so the language is right before signing in
+  static const String STORAGE_LANGUAGE_KEY = 'language';
+  static const String STORAGE_DARK_MODE_KEY = 'dark_mode';
 
   // OAuth client IDs from the Firebase project (google-services.json)
   // web client : Android needs it to get an idToken that Firebase accepts

@@ -1,3 +1,4 @@
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
@@ -10,6 +11,9 @@ import 'package:smart_pet_care/pages/reminders/provider/reminders_state.dart';
 String _iso(DateTime local) => local.toUtc().toIso8601String();
 
 void main() {
+  // the app loads these in Global.init
+  setUpAll(() => initializeDateFormatting());
+
   group('ReminderItem', () {
     test('parses GET /reminders', () {
       var result = ReminderListResponseEntity.fromJson({

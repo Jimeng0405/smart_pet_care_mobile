@@ -514,7 +514,7 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
                   side: BorderSide(
                     color: AppColors.primaryElement.withValues(alpha: 0.4),
                   ),
-                  labelStyle: const TextStyle(color: AppColors.primaryElement),
+                  labelStyle: TextStyle(color: AppColors.primaryElement),
                 ),
             ],
           ),

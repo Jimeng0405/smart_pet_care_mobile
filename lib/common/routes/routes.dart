@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 import 'package:smart_pet_care/common/utils/constants.dart';
 import 'package:smart_pet_care/pages/application/view/application.dart';
 import 'package:smart_pet_care/pages/chatbot/view/chatbot.dart';
@@ -14,11 +15,19 @@ import 'package:smart_pet_care/pages/marketplace/view/my_listings.dart';
 import 'package:smart_pet_care/pages/marketplace/view/wishlist.dart';
 import 'package:smart_pet_care/pages/messages/view/chat_room.dart';
 import 'package:smart_pet_care/pages/messages/view/messages.dart';
+import 'package:smart_pet_care/pages/pets/view/my_pets.dart';
+import 'package:smart_pet_care/pages/pets/view/pet_detail.dart';
+import 'package:smart_pet_care/pages/pets/view/pet_form.dart';
+import 'package:smart_pet_care/pages/pets/view/pet_qr.dart';
+import 'package:smart_pet_care/pages/pets/view/vaccination_form.dart';
 import 'package:smart_pet_care/pages/phone_sign_in/view/phone_sign_in.dart';
+import 'package:smart_pet_care/pages/profile/view/edit_profile.dart';
 import 'package:smart_pet_care/pages/register/view/register.dart';
 import 'package:smart_pet_care/pages/reminders/view/reminder_form.dart';
 import 'package:smart_pet_care/pages/reminders/view/reminder_history.dart';
 import 'package:smart_pet_care/pages/reminders/view/reminders.dart';
+import 'package:smart_pet_care/pages/settings/view/change_password.dart';
+import 'package:smart_pet_care/pages/settings/view/settings.dart';
 import 'package:smart_pet_care/pages/sign_in/view/sign_in.dart';
 import 'package:smart_pet_care/pages/welcome/view/welcome.dart';
 
@@ -30,11 +39,15 @@ class AppPages {
       RouteEntity(path: AppRoutesNames.REGISTER, page: Register()),
       RouteEntity(path: AppRoutesNames.PHONE_SIGN_IN, page: PhoneSignIn()),
       RouteEntity(path: AppRoutesNames.APPLICATION, page: Application()),
-      // TODO : replace with the real pages
+      RouteEntity(path: AppRoutesNames.ADD_PET, page: PetForm()),
+      RouteEntity(path: AppRoutesNames.MY_PETS, page: MyPets()),
+      RouteEntity(path: AppRoutesNames.PET_DETAIL, page: PetDetail()),
       RouteEntity(
-        path: AppRoutesNames.ADD_PET,
-        page: ComingSoon(title: "Add Pet", icon: Icons.pets),
+        path: AppRoutesNames.VACCINATION_FORM,
+        page: VaccinationForm(),
       ),
+      RouteEntity(path: AppRoutesNames.PET_QR, page: PetQr()),
+      // TODO : replace with the real pages
       RouteEntity(path: AppRoutesNames.ADD_REMINDER, page: ReminderForm()),
       RouteEntity(path: AppRoutesNames.REMINDERS, page: Reminders()),
       RouteEntity(
@@ -47,7 +60,7 @@ class AppPages {
       RouteEntity(
         path: AppRoutesNames.NOTIFICATIONS,
         page: ComingSoon(
-          title: "Notifications",
+          titleOf: () => tr.notifications,
           icon: Icons.notifications_none,
         ),
       ),
@@ -65,6 +78,25 @@ class AppPages {
       RouteEntity(
         path: AppRoutesNames.MARKET_SEARCH,
         page: MarketplaceSearchPage(),
+      ),
+      // profile tab
+      RouteEntity(path: AppRoutesNames.EDIT_PROFILE, page: EditProfile()),
+      RouteEntity(path: AppRoutesNames.SETTINGS, page: Settings()),
+      RouteEntity(path: AppRoutesNames.CHANGE_PASSWORD, page: ChangePassword()),
+      // TODO : 7.5 sitter application , 7.6 expenses
+      RouteEntity(
+        path: AppRoutesNames.SITTER_APPLICATION,
+        page: ComingSoon(
+          titleOf: () => tr.becomeSitter,
+          icon: Icons.volunteer_activism_outlined,
+        ),
+      ),
+      RouteEntity(
+        path: AppRoutesNames.EXPENSES,
+        page: ComingSoon(
+          titleOf: () => tr.expenses,
+          icon: Icons.account_balance_wallet_outlined,
+        ),
       ),
     ];
   }

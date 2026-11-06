@@ -9,6 +9,7 @@ import 'package:smart_pet_care/common/widgets/text_widgets.dart';
 import 'package:smart_pet_care/pages/phone_sign_in/controller/phone_sign_in_controller.dart';
 import 'package:smart_pet_care/pages/phone_sign_in/provider/phone_sign_in_notifier.dart';
 import 'package:smart_pet_care/pages/phone_sign_in/provider/phone_sign_in_state.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 class PhoneSignIn extends ConsumerStatefulWidget {
   const PhoneSignIn({super.key});
@@ -37,8 +38,8 @@ class _PhoneSignInState extends ConsumerState<PhoneSignIn> {
     final state = ref.watch(phoneSignInProvider);
     final loader = ref.watch(appLoaderProvider);
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: buildAppBar(title: "Phone Login"),
+      backgroundColor: AppColors.primaryBackground,
+      appBar: buildAppBar(title: tr.phoneLogin),
       body: SafeArea(
         child: loader == false
             ? SingleChildScrollView(
@@ -49,8 +50,8 @@ class _PhoneSignInState extends ConsumerState<PhoneSignIn> {
                     Center(
                       child: text14Normal(
                         text: state.codeSent
-                            ? "Enter the 6 digit code sent to ${state.fullPhoneNumber}"
-                            : "We will send a verification code to your phone",
+                            ? tr.codeSentTo(state.fullPhoneNumber)
+                            : tr.weWillSendCode,
                       ),
                     ),
                     SizedBox(height: 40.0),
@@ -58,9 +59,9 @@ class _PhoneSignInState extends ConsumerState<PhoneSignIn> {
                     state.codeSent
                         ? appTextField(
                             controller: _controller.codeController,
-                            text: "Verification Code",
+                            text: tr.verificationCode,
                             icon: Icons.sms_outlined,
-                            hintText: "Enter the 6 digit code",
+                            hintText: tr.codeHint,
                             keyboardType: TextInputType.number,
                             func: (value) {
                               ref
@@ -70,9 +71,9 @@ class _PhoneSignInState extends ConsumerState<PhoneSignIn> {
                           )
                         : appTextField(
                             controller: _controller.phoneController,
-                            text: "Phone Number",
+                            text: tr.phoneNumber,
                             icon: Icons.phone_outlined,
-                            hintText: "Enter your mobile number",
+                            hintText: tr.phoneHint,
                             prefixText: PhoneSignInState.countryCode,
                             keyboardType: TextInputType.phone,
                             func: (value) {
@@ -95,14 +96,14 @@ class _PhoneSignInState extends ConsumerState<PhoneSignIn> {
                                     .read(phoneSignInProvider.notifier)
                                     .onChangeNumber();
                               },
-                              child: text14Normal(text: "Change number"),
+                              child: text14Normal(text: tr.changeNumber),
                             ),
                             GestureDetector(
                               onTap: () {
                                 _controller.handleSendCode(isResend: true);
                               },
                               child: text14Normal(
-                                text: "Resend code",
+                                text: tr.resendCode,
                                 color: AppColors.primaryElement,
                               ),
                             ),
@@ -113,7 +114,7 @@ class _PhoneSignInState extends ConsumerState<PhoneSignIn> {
                     SizedBox(height: 60.0),
                     Center(
                       child: appButton(
-                        buttonName: state.codeSent ? "Verify" : "Send Code",
+                        buttonName: state.codeSent ? tr.verify : tr.sendCode,
                         func: () {
                           state.codeSent
                               ? _controller.handleVerifyCode()

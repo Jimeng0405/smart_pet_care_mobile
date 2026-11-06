@@ -56,7 +56,7 @@ class UserLoginResponseEntity {
   }
 }
 
-// login result
+// login result , also GET / PUT /me
 class UserProfile {
   String? access_token;
   String? token;
@@ -67,7 +67,15 @@ class UserProfile {
   String? description;
   String? avatar;
   int? online;
+  // how the user signs in : 1 = email & password , 2 = phone , 3 = google
   int? type;
+  // call , whatsapp , sms , email
+  List<String> contact_channels;
+  // false = phone / email hidden from other users
+  bool show_contact;
+  NotificationSettings notification_settings;
+  // en , zh , ms
+  String? language;
 
   UserProfile({
     this.access_token,
@@ -80,7 +88,15 @@ class UserProfile {
     this.avatar,
     this.online,
     this.type,
+    this.contact_channels = const [],
+    this.show_contact = false,
+    this.notification_settings = const NotificationSettings(),
+    this.language,
   });
+
+  static const int typeEmail = 1;
+  static const int typePhone = 2;
+  static const int typeGoogle = 3;
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
     // if ((json["access_token"]) == null) {
@@ -97,6 +113,17 @@ class UserProfile {
       avatar: json["avatar"],
       online: json["online"],
       type: json["type"],
+      // call + email when none were picked (the server default)
+      contact_channels:
+          json["contact_channels"] == null ||
+              (json["contact_channels"] as List).isEmpty
+          ? const ["call", "email"]
+          : List<String>.from(json["contact_channels"]),
+      show_contact: json["show_contact"] ?? false,
+      notification_settings: NotificationSettings.fromJson(
+        json["notification_settings"],
+      ),
+      language: json["language"],
     );
   }
 
@@ -111,7 +138,50 @@ class UserProfile {
     "avatar": avatar,
     "online": online,
     "type": type,
+    "contact_channels": contact_channels,
+    "show_contact": show_contact,
+    "notification_settings": notification_settings.toJson(),
+    "language": language,
   };
+}
+
+// users.notification_settings , enabled is the master switch
+class NotificationSettings {
+  final bool enabled;
+  final bool reminders;
+  final bool chat;
+
+  const NotificationSettings({
+    this.enabled = true,
+    this.reminders = true,
+    this.chat = true,
+  });
+
+  // older saved profiles have none , so every value falls back to the default
+  factory NotificationSettings.fromJson(dynamic json) {
+    if (json is! Map) return const NotificationSettings();
+    return NotificationSettings(
+      enabled: json["enabled"] ?? true,
+      reminders: json["reminders"] ?? true,
+      chat: json["chat"] ?? true,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    "enabled": enabled,
+    "reminders": reminders,
+    "chat": chat,
+  };
+
+  // key : one of the toJson keys , exp : "reminders"
+  NotificationSettings copyWithKey(String key, bool value) {
+    return NotificationSettings.fromJson({...toJson(), key: value});
+  }
+
+  bool valueOf(String key) => toJson()[key] ?? false;
+
+  // reminder notifications may ring
+  bool get remindersOn => enabled && reminders;
 }
 
 class UserData {

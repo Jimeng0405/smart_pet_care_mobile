@@ -11,6 +11,7 @@ class AppRoutesNames {
 
   static const String HOME = "/home";
 
+  // add & edit pet (pass the PetItem to edit)
   static const String ADD_PET = "/addPet";
 
   // add & edit (pass ReminderFormArgs)
@@ -44,4 +45,28 @@ class AppRoutesNames {
   static const String MARKET_WISHLIST = "/marketWishlist";
 
   static const String MARKET_SEARCH = "/marketSearch";
+
+  // profile tab
+  static const String EDIT_PROFILE = "/editProfile";
+
+  static const String SETTINGS = "/settings";
+
+  static const String CHANGE_PASSWORD = "/changePassword";
+
+  // pets (pass the pet id)
+  static const String MY_PETS = "/myPets";
+
+  static const String PET_DETAIL = "/petDetail";
+
+  // add & edit vaccination record (pass VaccinationFormArgs)
+  static const String VACCINATION_FORM = "/vaccinationForm";
+
+  // the QR tag (pass a pet id , or nothing for the first pet)
+  static const String PET_QR = "/petQr";
+
+  // 7.5 - 7.6 , placeholders for now
+
+  static const String SITTER_APPLICATION = "/sitterApplication";
+
+  static const String EXPENSES = "/expenses";
 }

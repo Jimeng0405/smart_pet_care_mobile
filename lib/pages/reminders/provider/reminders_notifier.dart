@@ -6,6 +6,7 @@ import 'package:smart_pet_care/common/utils/date_format.dart';
 import 'package:smart_pet_care/pages/reminders/controller/reminder_actions.dart';
 import 'package:smart_pet_care/pages/reminders/provider/reminders_state.dart';
 import 'package:smart_pet_care/pages/reminders/repo/reminders_repo.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 part 'reminders_notifier.g.dart';
 
 @riverpod
@@ -173,8 +174,8 @@ class RemindersNotifier extends _$RemindersNotifier {
 
   String _errorMessage(Object e) {
     if (e is DioException && e.response?.data is Map) {
-      return e.response?.data["msg"] ?? "Something went wrong";
+      return e.response?.data["msg"] ?? tr.somethingWentWrong;
     }
-    return "Could not connect to the server. Please try again";
+    return tr.cannotConnect;
   }
 }

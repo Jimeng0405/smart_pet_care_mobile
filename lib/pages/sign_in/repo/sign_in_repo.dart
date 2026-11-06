@@ -50,12 +50,18 @@ class SignInRepo {
 
   // show the google account picker , then sign in to firebase with its idToken
   static Future<UserCredential> firebaseGoogleSignIn() async {
+    final credential = await googleCredential();
+    return await FirebaseAuth.instance.signInWithCredential(credential);
+  }
+
+  // the google account picker , its idToken as a firebase credential
+  // (also used to confirm it's the user before deleting the account)
+  static Future<AuthCredential> googleCredential() async {
     await _initGoogleSignIn();
     final account = await GoogleSignIn.instance.authenticate();
-    final credential = GoogleAuthProvider.credential(
+    return GoogleAuthProvider.credential(
       idToken: account.authentication.idToken,
     );
-    return await FirebaseAuth.instance.signInWithCredential(credential);
   }
 
   // clear the cached google account so the picker shows again next login

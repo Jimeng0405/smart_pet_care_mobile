@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:smart_pet_care/common/app_settings/app_settings_notifier.dart';
 import 'package:smart_pet_care/common/routes/routes.dart';
 import 'package:smart_pet_care/common/services/deep_links.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 import 'package:smart_pet_care/common/utils/app_styles.dart';
+import 'package:smart_pet_care/l10n/app_localizations.dart';
 import 'package:smart_pet_care/pages/global.dart';
 
 void main() async {
@@ -17,18 +21,29 @@ void main() async {
 
 final GlobalKey<NavigatorState> navKey = GlobalKey<NavigatorState>();
 
-class MyApp extends StatelessWidget {
+class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // language / dark mode changed in settings -> rebuild with the new locale & theme
+    ref.watch(appSettingsProvider);
     return ScreenUtilPlusInit(
       designSize: const Size(375, 812),
       builder: (context, child) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
-          title: 'Flutter Demo',
-          theme: AppTheme.appThemeData,
+          title: 'Smart Pet Care',
+          theme: AppTheme.themeData(),
+          locale: AppLocale.locale,
+          // texts of the app (lib/l10n) + of flutter's own widgets (date picker , back button ...)
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
           navigatorKey: navKey,
           // onGenerateRoute : Better for larger apps or when passing arguments
           // if your app is using onGenerateRoute, then calling Navigator.pushNamed() will trigger onGenerateRoute.

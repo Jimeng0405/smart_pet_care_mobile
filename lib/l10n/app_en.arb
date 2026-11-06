@@ -1,0 +1,611 @@
+{
+  "@@locale": "en",
+  "appTitle": "Smart Pet Care",
+  "tryAgain": "Try again",
+  "ok": "OK",
+  "cancel": "Cancel",
+  "done": "Done",
+  "save": "Save",
+  "edit": "Edit",
+  "details": "Details",
+  "delete": "Delete",
+  "continueLabel": "Continue",
+  "comingSoon": "Coming soon",
+  "notAvailableYet": "{feature} is not available yet.",
+  "@notAvailableYet": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "somethingWentWrong": "Something went wrong",
+  "cannotConnect": "Could not connect to the server. Please try again",
+  "noInternet": "No internet connection. Please try again",
+  "tooManyRequests": "Too many requests. Please try again later",
+  "email": "Email",
+  "emailHint": "Enter your email address",
+  "emailEmpty": "Your email is empty",
+  "emailInvalid": "Please enter a valid email address",
+  "password": "Password",
+  "passwordHint": "Enter your password",
+  "passwordEmpty": "Your password is empty",
+  "welcomeTitle1": "Welcome to Smart Pet Care",
+  "welcomeSubtitle1": "Everything your pet needs, all in one place. Let's give them the best care together",
+  "welcomeTitle2": "Trusted Vet Care",
+  "welcomeSubtitle2": "Find nearby vets, book appointments and keep track of your pet's health records",
+  "welcomeTitle3": "Pet Marketplace",
+  "welcomeSubtitle3": "Shop food, toys and supplies for your pet anytime, anywhere",
+  "next": "Next",
+  "getStarted": "Get started",
+  "login": "Login",
+  "register": "Register",
+  "otherSignInOptions": "Or choose another sign-in option",
+  "forgotPasswordLink": "Forgot Password?",
+  "incorrectEmailOrPassword": "Incorrect Email or Password",
+  "verificationEmailResent": "A new verification email has been sent to {email}",
+  "@verificationEmailResent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "mustVerifyEmail": "You must verify your email address first",
+  "couldNotSendEmail": "Could not send the email. Please try again",
+  "resetLinkSent": "If an account exists for {email}, a reset link has been sent",
+  "@resetLinkSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "googleLoginFailed": "Google login failed. Please try again",
+  "emailUsedByOtherMethod": "This email is already registered with another method",
+  "forgotPasswordTitle": "Forgot password?",
+  "forgotPasswordBody": "Enter your email and we'll send you a reset password link.",
+  "sendResetLink": "Send reset link",
+  "backToLogin": "Back to login",
+  "verifyEmailTitle": "Verify your email",
+  "verifyEmailBody": "Please open the verification email we sent you and confirm your account before signing in.",
+  "resendEmail": "Resend email",
+  "registerSubtitle": "Enter your details below & free sign up",
+  "username": "Username",
+  "usernameHint": "Enter your user name",
+  "confirmPassword": "Confirm your password",
+  "nameEmpty": "Your name is empty",
+  "nameTooShort": "Your name is too short",
+  "passwordRule": "Password must be at least 8 characters with a letter and a number",
+  "passwordMismatch": "Your password did not match",
+  "registerEmailSent": "An email has been sent to verify your account. Please open that email and confirm your identity",
+  "emailAlreadyUsed": "This email address has already been registered",
+  "emailBadlyFormatted": "This email address is badly formatted",
+  "passwordTooWeak": "Your password is too weak",
+  "registerFailed": "Register failed. Please try again",
+  "phoneLogin": "Phone Login",
+  "codeSentTo": "Enter the 6 digit code sent to {phone}",
+  "@codeSentTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "weWillSendCode": "We will send a verification code to your phone",
+  "verificationCode": "Verification Code",
+  "codeHint": "Enter the 6 digit code",
+  "phoneNumber": "Phone Number",
+  "phoneHint": "Enter your mobile number",
+  "changeNumber": "Change number",
+  "resendCode": "Resend code",
+  "verify": "Verify",
+  "sendCode": "Send Code",
+  "mobileEmpty": "Your mobile number is empty",
+  "mobileInvalid": "Please enter a valid mobile number",
+  "phoneInvalid": "This phone number is invalid",
+  "tooManyAttempts": "Too many attempts. Please try again later",
+  "sendCodeFailed": "Failed to send the code. Please try again",
+  "codeSentToast": "A verification code has been sent to {phone}",
+  "@codeSentToast": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "enterSixDigitCode": "Please enter the 6 digit code",
+  "codeIncorrect": "The verification code is incorrect",
+  "codeExpired": "The code has expired. Please resend the code",
+  "phoneLoginFailed": "Phone login failed. Please try again",
+  "permissionsTitle": "Permissions",
+  "permissionsIntro": "Smart Pet Care needs a few permissions to work at its best:",
+  "notifications": "Notifications",
+  "notificationsPermissionDesc": "Get reminders for feeding, vaccinations and vet appointments",
+  "location": "Location",
+  "locationPermissionDesc": "Find nearby vets, clinics and pet shops",
+  "changeAnytime": "You can change this anytime in Settings.",
+  "tabHome": "Home",
+  "tabSearch": "Search",
+  "tabPlay": "Play",
+  "tabMessage": "Message",
+  "tabPetBot": "PetBot",
+  "tabMarket": "Market",
+  "tabProfile": "Profile",
+  "helloName": "Hello, {name}",
+  "@helloName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hello": "Hello",
+  "addShort": "Add",
+  "noPetsYet": "No pets yet",
+  "addFirstPet": "Add your first pet to see their daily tasks here.",
+  "addPet": "Add Pet",
+  "addReminder": "Add reminder",
+  "myReminders": "My reminders",
+  "seeAll": "See all",
+  "seeAllCount": "See all ({count})",
+  "@seeAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noUpcomingRemindersHome": "No upcoming reminders. Tap Add reminder to create one.",
+  "nothingDueToday": "Nothing due today",
+  "todaysTasks": "Today's tasks",
+  "allDone": "All done",
+  "leftCount": "{count} left",
+  "@leftCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "overdue": "Overdue",
+  "skipped": "Skipped",
+  "moved": "Moved",
+  "noUpcomingAppointments": "No upcoming appointments",
+  "upcomingAppointments": "Upcoming appointments",
+  "taskUpdateFailed": "Could not update the task. Please try again",
+  "chat": "Chat",
+  "ageUnknown": "Age unknown",
+  "ageDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@ageDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ageMonths": "{count, plural, =1{1 mo} other{{count} mos}}",
+  "@ageMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ageYears": "{count, plural, =1{1 yr} other{{count} yrs}}",
+  "@ageYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "yesterday": "Yesterday",
+  "reminders": "Reminders",
+  "history": "History",
+  "addPetFirst": "Add a pet first to set reminders for it.",
+  "noUpcomingReminders": "No upcoming reminders",
+  "tapAddReminder": "Tap Add reminder to create one.",
+  "nothingDueOnDay": "Nothing due on this day",
+  "completed": "Completed",
+  "deleted": "Deleted",
+  "noDeleted7Days": "No reminders deleted in the last 7 days",
+  "remove": "Remove",
+  "removedFromHistory": "Removed from history",
+  "noCompleted7Days": "Nothing completed in the last 7 days",
+  "doneAt": "Done {when}",
+  "@doneAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "skippedAt": "Skipped {when}",
+  "@skippedAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "deletedAt": "Deleted {when}",
+  "@deletedAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "addReminderTitle": "Add Reminder",
+  "type": "Type",
+  "title": "Title",
+  "portion": "Portion",
+  "portionHint": "e.g. 1 cup dry food",
+  "dose": "Dose",
+  "doseHint": "e.g. 1 tablet with food, as the vet said",
+  "locationOptional": "Location (optional)",
+  "locationHint": "Clinic or address",
+  "notesOptional": "Notes (optional)",
+  "notesHint": "Anything to remember",
+  "saveChanges": "Save changes",
+  "deleteReminder": "Delete reminder",
+  "allPets": "All pets",
+  "pet": "Pet",
+  "forWhichPets": "For which pets?",
+  "when": "When",
+  "startsOn": "Starts on",
+  "repeat": "Repeat",
+  "onTheseDays": "On these days",
+  "everyHowManyDays": "Every how many days?",
+  "days": "days",
+  "ends": "Ends",
+  "never": "Never",
+  "endsOn": "On {date}",
+  "@endsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hintBreakfast": "e.g. Breakfast",
+  "hintHeartworm": "e.g. Heartworm pill",
+  "hintRabies": "e.g. Rabies booster",
+  "hintDeworming": "e.g. Deworming tablet",
+  "hintEveningWalk": "e.g. Evening walk",
+  "hintCheckup": "e.g. Annual checkup",
+  "hintGeneric": "e.g. {example}",
+  "@hintGeneric": {
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "list": "List",
+  "calendar": "Calendar",
+  "time": "Time",
+  "nothingComingUp": "Nothing coming up",
+  "nextAt": "Next · {when}",
+  "@nextAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "overdueAt": "Overdue · {when}",
+  "@overdueAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "typeFeeding": "Feeding",
+  "typeMedication": "Medication",
+  "typeGrooming": "Grooming",
+  "typeBath": "Bath",
+  "typeNail": "Nail trim",
+  "typeVaccination": "Vaccination",
+  "typeDeworming": "Deworming",
+  "typeWalk": "Walk",
+  "typeAppointment": "Vet visit",
+  "typeOther": "Custom",
+  "repeatOnce": "Once",
+  "repeatDaily": "Daily",
+  "repeatWeekly": "Weekly",
+  "repeatMonthly": "Monthly",
+  "repeatInterval": "Every N days",
+  "repeatTextDaily": "Daily · {time}",
+  "@repeatTextDaily": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatTextEveryDay": "Every day · {time}",
+  "@repeatTextEveryDay": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatTextMonthly": "Monthly on the {day} · {time}",
+  "@repeatTextMonthly": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatTextInterval": "Every {count} days · {time}",
+  "@repeatTextInterval": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatTextOnce": "Once · {date} · {time}",
+  "@repeatTextOnce": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatUntil": "until {date}",
+  "@repeatUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderDeleted": "Reminder deleted",
+  "reminderUpdated": "Reminder updated",
+  "reminderAddedForPets": "Reminder added for {count} pets",
+  "@reminderAddedForPets": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderAdded": "Reminder added",
+  "couldNotSaveReminder": "Could not save the reminder. Please try again",
+  "chooseOnePet": "Choose at least one pet",
+  "enterTitle": "Enter a title",
+  "repeatRange": "Repeat every 1 - 365 days",
+  "pickFutureTime": "Pick a time in the future",
+  "endBeforeStart": "The end date is before the start date",
+  "reminderMarkedDone": "{title} marked as done",
+  "@reminderMarkedDone": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderFallback": "Reminder",
+  "couldNotUpdateReminder": "Could not update the reminder. Please try again",
+  "profile": "Profile",
+  "editProfile": "Edit profile",
+  "myPets": "My pets",
+  "myPetsDesc": "Profiles, vaccinations & health records",
+  "petQrTag": "Pet QR tag",
+  "petQrTagDesc": "A QR tag for your pet's collar",
+  "becomeSitter": "Become a pet sitter",
+  "becomeSitterDesc": "Apply to offer pet sitting",
+  "expenses": "Expenses",
+  "expensesDesc": "Track what you spend on your pets",
+  "settings": "Settings",
+  "logout": "Log out",
+  "logoutConfirm": "Log out of Smart Pet Care?",
+  "sectionPetCare": "Pet care",
+  "sectionCommunity": "Community",
+  "sectionAccount": "Account",
+  "name": "Name",
+  "nameHint": "Enter your name",
+  "phone": "Phone",
+  "phoneOptionalHint": "e.g. +60123456789",
+  "phoneManagedByLogin": "You sign in with this number, so it can't be changed here",
+  "emailCannotChange": "You sign in with this email, so it can't be changed here",
+  "notSet": "Not set",
+  "contactPreferences": "Contact preferences",
+  "contactPreferencesDesc": "Choose at least two ways sitters or someone who finds your pet can contact you",
+  "channelCall": "Call",
+  "channelWhatsapp": "WhatsApp",
+  "channelEmail": "Email",
+  "changePhoto": "Change photo",
+  "takePhoto": "Take photo",
+  "chooseFromGallery": "Choose from gallery",
+  "removePhoto": "Remove photo",
+  "profileUpdated": "Profile updated",
+  "couldNotUpdateProfile": "Could not update your profile. Please try again",
+  "photoUploadFailed": "Could not upload the photo. Please try again",
+  "photoPermissionDenied": "Please allow access to your photos or camera in the phone settings",
+  "nameRule": "Name must be 2 - 100 characters",
+  "phoneEmpty": "Please enter your phone number",
+  "contactAtLeastTwo": "Please choose at least two contact methods",
+  "contactNeedsPhone": "Please add a phone number to use Call or WhatsApp",
+  "phoneInvalidGeneric": "Please enter a valid phone number",
+  "loadProfileFailed": "Could not load your profile",
+  "allowNotifications": "Allow notifications",
+  "allowNotificationsDesc": "Turn off to mute everything from Smart Pet Care",
+  "notifReminders": "Reminders",
+  "notifRemindersDesc": "Feeding, medication and other care",
+  "notifChat": "Chat messages",
+  "notifChatDesc": "New messages from sitters and owners",
+  "appearance": "Appearance",
+  "darkMode": "Dark mode",
+  "language": "Language",
+  "changePassword": "Change password",
+  "deleteAccount": "Delete account",
+  "deleteAccountDesc": "Permanently delete your account and data",
+  "settingSaveFailed": "Could not save the setting. Please try again",
+  "currentPassword": "Current password",
+  "currentPasswordHint": "Enter your current password",
+  "newPassword": "New password",
+  "newPasswordHint": "Enter a new password",
+  "confirmNewPassword": "Confirm new password",
+  "confirmNewPasswordHint": "Enter the new password again",
+  "updatePassword": "Update password",
+  "passwordChanged": "Your password has been changed",
+  "currentPasswordWrong": "Your current password is incorrect",
+  "newPasswordSame": "The new password must be different from the current one",
+  "changePasswordFailed": "Could not change the password. Please try again",
+  "deleteAccountTitle": "Delete your account?",
+  "deleteAccountBody": "This permanently deletes your profile, pets, reminders and all their records. It can't be undone.",
+  "deleteAccountConfirm": "Delete my account",
+  "confirmIdentityTitle": "Confirm it's you",
+  "confirmPasswordBody": "Enter your password to continue.",
+  "confirmPhoneBody": "Enter the 6 digit code we sent to {phone}.",
+  "@confirmPhoneBody": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "accountDeleted": "Your account has been deleted",
+  "deleteAccountFailed": "Could not delete the account. Please try again",
+  "wrongGoogleAccount": "Please choose the Google account you signed in with",
+  "add": "Add",
+  "addFirstPetHint": "Add your pet to keep their profile, vaccinations and QR tag in one place.",
+  "editPet": "Edit Pet",
+  "deletePet": "Delete pet",
+  "deletePetTitle": "Delete {name}?",
+  "@deletePetTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deletePetBody": "This deletes the pet with its reminders and vaccination records. Its QR tag will stop working. It can't be undone.",
+  "petAdded": "Pet added",
+  "petUpdated": "Pet updated",
+  "petDeleted": "{name} deleted",
+  "@petDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "petNameEmpty": "Please enter your pet's name",
+  "petNameHint": "e.g. Milo",
+  "petWeightInvalid": "Weight must be between 0 and 500 kg",
+  "petProfile": "Pet profile",
+  "species": "Species",
+  "speciesDog": "Dog",
+  "speciesCat": "Cat",
+  "speciesRabbit": "Rabbit",
+  "speciesHamster": "Hamster",
+  "speciesOther": "Other",
+  "breed": "Breed",
+  "breedOptional": "Breed (optional)",
+  "breedHint": "e.g. Mixed breed",
+  "gender": "Gender",
+  "genderMale": "Male",
+  "genderFemale": "Female",
+  "genderUnknown": "Unknown",
+  "birthday": "Birthday",
+  "age": "Age",
+  "weight": "Weight",
+  "weightHint": "e.g. 4.5",
+  "lostBadge": "Lost",
+  "exportPdf": "Export as PDF",
+  "exportPdfDesc": "Profile and vaccinations to share or print",
+  "pdfPreparing": "Preparing the PDF…",
+  "pdfFailed": "Could not make the PDF. Please try again",
+  "pdfGenerated": "Made with Smart Pet Care on {date}",
+  "@pdfGenerated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "vaccinationRecords": "Vaccination records",
+  "noVaccinations": "No vaccination records yet",
+  "addVaccination": "Add vaccination",
+  "editVaccination": "Edit vaccination",
+  "deleteVaccination": "Delete record",
+  "deleteVaccinationTitle": "Delete this vaccination record?",
+  "vaccinationAdded": "Vaccination added",
+  "vaccinationUpdated": "Vaccination updated",
+  "vaccinationDeleted": "Vaccination deleted",
+  "vaccine": "Vaccine",
+  "vaccineHint": "e.g. Rabies",
+  "vaccineEmpty": "Please enter the vaccine",
+  "dateGiven": "Date given",
+  "nextDue": "Next due",
+  "nextDueOptional": "Next due (optional)",
+  "nextDueBeforeGiven": "The next due date must be after the date given",
+  "nextDuePassed": "The next due date has passed, so no reminder will be set.",
+  "notes": "Notes",
+  "vaccinationNotesHint": "e.g. Clinic, batch number, reaction",
+  "givenOn": "Given {date}",
+  "@givenOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "nextDueOn": "Next due {date}",
+  "@nextDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "remindOnDueDate": "Add a reminder for the next due date",
+  "remindOnDueDateDesc": "After saving, Add reminder opens filled in for 7:00 AM",
+  "qrNoPets": "Add a pet first to get its QR tag.",
+  "saveImage": "Save image",
+  "share": "Share",
+  "copyLink": "Copy link",
+  "linkCopied": "Link copied",
+  "qrSaved": "QR tag saved to your photos",
+  "qrSaveFailed": "Could not save the QR tag. Please try again",
+  "qrShareText": "{name}'s pet tag. Scan it if {name} is lost.",
+  "@qrShareText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lostMode": "Lost mode",
+  "markAsLost": "My pet is lost",
+  "markAsLostDesc": "The QR page shows a red \"I'm lost\" banner",
+  "lostModeIsOn": "Lost mode is on",
+  "lostModeOn": "Lost mode on. Anyone who scans the tag will see it",
+  "lostModeOff": "Lost mode off",
+  "lostMessageHint": "Message for the finder, e.g. Reward RM100. Lost near Taman Desa",
+  "petBirthdayEmpty": "Please pick your pet's birthday",
+  "petWeightEmpty": "Please enter your pet's weight",
+  "editMessage": "Edit message",
+  "lostMessageLabel": "Message for the finder",
+  "saveMessage": "Save message",
+  "lostMessageSaved": "Message saved"
+}

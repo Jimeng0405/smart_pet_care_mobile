@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/pages/home/provider/home_state.dart';
 import 'package:smart_pet_care/pages/home/repo/home_repo.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 part 'home_notifier.g.dart';
 
 @riverpod
@@ -184,8 +185,8 @@ class HomeNotifier extends _$HomeNotifier {
 
   String _errorMessage(Object e) {
     if (e is DioException && e.response?.data is Map) {
-      return e.response?.data["msg"] ?? "Something went wrong";
+      return e.response?.data["msg"] ?? tr.somethingWentWrong;
     }
-    return "Could not connect to the server. Please try again";
+    return tr.cannotConnect;
   }
 }

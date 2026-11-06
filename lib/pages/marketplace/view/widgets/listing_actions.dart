@@ -141,7 +141,7 @@ Widget _avatar(String? url, String name) {
         ? null
         : Text(
             name.isEmpty ? "?" : name.characters.first.toUpperCase(),
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.primaryElement,
               fontWeight: FontWeight.w700,
             ),

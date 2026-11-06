@@ -5,39 +5,37 @@ import 'package:smart_pet_care/common/utils/app_colors.dart';
 
 Widget text24Normal({
   String text = '',
-  Color color = AppColors.primaryText,
+  Color? color,
   FontWeight fontweight = FontWeight.normal,
 }) {
   return Text(
     text,
-    style: TextStyle(color: color, fontSize: 24.sp, fontWeight: fontweight),
+    style: TextStyle(
+      color: color ?? AppColors.primaryText,
+      fontSize: 24.sp,
+      fontWeight: fontweight,
+    ),
   );
 }
 
-Widget text16Normal({
-  String text = '',
-  Color color = AppColors.primarySecondaryElementText,
-}) {
+Widget text16Normal({String text = '', Color? color}) {
   return Text(
     text,
     textAlign: TextAlign.center,
     style: TextStyle(
-      color: color,
+      color: color ?? AppColors.primarySecondaryElementText,
       fontSize: 16.sp,
       fontWeight: FontWeight.normal,
     ),
   );
 }
 
-Widget text14Normal({
-  String text = '',
-  Color color = AppColors.primarySecondaryElementText,
-}) {
+Widget text14Normal({String text = '', Color? color}) {
   return Text(
     text,
     textAlign: TextAlign.start,
     style: TextStyle(
-      color: color,
+      color: color ?? AppColors.primarySecondaryElementText,
       fontSize: 14.sp,
       fontWeight: FontWeight.normal,
     ),
