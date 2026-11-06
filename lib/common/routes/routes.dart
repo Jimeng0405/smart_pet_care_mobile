@@ -6,6 +6,16 @@ import 'package:smart_pet_care/common/utils/app_locale.dart';
 import 'package:smart_pet_care/common/utils/constants.dart';
 import 'package:smart_pet_care/pages/application/view/application.dart';
 import 'package:smart_pet_care/pages/chatbot/view/chatbot.dart';
+import 'package:smart_pet_care/pages/bookings/view/booking_chat.dart';
+import 'package:smart_pet_care/pages/bookings/view/booking_detail.dart';
+import 'package:smart_pet_care/pages/bookings/view/place_detail.dart';
+import 'package:smart_pet_care/pages/bookings/view/places_page.dart';
+import 'package:smart_pet_care/pages/bookings/view/save_visit.dart';
+import 'package:smart_pet_care/pages/bookings/view/sitter_availability.dart';
+import 'package:smart_pet_care/pages/bookings/view/sitter_booking_form.dart';
+import 'package:smart_pet_care/pages/bookings/view/sitter_list.dart';
+import 'package:smart_pet_care/pages/bookings/view/sitter_profile.dart';
+import 'package:smart_pet_care/pages/bookings/view/sitter_requests.dart';
 import 'package:smart_pet_care/pages/coming_soon/view/coming_soon.dart';
 import 'package:smart_pet_care/pages/global.dart';
 import 'package:smart_pet_care/pages/marketplace/view/listing_detail.dart';
@@ -57,6 +67,22 @@ class AppPages {
       RouteEntity(path: AppRoutesNames.CHAT, page: MessagesPage()),
       RouteEntity(path: AppRoutesNames.CHAT_ROOM, page: ChatRoomPage()),
       RouteEntity(path: AppRoutesNames.CHAT_HISTORY, page: ChatHistory()),
+      RouteEntity(path: AppRoutesNames.BOOKING_DETAIL, page: BookingDetail()),
+      RouteEntity(path: AppRoutesNames.PLACES, page: PlacesPage()),
+      RouteEntity(path: AppRoutesNames.PLACE_DETAIL, page: PlaceDetail()),
+      RouteEntity(path: AppRoutesNames.SAVE_VISIT, page: SaveVisit()),
+      RouteEntity(path: AppRoutesNames.SITTERS, page: SitterList()),
+      RouteEntity(path: AppRoutesNames.SITTER_PROFILE, page: SitterProfile()),
+      RouteEntity(
+        path: AppRoutesNames.SITTER_BOOKING,
+        page: SitterBookingForm(),
+      ),
+      RouteEntity(path: AppRoutesNames.SITTER_REQUESTS, page: SitterRequests()),
+      RouteEntity(
+        path: AppRoutesNames.SITTER_AVAILABILITY,
+        page: SitterAvailability(),
+      ),
+      RouteEntity(path: AppRoutesNames.BOOKING_CHAT, page: BookingChat()),
       RouteEntity(
         path: AppRoutesNames.NOTIFICATIONS,
         page: ComingSoon(

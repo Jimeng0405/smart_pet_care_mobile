@@ -6,6 +6,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
+import 'package:smart_pet_care/common/services/push_notifications.dart';
 import 'package:smart_pet_care/common/utils/date_format.dart';
 import 'package:smart_pet_care/common/utils/reminder_format.dart';
 import 'package:smart_pet_care/common/widgets/popup_messages.dart';
@@ -25,6 +26,8 @@ class ReminderNotifications {
       FlutterLocalNotificationsPlugin();
 
   static const String _channelId = "reminders";
+  // booking pushes (also set as channelId by the server for background pushes)
+  static const String _bookingChannelId = "bookings";
   static const String _categoryId = "reminder";
   static const String _actionDone = "done";
 
@@ -78,6 +81,20 @@ class ReminderNotifications {
         settings: settings,
         onDidReceiveNotificationResponse: _onResponse,
       );
+
+      // Android shows background pushes in this channel , it must exist before the first one
+      await _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >()
+          ?.createNotificationChannel(
+            const AndroidNotificationChannel(
+              _bookingChannelId,
+              "Bookings",
+              description: "Sitter requests, booking updates and chat messages",
+              importance: Importance.high,
+            ),
+          );
 
       final launch = await _plugin.getNotificationAppLaunchDetails();
       if (launch?.didNotificationLaunchApp ?? false) {
@@ -178,6 +195,37 @@ class ReminderNotifications {
         .remindersOn;
   }
 
+  // a push that came while the app is open (Android doesn't show those by itself)
+  // payload : the push data , tapping it opens the booking
+  static Future<void> showBooking({
+    required String title,
+    required String body,
+    required Map<String, dynamic> payload,
+  }) async {
+    if (!_ready) return;
+    try {
+      await _plugin.show(
+        id: _notificationId("booking-${DateTime.now().microsecondsSinceEpoch}"),
+        title: title,
+        body: body,
+        notificationDetails: const NotificationDetails(
+          android: AndroidNotificationDetails(
+            _bookingChannelId,
+            "Bookings",
+            channelDescription:
+                "Sitter requests, booking updates and chat messages",
+            importance: Importance.high,
+            priority: Priority.high,
+          ),
+          iOS: DarwinNotificationDetails(),
+        ),
+        payload: jsonEncode(payload),
+      );
+    } catch (e) {
+      debugPrint("Show booking notification error: $e");
+    }
+  }
+
   // logout : the next user must not get these
   static Future<void> cancelAll() async {
     if (!_ready) return;
@@ -262,6 +310,11 @@ class ReminderNotifications {
   static Future<void> _onResponse(NotificationResponse response) async {
     Map<String, dynamic>? payload = _decode(response.payload);
     if (payload == null) return;
+    // a booking push shown by showBooking
+    if (payload["booking_id"] != null) {
+      PushNotifications.openFromData(payload);
+      return;
+    }
     TaskItem task = TaskItem(
       reminder_id: payload["reminder_id"],
       scheduled_for: payload["scheduled_for"],

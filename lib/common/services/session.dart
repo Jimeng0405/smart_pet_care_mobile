@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
+import 'package:smart_pet_care/common/services/push_notifications.dart';
 import 'package:smart_pet_care/common/services/reminder_notifications.dart';
 import 'package:smart_pet_care/common/utils/constants.dart';
 import 'package:smart_pet_care/main.dart';
@@ -29,6 +30,8 @@ class Session {
     await ReminderNotifications.cancelAll();
     // and must not reopen this user's PetBot conversation
     ChatbotSession.clear();
+    // before signOut : removing the push token needs the auth token
+    await PushNotifications.stop();
     await FirebaseAuth.instance.signOut();
     try {
       await SignInRepo.googleSignOut();

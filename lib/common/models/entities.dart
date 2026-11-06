@@ -8,6 +8,8 @@ export 'package:smart_pet_care/common/models/chat.dart';
 export 'package:smart_pet_care/common/models/listing.dart';
 export 'package:smart_pet_care/common/models/direct_chat.dart';
 export 'package:smart_pet_care/common/models/vaccination.dart';
+export 'package:smart_pet_care/common/models/booking.dart';
+export 'package:smart_pet_care/common/models/place.dart';
 
 // export 'contact.dart';
 // export 'course.dart';

@@ -7,6 +7,8 @@ rules_version = '2';
 //   listing_<listingId>_<buyerUid>   started from a marketplace listing ("Chat with seller")
 //   dm_<uidA>_<uidB>                 a plain chat (uids sorted) , exp : owner <-> pet sitter
 // chats/{chatId}/messages/{id}       its messages
+// booking_chats/{bookingId}          owner <-> sitter chat of a booking , made by the server
+//                                    (firebase-admin skips these rules) with members = [owner uid , sitter uid]
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -73,6 +75,27 @@ service cloud.firestore {
           && request.resource.data.text is string
           && request.resource.data.text.size() <= 2000;
         allow update, delete: if false;
+      }
+    }
+
+    // booking chats : only the owner and the sitter of the booking
+    function isBookingMember(chatId) {
+      return signedIn()
+        && request.auth.uid in get(/databases/$(database)/documents/booking_chats/$(chatId)).data.members;
+    }
+
+    match /booking_chats/{chatId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.members;
+
+      match /messages/{messageId} {
+        allow read: if isBookingMember(chatId);
+        allow create: if isBookingMember(chatId)
+          && request.resource.data.keys().hasOnly(['sender', 'text', 'created_at'])
+          && request.resource.data.sender == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000
+          && request.resource.data.created_at == request.time;
       }
     }
 

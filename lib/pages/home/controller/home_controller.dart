@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
+import 'package:smart_pet_care/common/services/push_notifications.dart';
 import 'package:smart_pet_care/common/services/reminder_notifications.dart';
 import 'package:smart_pet_care/common/widgets/popup_messages.dart';
 import 'package:smart_pet_care/main.dart';
@@ -17,6 +18,8 @@ class HomeController {
     await ref.read(homeProvider.notifier).loadAll();
     // first page after signing in : schedule this user's reminders on the phone
     ReminderNotifications.sync();
+    // and get booking pushes on this phone
+    PushNotifications.start();
   }
 
   // pull to refresh

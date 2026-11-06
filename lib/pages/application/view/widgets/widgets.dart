@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/utils/app_locale.dart';
-import 'package:smart_pet_care/common/widgets/text_widgets.dart';
+import 'package:smart_pet_care/pages/bookings/view/my_bookings.dart';
 import 'package:smart_pet_care/pages/chatbot/view/chatbot.dart';
 import 'package:smart_pet_care/pages/home/view/home.dart';
 import 'package:smart_pet_care/pages/marketplace/view/marketplace.dart';
@@ -12,7 +12,8 @@ import 'package:smart_pet_care/pages/profile/view/profile.dart';
 // a getter so the labels follow the language
 List<BottomNavigationBarItem> get bottomTabs => [
   _tab(Icons.home_outlined, Icons.home_rounded, tr.tabHome),
-  _tab(Icons.search, Icons.search, tr.tabSearch),
+  // My Bookings : vets , sitters , hotels
+  _tab(Icons.event_note_outlined, Icons.event_note, tr.tabBookings),
   // PetBot , the AI pet care assistant
   _tab(Icons.smart_toy_outlined, Icons.smart_toy, tr.tabPetBot),
   _tab(Icons.storefront_outlined, Icons.storefront, tr.tabMarket),
@@ -126,7 +127,7 @@ Widget _bottomIcon({
 Widget appScreen(int index) {
   List<Widget> screens = [
     const Home(),
-    Center(child: text16Normal(text: tr.tabSearch)),
+    const MyBookings(),
     const Chatbot(),
     const Marketplace(),
     const Profile(),

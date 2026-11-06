@@ -69,4 +69,33 @@ class AppRoutesNames {
   static const String SITTER_APPLICATION = "/sitterApplication";
 
   static const String EXPENSES = "/expenses";
+
+  // Bookings
+  // pass the booking id
+  static const String BOOKING_DETAIL = "/bookingDetail";
+
+  // vet clinics / pet hotels on the map , pass "vet" or "hotel"
+  static const String PLACES = "/places";
+
+  // pass PlaceArgs
+  static const String PLACE_DETAIL = "/placeDetail";
+
+  // "did you book ?" -> save the vet visit / hotel stay , pass PlaceArgs
+  static const String SAVE_VISIT = "/saveVisit";
+
+  static const String SITTERS = "/sitters";
+
+  // pass the sitter id
+  static const String SITTER_PROFILE = "/sitterProfile";
+
+  // pass the SitterItem (with services + unavailable days)
+  static const String SITTER_BOOKING = "/sitterBooking";
+
+  // sitter mode : bookings made with me
+  static const String SITTER_REQUESTS = "/sitterRequests";
+
+  static const String SITTER_AVAILABILITY = "/sitterAvailability";
+
+  // pass the BookingItem
+  static const String BOOKING_CHAT = "/bookingChat";
 }

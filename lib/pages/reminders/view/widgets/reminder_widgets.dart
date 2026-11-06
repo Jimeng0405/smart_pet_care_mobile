@@ -881,11 +881,13 @@ Widget formTextField({
 
 // the picked date on top + the calendar , without the "Select date" text of showDatePicker
 // returns null when the user cancels or taps outside
+// selectable : days that can be picked , exp : a sitter's free days (initial must be one)
 Future<DateTime?> showDateCalendar(
   BuildContext context, {
   required DateTime initial,
   required DateTime firstDate,
   required DateTime lastDate,
+  bool Function(DateTime day)? selectable,
 }) {
   // the calendar only changes this , Done returns it
   DateTime picked = dateOnly(initial);
@@ -927,6 +929,7 @@ Future<DateTime?> showDateCalendar(
                   initialDate: picked,
                   firstDate: firstDate,
                   lastDate: lastDate,
+                  selectableDayPredicate: selectable,
                   onDateChanged: (value) =>
                       setDialogState(() => picked = value),
                 ),

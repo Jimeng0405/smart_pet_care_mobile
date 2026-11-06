@@ -664,6 +664,12 @@ abstract class AppLocalizations {
   /// **'Message'**
   String get tabMessage;
 
+  /// No description provided for @tabBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookings'**
+  String get tabBookings;
+
   /// No description provided for @tabPetBot.
   ///
   /// In en, this message translates to:

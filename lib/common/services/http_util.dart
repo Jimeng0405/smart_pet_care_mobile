@@ -26,8 +26,9 @@ class HttpUtil {
       // The maximum time allowed for establishing a connection to the server.
       connectTimeout: const Duration(seconds: 10),
       //This limits how long Dio waits to receive data from the server.
-      // the first sign in after a server restart is slower (the server downloads google's keys)
-      receiveTimeout: const Duration(seconds: 15),
+      // the first request after a server restart is slower : the server downloads google's keys
+      // to check the login , and on a slow network that alone took 12 s+ (15 s timed out)
+      receiveTimeout: const Duration(seconds: 30),
       // Headers provide extra information about the request. Accept: the response format your app prefers. Authorization: credentials used to authenticate a request.
       headers: {},
       // This sets the default format of the request body.
