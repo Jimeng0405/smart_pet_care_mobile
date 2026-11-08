@@ -228,6 +228,20 @@ class ChatService {
     _chats.doc(chat.id).update({'unread.$me': 0}).catchError(_logError);
   }
 
+  // delete a conversation on my side only : the chat and its messages stay for the other
+  // person , I just stop seeing everything older than this moment
+  static void deleteForMe(DirectChat chat) {
+    String? me = myUid;
+    if (me == null) return;
+    _chats
+        .doc(chat.id)
+        .update({
+          'deleted_at.$me': FieldValue.serverTimestamp(),
+          'unread.$me': 0,
+        })
+        .catchError(_logError);
+  }
+
   // the seller's chats about one listing , for "Who bought it?"
   // (works from the phone's cache when the network is slow)
   static Future<List<DirectChat>> chatsForListing(int listingId) async {

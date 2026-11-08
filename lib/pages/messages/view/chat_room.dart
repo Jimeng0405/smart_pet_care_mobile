@@ -678,7 +678,8 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
             if (mounted) setState(() => _syncError = _describe(error));
           });
         }
-        var messages = snap.data!;
+        // I deleted this chat before : only what came after that
+        var messages = snap.data!.where(chat.isVisibleTo(_me)).toList();
         if (messages.isEmpty && _failed.isEmpty) return _emptyChat(chat);
         // newest first : the failed ones are the newest (bottom of the screen)
         int failedCount = _failed.length;

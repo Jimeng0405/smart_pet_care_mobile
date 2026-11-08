@@ -86,6 +86,8 @@ class DirectChat {
   final bool soldToBuyer;
   final bool rated;
   final bool ratingDismissed;
+  // when each user deleted the chat on their side , the other user is not affected
+  final Map<String, DateTime> deletedAt;
 
   const DirectChat({
     required this.id,
@@ -101,6 +103,7 @@ class DirectChat {
     this.soldToBuyer = false,
     this.rated = false,
     this.ratingDismissed = false,
+    this.deletedAt = const {},
   });
 
   // one chat per listing per buyer
@@ -123,6 +126,19 @@ class DirectChat {
   String? otherAvatar(String me) => avatars[otherUid(me)];
   int unreadFor(String uid) => unread[uid] ?? 0;
 
+  // deleted on this user's side and nothing new since , a new message brings it back
+  bool isDeletedFor(String uid) {
+    var deleted = deletedAt[uid];
+    return deleted != null && (lastAt == null || !lastAt!.isAfter(deleted));
+  }
+
+  // after deleting , this user only sees the messages that came later
+  bool Function(DirectMessage) isVisibleTo(String uid) {
+    var deleted = deletedAt[uid];
+    return (m) =>
+        deleted == null || m.createdAt == null || m.createdAt!.isAfter(deleted);
+  }
+
   bool isSellerOfListing(String uid) => listing?.sellerUid == uid;
 
   bool isPosterOfPost(String uid) => post?.posterUid == uid;
@@ -141,6 +157,15 @@ class DirectChat {
     if (d["unread"] is Map) {
       (d["unread"] as Map).forEach((k, v) {
         if (v is num) unread[k.toString()] = v.toInt();
+      });
+    }
+    var deletedAt = <String, DateTime>{};
+    if (d["deleted_at"] is Map) {
+      (d["deleted_at"] as Map).forEach((k, v) {
+        // a write that has not reached the server yet has no time , use now
+        var at =
+            _time(v) ?? (doc.metadata.hasPendingWrites ? DateTime.now() : null);
+        if (at != null) deletedAt[k.toString()] = at;
       });
     }
     ChatListing? listing;
@@ -182,6 +207,7 @@ class DirectChat {
       soldToBuyer: d["sold_to_buyer"] == true,
       rated: d["rated"] == true,
       ratingDismissed: d["rating_dismissed"] == true,
+      deletedAt: deletedAt,
     );
   }
 }

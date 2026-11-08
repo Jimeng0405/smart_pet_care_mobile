@@ -73,8 +73,10 @@ service cloud.firestore {
 
       // either member updates last message / unread / names / the listing or post copy ,
       // the members , the listing and the post never change ,
-      // only the seller marks it sold to the buyer , only the buyer marks it rated
+      // only the seller marks it sold to the buyer , only the buyer marks it rated ,
+      // each member can only delete the chat on their own side (deleted_at.<uid>)
       allow update: if isMember(resource.data)
+        && request.resource.data.get('deleted_at', {}).diff(resource.data.get('deleted_at', {})).affectedKeys().hasOnly([request.auth.uid])
         && unchanged('members') && unchanged('listing_id')
         && unchanged('seller_uid') && unchanged('buyer_uid')
         && unchanged('post_type') && unchanged('post_id')
