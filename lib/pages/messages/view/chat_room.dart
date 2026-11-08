@@ -2,13 +2,19 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
 import 'package:smart_pet_care/common/services/chat_service.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/utils/date_format.dart';
+import 'package:smart_pet_care/common/utils/community_format.dart';
 import 'package:smart_pet_care/common/widgets/popup_messages.dart';
+import 'package:smart_pet_care/pages/community/repo/community_repo.dart';
+import 'package:smart_pet_care/pages/community/view/location_picker.dart';
+import 'package:smart_pet_care/pages/community/view/widgets/community_actions.dart';
+import 'package:smart_pet_care/pages/community/view/widgets/community_widgets.dart';
 import 'package:smart_pet_care/pages/marketplace/provider/marketplace_notifier.dart';
 import 'package:smart_pet_care/pages/marketplace/repo/marketplace_repo.dart';
 import 'package:smart_pet_care/pages/marketplace/view/widgets/listing_actions.dart';
@@ -21,9 +27,23 @@ const _listingQuickReplies = [
   "Where can we meet?",
 ];
 
+// first-message suggestions for the person who started a Community chat
+const _lostQuickReplies = [
+  "I think I saw your pet!",
+  "Is your pet still missing?",
+  "Does it come when called?",
+];
+const _adoptionQuickReplies = [
+  "Hi! I'd love to adopt them.",
+  "Can I visit to meet them?",
+  "Are they good with kids?",
+];
+
 // One chat with another user (pass the chat id).
 // A chat started from a listing also shows that listing pinned on top ,
 // "Mark sold" for the seller and an optional "Rate seller" card for the buyer.
+// A chat started from a Community post shows that post pinned on top ,
+// "Reunited" (lost pet owner) or "Approve" (adoption poster) , and lost-pet chats can share a map pin.
 class ChatRoomPage extends ConsumerStatefulWidget {
   const ChatRoomPage({super.key});
 
@@ -43,6 +63,10 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
   // the live listing (price / sold) , null while loading , _listingGone when deleted
   ListingDetail? _listing;
   bool _listingGone = false;
+  // the live Community post (status / photo) , _postGone when deleted
+  LostPost? _lostPost;
+  AdoptionAnimal? _animal;
+  bool _postGone = false;
   bool _busy = false;
   bool _canSend = false;
   // messages the server refused (exp : rules) , shown as "Not sent · Tap to retry"
@@ -85,6 +109,7 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
         // new messages while the chat is open are read straight away
         ChatService.markRead(chat);
         if (first && chat.listing != null) _loadListing(chat);
+        if (first && chat.post != null) _loadPost(chat);
       },
       onError: (e) {
         debugPrint("watch chat failed: $e");
@@ -114,6 +139,69 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
     } catch (e) {
       if (mounted && isNotFound(e)) setState(() => _listingGone = true);
     }
+  }
+
+  Future<void> _loadPost(DirectChat chat) async {
+    var post = chat.post!;
+    try {
+      if (post.isLost) {
+        var lost = await CommunityRepo.lostPost(post.id);
+        if (!mounted) return;
+        setState(() => _lostPost = lost);
+        ChatService.refreshPostCopy(chat, lost.title, lost.coverUrl);
+      } else {
+        var animal = await CommunityRepo.adoption(post.id);
+        if (!mounted) return;
+        setState(() => _animal = animal);
+        ChatService.refreshPostCopy(chat, animal.name, animal.coverUrl);
+      }
+    } catch (e) {
+      if (mounted && isCommunityNotFound(e)) setState(() => _postGone = true);
+    }
+  }
+
+  // lost pet owner : the pet is home , thanks this person
+  Future<void> _markReunited(DirectChat chat) async {
+    setState(() => _busy = true);
+    var updated = await markLostReunited(context, _lostPost!, chat: chat);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      if (updated != null) _lostPost = updated;
+    });
+  }
+
+  // adoption poster : this person adopts the animal
+  Future<void> _approveAdopter(DirectChat chat) async {
+    setState(() => _busy = true);
+    var updated = await markAnimalAdopted(context, _animal!, chat: chat);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      if (updated != null) _animal = updated;
+    });
+  }
+
+  // lost-pet chats : pin a spot on the map and send it
+  Future<void> _shareSpot(DirectChat chat) async {
+    var point = await pickLocation(
+      context,
+      LocationPickerArgs(
+        initial: _lostPost?.point,
+        title: "Share a location",
+        hint: "Move the map to put the pin where you saw the pet",
+        confirmText: "Send this spot",
+      ),
+    );
+    if (point == null || !mounted) return;
+    ChatService.sendSighting(
+      chat,
+      point.latitude,
+      point.longitude,
+      onError: (e) {
+        if (mounted) setState(() => _syncError = _describe(e));
+      },
+    );
   }
 
   void _send(DirectChat chat, [String? text]) {
@@ -255,6 +343,7 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
       body: Column(
         children: [
           if (chat.listing != null) _pinnedListing(chat),
+          if (chat.post != null) _pinnedPost(chat),
           if (chat.canRate(_me) && _listing?.ratingStars == null)
             _rateCard(chat),
           Expanded(child: _messages(chat)),
@@ -351,6 +440,160 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
                   child: const Text("Mark sold"),
                 )
               else if (!_listingGone)
+                Icon(
+                  Icons.chevron_right,
+                  color: AppColors.primaryThirdElementText,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _pinnedPost(DirectChat chat) {
+    var copy = chat.post!;
+    bool iAmPoster = chat.isPosterOfPost(_me);
+    var lost = _lostPost;
+    var animal = _animal;
+    String title = lost?.title ?? animal?.name ?? copy.title;
+    String? photo = lost?.coverUrl ?? animal?.coverUrl ?? copy.photo;
+
+    Widget status;
+    Widget? action;
+    if (_postGone) {
+      status = Text(
+        "This post was removed",
+        style: TextStyle(
+          fontSize: 13.sp,
+          color: AppColors.primarySecondaryElementText,
+        ),
+      );
+    } else if (copy.isLost) {
+      bool reunited = lost?.isReunited ?? false;
+      status = Row(
+        children: [
+          reunited
+              ? communityBadge("REUNITED", color: reunitedColor)
+              : communityBadge("LOST", color: lostColor),
+          if (lost != null && !reunited) ...[
+            SizedBox(width: 6.w),
+            Flexible(
+              child: Text(
+                lastSeenText(lost.lastSeenAt),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  color: AppColors.primarySecondaryElementText,
+                ),
+              ),
+            ),
+          ],
+        ],
+      );
+      if (iAmPoster && lost != null && !reunited) {
+        action = TextButton(
+          onPressed: _busy ? null : () => _markReunited(chat),
+          style: TextButton.styleFrom(foregroundColor: reunitedColor),
+          child: const Text("Reunited"),
+        );
+      }
+    } else {
+      bool adopted = animal?.isAdopted ?? false;
+      bool adoptedByThem =
+          adopted && animal?.adoptedByUid == copy.askerUid;
+      status = Row(
+        children: [
+          adopted
+              ? communityBadge("ADOPTED", color: adoptedColor)
+              : communityBadge(
+                  "AVAILABLE",
+                  color: AppColors.primaryElement,
+                ),
+          if (animal != null) ...[
+            SizedBox(width: 6.w),
+            Flexible(
+              child: Text(
+                adoptedByThem
+                    ? (iAmPoster
+                          ? "by ${chat.otherName(_me)}"
+                          : "by you")
+                    : animal.area,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  color: AppColors.primarySecondaryElementText,
+                ),
+              ),
+            ),
+          ],
+        ],
+      );
+      if (iAmPoster && animal != null && !adopted) {
+        action = TextButton(
+          onPressed: _busy ? null : () => _approveAdopter(chat),
+          style: TextButton.styleFrom(foregroundColor: adoptedColor),
+          child: const Text("Approve"),
+        );
+      }
+    }
+
+    return Material(
+      color: AppColors.primaryBackground,
+      child: InkWell(
+        onTap: _postGone
+            ? null
+            : () async {
+                await Navigator.of(context).pushNamed(
+                  copy.isLost
+                      ? AppRoutesNames.LOST_POST
+                      : AppRoutesNames.ADOPTION_DETAIL,
+                  arguments: {"id": copy.id, "from_chat": chat.id},
+                );
+                // reunited / adopted / edited on that page
+                if (mounted) _loadPost(chat);
+              },
+        child: Container(
+          padding: EdgeInsets.fromLTRB(16.w, 10.h, 12.w, 10.h),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(color: Colors.grey.withValues(alpha: 0.2)),
+            ),
+          ),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8.r),
+                child: SizedBox(
+                  width: 46.w,
+                  height: 46.w,
+                  child: listingPhoto(photo, iconSize: 18.sp),
+                ),
+              ),
+              SizedBox(width: 10.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    SizedBox(height: 3.h),
+                    status,
+                  ],
+                ),
+              ),
+              if (action != null)
+                action
+              else if (!_postGone)
                 Icon(
                   Icons.chevron_right,
                   color: AppColors.primaryThirdElementText,
@@ -460,9 +703,11 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
             return Column(
               children: [
                 if (newDay) _dayLabel(m.createdAt!),
-                m.type == DirectMessageType.text
-                    ? _bubble(m)
-                    : _systemMessage(chat, m),
+                switch (m.type) {
+                  DirectMessageType.text => _bubble(m),
+                  DirectMessageType.sighting => _sightingBubble(m),
+                  _ => _systemMessage(chat, m),
+                },
               ],
             );
           },
@@ -475,6 +720,18 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
     // the buyer asking about a listing gets some first-message ideas
     bool askingAboutListing =
         chat.listing != null && !chat.isSellerOfListing(_me);
+    // so does the person who started a Community chat
+    bool askingAboutPost = chat.post != null && !chat.isPosterOfPost(_me);
+    var quickReplies = askingAboutListing
+        ? _listingQuickReplies
+        : chat.post?.isLost == true
+        ? _lostQuickReplies
+        : _adoptionQuickReplies;
+    String hint = askingAboutListing
+        ? "Arrange the meet-up or delivery together in this chat."
+        : chat.post?.isLost == true
+        ? "Share where and when you saw the pet. Tap 📍 to send a spot on the map."
+        : "Introduce yourself and arrange a visit to meet ${chat.post?.title ?? "them"}.";
     return ListView(
       padding: EdgeInsets.all(24.w),
       children: [
@@ -490,10 +747,10 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w600),
         ),
-        if (askingAboutListing) ...[
+        if (askingAboutListing || askingAboutPost) ...[
           SizedBox(height: 4.h),
           Text(
-            "Arrange the meet-up or delivery together in this chat.",
+            hint,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 13.sp,
@@ -506,7 +763,7 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
             spacing: 8.w,
             runSpacing: 8.h,
             children: [
-              for (var q in _listingQuickReplies)
+              for (var q in quickReplies)
                 ActionChip(
                   label: Text(q),
                   onPressed: () => _send(chat, q),
@@ -665,7 +922,72 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
     );
   }
 
-  // "marked as sold to you" / "rated the seller" , in the middle
+  // a pin on the map : "I saw your pet here" , tap -> directions in Google Maps
+  Widget _sightingBubble(DirectMessage m) {
+    bool mine = m.senderUid == _me;
+    if (!m.hasLocation) return _bubble(m);
+    var point = LatLng(m.lat!, m.lng!);
+    return Align(
+      alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+      child: Container(
+        width: 0.7.sw,
+        margin: EdgeInsets.symmetric(vertical: 3.h),
+        padding: EdgeInsets.all(4.w),
+        decoration: BoxDecoration(
+          color: mine ? AppColors.primaryElement : AppColors.primaryBackground,
+          borderRadius: BorderRadius.circular(16.r),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            staticMap(
+              point,
+              height: 130.h,
+              onTap: () => openInMaps(point),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(8.w, 6.h, 8.w, 2.h),
+              child: Text(
+                m.text,
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  color: mine ? Colors.white : AppColors.primaryText,
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(8.w, 0, 8.w, 4.h),
+              child: Row(
+                children: [
+                  Text(
+                    "Tap the map for directions",
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      color: mine
+                          ? Colors.white70
+                          : AppColors.primarySecondaryElementText,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    m.createdAt == null ? "" : formatTime(m.createdAt!),
+                    style: TextStyle(
+                      fontSize: 10.sp,
+                      color: mine
+                          ? Colors.white70
+                          : AppColors.primarySecondaryElementText,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // "marked as sold to you" / "rated the seller" / reunited / adopted , in the middle
   Widget _systemMessage(DirectChat chat, DirectMessage m) {
     bool mine = m.senderUid == _me;
     String who = mine ? "You" : chat.otherName(_me);
@@ -676,7 +998,21 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
             : "$who marked this item as sold to you.",
       DirectMessageType.rated =>
         "$who ${m.text.replaceFirst("Rated", "rated")}",
-      DirectMessageType.text => m.text,
+      DirectMessageType.reunited =>
+        mine
+            ? "You marked ${chat.post?.title ?? "your pet"} as reunited. 🎉"
+            : "${chat.post?.title ?? "The pet"} is home! ${chat.otherName(_me)} thanks you for your help. 🎉",
+      DirectMessageType.adopted =>
+        mine
+            ? "You approved ${chat.otherName(_me)} to adopt ${chat.post?.title ?? "this animal"}. 🎉"
+            : "$who approved you to adopt ${chat.post?.title ?? "this animal"}! 🎉",
+      DirectMessageType.text || DirectMessageType.sighting => m.text,
+    };
+    var (IconData icon, Color iconColor) = switch (m.type) {
+      DirectMessageType.sold => (Icons.sell_outlined, AppColors.primaryElement),
+      DirectMessageType.reunited => (Icons.home_rounded, reunitedColor),
+      DirectMessageType.adopted => (Icons.favorite, adoptedColor),
+      _ => (Icons.star_rounded, const Color(0xFFFFB300)),
     };
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 24.w),
@@ -689,15 +1025,7 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              m.type == DirectMessageType.sold
-                  ? Icons.sell_outlined
-                  : Icons.star_rounded,
-              size: 16.sp,
-              color: m.type == DirectMessageType.sold
-                  ? AppColors.primaryElement
-                  : const Color(0xFFFFB300),
-            ),
+            Icon(icon, size: 16.sp, color: iconColor),
             SizedBox(width: 6.w),
             Flexible(
               child: Text(
@@ -722,6 +1050,16 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
+              // lost-pet chats : send a spot on the map
+              if (chat.post?.isLost == true)
+                IconButton(
+                  tooltip: "Share a location",
+                  onPressed: () => _shareSpot(chat),
+                  icon: Icon(
+                    Icons.add_location_alt_outlined,
+                    color: AppColors.primaryElement,
+                  ),
+                ),
               Expanded(
                 child: TextField(
                   controller: _input,

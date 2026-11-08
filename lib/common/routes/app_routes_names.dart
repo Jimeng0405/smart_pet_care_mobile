@@ -46,6 +46,22 @@ class AppRoutesNames {
 
   static const String MARKET_SEARCH = "/marketSearch";
 
+  // Community
+  // lost pet post (pass the post id : int , or {"id": id , "from_chat": chatId})
+  static const String LOST_POST = "/lostPost";
+
+  // report a lost pet , edit (pass a LostPost) , pops with the saved LostPost
+  static const String LOST_FORM = "/lostForm";
+
+  // adoption listing (pass the animal id : int , or {"id": id , "from_chat": chatId})
+  static const String ADOPTION_DETAIL = "/adoptionDetail";
+
+  // post an animal for adoption , edit (pass an AdoptionAnimal) , pops with the saved AdoptionAnimal
+  static const String ADOPTION_FORM = "/adoptionForm";
+
+  // my lost posts + my adoption listings
+  static const String MY_COMMUNITY_POSTS = "/myCommunityPosts";
+
   // profile tab
   static const String EDIT_PROFILE = "/editProfile";
 

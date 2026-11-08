@@ -4,16 +4,19 @@ import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/utils/app_locale.dart';
 import 'package:smart_pet_care/pages/bookings/view/my_bookings.dart';
 import 'package:smart_pet_care/pages/chatbot/view/chatbot.dart';
+import 'package:smart_pet_care/pages/community/view/community.dart';
 import 'package:smart_pet_care/pages/home/view/home.dart';
 import 'package:smart_pet_care/pages/marketplace/view/marketplace.dart';
 import 'package:smart_pet_care/pages/profile/view/profile.dart';
 
-// 5 tabs : only the icon , the selected tab also shows its label (see navBarItem)
+// 6 tabs : only the icon , the selected tab also shows its label (see navBarItem)
 // a getter so the labels follow the language
 List<BottomNavigationBarItem> get bottomTabs => [
   _tab(Icons.home_outlined, Icons.home_rounded, tr.tabHome),
   // My Bookings : vets , sitters , hotels
   _tab(Icons.event_note_outlined, Icons.event_note, tr.tabBookings),
+  // Community : lost & found pets , stray adoption
+  _tab(Icons.groups_outlined, Icons.groups, tr.tabCommunity),
   // PetBot , the AI pet care assistant
   _tab(Icons.smart_toy_outlined, Icons.smart_toy, tr.tabPetBot),
   _tab(Icons.storefront_outlined, Icons.storefront, tr.tabMarket),
@@ -128,6 +131,7 @@ Widget appScreen(int index) {
   List<Widget> screens = [
     const Home(),
     const MyBookings(),
+    const Community(),
     const Chatbot(),
     const Marketplace(),
     const Profile(),

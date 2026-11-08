@@ -305,6 +305,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tabBookings => '预约';
 
   @override
+  String get tabCommunity => '社区';
+
+  @override
   String get tabPetBot => '宠物助手';
 
   @override

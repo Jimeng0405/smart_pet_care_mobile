@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:smart_pet_care/pages/messages/provider/messages_provider.dart';
+import 'package:smart_pet_care/pages/notifications/provider/notifications_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:smart_pet_care/common/services/reminder_notifications.dart';
@@ -49,6 +50,13 @@ class _HomeState extends ConsumerState<Home> {
     String? uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return 0;
     return unreadTotal(ref.watch(myChatsProvider(uid)).value, uid);
+  }
+
+  // unread notifications , the badge on the bell (live like the chats)
+  int _notificationsUnread() {
+    String? uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return 0;
+    return unreadNotificationCount(ref.watch(myNotificationsProvider(uid)).value);
   }
 
   @override
@@ -102,7 +110,7 @@ class _HomeState extends ConsumerState<Home> {
           children: [
             homeHeader(
               unreadMessages: _marketUnread(),
-              unreadNotifications: state.unreadNotifications,
+              unreadNotifications: _notificationsUnread(),
               onChat: _controller.goToChat,
               onNotifications: _controller.goToNotifications,
             ),

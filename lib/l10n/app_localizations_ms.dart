@@ -324,6 +324,9 @@ class AppLocalizationsMs extends AppLocalizations {
   String get tabBookings => 'Tempahan';
 
   @override
+  String get tabCommunity => 'Komuniti';
+
+  @override
   String get tabPetBot => 'PetBot';
 
   @override

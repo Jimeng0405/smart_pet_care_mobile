@@ -116,8 +116,17 @@ class PushNotifications {
     );
   }
 
-  // open the booking of a push
+  // open the booking (or the adoption listing) of a push
   static void openFromData(Map<String, dynamic> data) {
+    // someone applied to adopt my animal
+    int? animalId = int.tryParse("${data["animal_id"]}");
+    if (data["type"] == "adoption_application" && animalId != null) {
+      navKey.currentState?.pushNamed(
+        AppRoutesNames.ADOPTION_DETAIL,
+        arguments: animalId,
+      );
+      return;
+    }
     int? id = int.tryParse("${data["booking_id"]}");
     if (id == null) return;
     bookingChanges.value++;

@@ -72,6 +72,10 @@ class _ChatTile extends StatelessWidget {
     String preview = chat.lastMessage ?? "";
     if (chat.lastSenderUid == uid) preview = "You: $preview";
     String name = chat.otherName(uid);
+    // the listing / Community post the chat is about , shown on the avatar corner and in the title
+    String? aboutTitle = chat.listing?.title ?? chat.post?.title;
+    String? aboutPhoto = chat.listing?.photo ?? chat.post?.photo;
+    bool isAbout = chat.listing != null || chat.post != null;
 
     return InkWell(
       onTap: () =>
@@ -89,7 +93,7 @@ class _ChatTile extends StatelessWidget {
                 clipBehavior: Clip.none,
                 children: [
                   userAvatar(chat.otherAvatar(uid), name, radius: 26.w),
-                  if (chat.listing != null)
+                  if (isAbout)
                     Positioned(
                       right: -4.w,
                       bottom: -4.w,
@@ -105,7 +109,7 @@ class _ChatTile extends StatelessWidget {
                             width: 24.w,
                             height: 24.w,
                             child: listingPhoto(
-                              chat.listing!.photo,
+                              aboutPhoto,
                               iconSize: 12.sp,
                             ),
                           ),
@@ -124,9 +128,7 @@ class _ChatTile extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          chat.listing == null
-                              ? name
-                              : "$name · ${chat.listing!.title}",
+                          aboutTitle == null ? name : "$name · $aboutTitle",
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(

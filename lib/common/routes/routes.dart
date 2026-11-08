@@ -17,6 +17,11 @@ import 'package:smart_pet_care/pages/bookings/view/sitter_list.dart';
 import 'package:smart_pet_care/pages/bookings/view/sitter_profile.dart';
 import 'package:smart_pet_care/pages/bookings/view/sitter_requests.dart';
 import 'package:smart_pet_care/pages/coming_soon/view/coming_soon.dart';
+import 'package:smart_pet_care/pages/community/view/adoption_detail.dart';
+import 'package:smart_pet_care/pages/community/view/adoption_form.dart';
+import 'package:smart_pet_care/pages/community/view/lost_post_detail.dart';
+import 'package:smart_pet_care/pages/community/view/lost_post_form.dart';
+import 'package:smart_pet_care/pages/community/view/my_community_posts.dart';
 import 'package:smart_pet_care/pages/global.dart';
 import 'package:smart_pet_care/pages/marketplace/view/listing_detail.dart';
 import 'package:smart_pet_care/pages/marketplace/view/listing_form.dart';
@@ -25,6 +30,7 @@ import 'package:smart_pet_care/pages/marketplace/view/my_listings.dart';
 import 'package:smart_pet_care/pages/marketplace/view/wishlist.dart';
 import 'package:smart_pet_care/pages/messages/view/chat_room.dart';
 import 'package:smart_pet_care/pages/messages/view/messages.dart';
+import 'package:smart_pet_care/pages/notifications/view/notifications.dart';
 import 'package:smart_pet_care/pages/pets/view/my_pets.dart';
 import 'package:smart_pet_care/pages/pets/view/pet_detail.dart';
 import 'package:smart_pet_care/pages/pets/view/pet_form.dart';
@@ -85,10 +91,7 @@ class AppPages {
       RouteEntity(path: AppRoutesNames.BOOKING_CHAT, page: BookingChat()),
       RouteEntity(
         path: AppRoutesNames.NOTIFICATIONS,
-        page: ComingSoon(
-          titleOf: () => tr.notifications,
-          icon: Icons.notifications_none,
-        ),
+        page: NotificationsPage(),
       ),
       // Marketplace
       RouteEntity(
@@ -104,6 +107,18 @@ class AppPages {
       RouteEntity(
         path: AppRoutesNames.MARKET_SEARCH,
         page: MarketplaceSearchPage(),
+      ),
+      // Community
+      RouteEntity(path: AppRoutesNames.LOST_POST, page: LostPostDetailPage()),
+      RouteEntity(path: AppRoutesNames.LOST_FORM, page: LostPostFormPage()),
+      RouteEntity(
+        path: AppRoutesNames.ADOPTION_DETAIL,
+        page: AdoptionDetailPage(),
+      ),
+      RouteEntity(path: AppRoutesNames.ADOPTION_FORM, page: AdoptionFormPage()),
+      RouteEntity(
+        path: AppRoutesNames.MY_COMMUNITY_POSTS,
+        page: MyCommunityPostsPage(),
       ),
       // profile tab
       RouteEntity(path: AppRoutesNames.EDIT_PROFILE, page: EditProfile()),

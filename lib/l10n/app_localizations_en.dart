@@ -318,6 +318,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabBookings => 'Bookings';
 
   @override
+  String get tabCommunity => 'Community';
+
+  @override
   String get tabPetBot => 'PetBot';
 
   @override

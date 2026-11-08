@@ -6,6 +6,8 @@ rules_version = '2';
 // chats/{chatId}                     one-to-one chat between 2 users (members)
 //   listing_<listingId>_<buyerUid>   started from a marketplace listing ("Chat with seller")
 //   dm_<uidA>_<uidB>                 a plain chat (uids sorted) , exp : owner <-> pet sitter
+//   lost_<postId>_<askerUid>         Community : "I've seen this pet" on a lost pet post
+//   adopt_<animalId>_<askerUid>      Community : "Apply to adopt" on an adoption listing
 // chats/{chatId}/messages/{id}       its messages
 // booking_chats/{bookingId}          owner <-> sitter chat of a booking , made by the server
 //                                    (firebase-admin skips these rules) with members = [owner uid , sitter uid]
@@ -37,13 +39,25 @@ service cloud.firestore {
         && (
           // listing chat : started by the buyer , the seller is the other member
           (data.get('listing_id', null) != null
+            && data.get('post_id', null) == null
             && data.buyer_uid == request.auth.uid
             && data.seller_uid != request.auth.uid
             && data.seller_uid in data.members
             && chatId == 'listing_' + string(data.listing_id) + '_' + request.auth.uid)
           ||
+          // Community post chat : started by the person asking , the poster is the other member
+          (data.get('post_id', null) != null
+            && data.get('listing_id', null) == null
+            && data.post_type in ['lost', 'adoption']
+            && data.asker_uid == request.auth.uid
+            && data.poster_uid != request.auth.uid
+            && data.poster_uid in data.members
+            && chatId == (data.post_type == 'lost' ? 'lost_' : 'adopt_')
+                 + string(data.post_id) + '_' + request.auth.uid)
+          ||
           // plain chat between the two members
           (data.get('listing_id', null) == null
+            && data.get('post_id', null) == null
             && data.members[0] < data.members[1]
             && chatId == 'dm_' + data.members[0] + '_' + data.members[1])
         );
@@ -57,12 +71,14 @@ service cloud.firestore {
 
       allow create: if signedIn() && validNewChat(chatId, request.resource.data);
 
-      // either member updates last message / unread / names / the listing copy ,
-      // the members and the listing never change ,
+      // either member updates last message / unread / names / the listing or post copy ,
+      // the members , the listing and the post never change ,
       // only the seller marks it sold to the buyer , only the buyer marks it rated
       allow update: if isMember(resource.data)
         && unchanged('members') && unchanged('listing_id')
         && unchanged('seller_uid') && unchanged('buyer_uid')
+        && unchanged('post_type') && unchanged('post_id')
+        && unchanged('poster_uid') && unchanged('asker_uid')
         && (unchanged('sold_to_buyer') || request.auth.uid == resource.data.get('seller_uid', null))
         && (unchanged('rated') || request.auth.uid == resource.data.get('buyer_uid', null));
 
@@ -97,6 +113,15 @@ service cloud.firestore {
           && request.resource.data.text.size() <= 2000
           && request.resource.data.created_at == request.time;
       }
+    }
+
+    // notifications/{id} : the bell on Home , written by the server (firebase-admin skips these rules)
+    // with uid = who gets it. That user reads their own and may only mark them read.
+    match /notifications/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read == true;
     }
 
     // everything else stays closed

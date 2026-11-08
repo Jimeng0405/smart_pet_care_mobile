@@ -99,6 +99,52 @@ class ChatService {
     return id;
   }
 
+  // "I've seen this pet" (type lost) / "Apply to adopt" (type adoption) :
+  // creates the chat with the poster , or refreshes the post copy on it.
+  // Returns the chat id straight away , no waiting for the server.
+  static String openPostChat({
+    required String type,
+    required int postId,
+    required String title,
+    String? photo,
+    required CommunityUser poster,
+    void Function(Object error)? onError,
+  }) {
+    String me = myUid!;
+    String id = DirectChat.postChatId(type, postId, me);
+    _chats
+        .doc(id)
+        .set({
+          'members': [poster.uid, me],
+          'names': {poster.uid: poster.name, me: myName},
+          'avatars': {
+            poster.uid: ?poster.avatar,
+            if (myAvatar != null) me: myAvatar,
+          },
+          'post_type': type,
+          'post_id': postId,
+          'post_title': title,
+          'post_photo': photo,
+          'poster_uid': poster.uid,
+          'asker_uid': me,
+        }, SetOptions(merge: true))
+        .catchError((Object e) {
+          _logError(e);
+          onError?.call(e);
+        });
+    return id;
+  }
+
+  // keep the pinned card / inbox in step with the post (exp : the owner changed the photo)
+  static void refreshPostCopy(DirectChat chat, String title, String? photo) {
+    var copy = chat.post;
+    if (copy == null || (copy.title == title && copy.photo == photo)) return;
+    _chats
+        .doc(chat.id)
+        .update({'post_title': title, 'post_photo': photo})
+        .catchError(_logError);
+  }
+
   // a plain chat with someone (exp : a pet sitter) , same id whoever starts it
   static String openDirectChat({
     required String otherUid,
@@ -149,6 +195,8 @@ class ChatService {
     DirectChat chat,
     String text, {
     DirectMessageType type = DirectMessageType.text,
+    // more message fields , exp : lat / lng of a sighting
+    Map<String, dynamic>? extra,
     void Function(Object error)? onError,
   }) {
     String? me = myUid;
@@ -159,6 +207,7 @@ class ChatService {
       'text': text,
       'type': type.name,
       'created_at': FieldValue.serverTimestamp(),
+      ...?extra,
     });
     batch.update(_chats.doc(chat.id), {
       'last_message': text,
@@ -227,6 +276,44 @@ class ChatService {
         .doc(chat.id)
         .update({'rating_dismissed': true})
         .catchError(_logError);
+  }
+
+  // Lost & Found : where I saw the pet , shown as a small map in the chat
+  static void sendSighting(
+    DirectChat chat,
+    double lat,
+    double lng, {
+    String? note,
+    void Function(Object error)? onError,
+  }) {
+    String text = (note == null || note.trim().isEmpty)
+        ? "📍 I saw a pet that looks like yours here"
+        : "📍 ${note.trim()}";
+    send(
+      chat,
+      text,
+      type: DirectMessageType.sighting,
+      extra: {'lat': lat, 'lng': lng},
+      onError: onError,
+    );
+  }
+
+  // the owner marked the pet as home : thank the person in this chat
+  static void sendReunited(DirectChat chat) {
+    send(
+      chat,
+      "🎉 ${chat.post?.title ?? "My pet"} is home! Thank you so much for your help.",
+      type: DirectMessageType.reunited,
+    );
+  }
+
+  // the poster picked the person in this chat as the adopter
+  static void sendAdopted(DirectChat chat) {
+    send(
+      chat,
+      "🎉 You've been approved to adopt ${chat.post?.title ?? "this animal"}!",
+      type: DirectMessageType.adopted,
+    );
   }
 
   static List<DirectChat> sortLatest(Iterable<DirectChat> chats) {

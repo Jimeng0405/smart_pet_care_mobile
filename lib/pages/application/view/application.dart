@@ -95,7 +95,8 @@ class _ApplicationState extends ConsumerState<Application> {
               builder: (context, constraints) {
                 // the selected tab is wider (icon + label) , the others only fit their icon
                 int count = bottomTabs.length;
-                double small = constraints.maxWidth / (count + 1.6);
+                // (+2 : the selected one gets about 3 icon widths , enough for "Community")
+                double small = constraints.maxWidth / (count + 2);
                 double big = constraints.maxWidth - small * (count - 1);
                 return Stack(
                   children: [
