@@ -244,7 +244,8 @@ class _ListingDetailPageState extends ConsumerState<ListingDetailPage> {
       ),
       actions: [
         circle(Icons.ios_share, () => shareListing(l), tooltip: "Share"),
-        if (l.isMine)
+        // sold listings : no menu , delete is the button at the bottom
+        if (l.isMine && !l.isSold)
           Padding(
             padding: EdgeInsets.all(6.w),
             child: Material(
@@ -262,11 +263,10 @@ class _ListingDetailPageState extends ConsumerState<ListingDetailPage> {
                     value: "edit",
                     child: Text("Edit listing"),
                   ),
-                  if (!l.isSold)
-                    const PopupMenuItem(
-                      value: "sold",
-                      child: Text("Mark as sold"),
-                    ),
+                  const PopupMenuItem(
+                    value: "sold",
+                    child: Text("Mark as sold"),
+                  ),
                   PopupMenuItem(
                     value: "delete",
                     child: Text(
@@ -606,7 +606,7 @@ class _ListingDetailPageState extends ConsumerState<ListingDetailPage> {
     List<Widget> children;
     if (l.isMine) {
       children = l.isSold
-          ? [secondary("Edit", Icons.edit_outlined, _edit)]
+          ? [secondary("Delete listing", Icons.delete_outline, _delete)]
           : [
               secondary("Edit", Icons.edit_outlined, _edit),
               SizedBox(width: 10.w),

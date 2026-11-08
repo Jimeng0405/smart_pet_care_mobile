@@ -249,12 +249,14 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
                 icon: const Icon(Icons.more_vert),
                 onSelected: (a) => _action(item, a),
                 itemBuilder: (context) => [
-                  const PopupMenuItem(value: "edit", child: Text("Edit")),
-                  if (!item.isSold)
+                  // sold listings can't be edited anymore
+                  if (!item.isSold) ...[
+                    const PopupMenuItem(value: "edit", child: Text("Edit")),
                     const PopupMenuItem(
                       value: "sold",
                       child: Text("Mark as sold"),
                     ),
+                  ],
                   const PopupMenuItem(value: "share", child: Text("Share")),
                   PopupMenuItem(
                     value: "delete",
