@@ -52,9 +52,11 @@ class PetFormNotifier extends _$PetFormNotifier {
 
   // null when ok , else the message to show
   String? validate() {
-    if (state.name.trim().isEmpty) return tr.petNameEmpty;
+    // the empty fields show their own red message
+    if (state.name.trim().isEmpty || state.weight.trim().isEmpty) {
+      return tr.fillMissingDetails;
+    }
     if (state.dob == null) return tr.petBirthdayEmpty;
-    if (state.weight.trim().isEmpty) return tr.petWeightEmpty;
     double? weight = _weight;
     if (weight == null || weight <= 0 || weight > 500) {
       return tr.petWeightInvalid;

@@ -52,8 +52,16 @@ class EditProfileNotifier extends _$EditProfileNotifier {
   // null when ok , else the message to show
   String? validate() {
     String name = state.name.trim();
-    if (name.length < 2 || name.length > 100) return tr.nameRule;
     String phone = state.phone.trim();
+    // call / whatsapp need a number
+    bool needsPhone =
+        state.contactChannels.contains("call") ||
+        state.contactChannels.contains("whatsapp");
+    // the empty fields show their own red message
+    if (name.isEmpty || (needsPhone && !state.phoneLocked && phone.isEmpty)) {
+      return tr.fillMissingDetails;
+    }
+    if (name.length < 2 || name.length > 100) return tr.nameRule;
     if (!state.phoneLocked &&
         phone.isNotEmpty &&
         normalizePhone(phone) == null) {
@@ -61,13 +69,6 @@ class EditProfileNotifier extends _$EditProfileNotifier {
     }
     if (state.contactChannels.length < minContactChannels) {
       return tr.contactAtLeastTwo;
-    }
-    // call / whatsapp need a number
-    bool needsPhone =
-        state.contactChannels.contains("call") ||
-        state.contactChannels.contains("whatsapp");
-    if (needsPhone && !state.phoneLocked && phone.isEmpty) {
-      return tr.contactNeedsPhone;
     }
     return null;
   }

@@ -3,6 +3,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 import 'package:smart_pet_care/common/utils/community_format.dart';
 import 'package:smart_pet_care/common/utils/date_format.dart';
 import 'package:smart_pet_care/common/widgets/app_bar.dart';
@@ -156,13 +157,7 @@ class _LostPostFormPageState extends State<LostPostFormPage> {
     setState(() => _showErrors = true);
     bool fieldsOk = _formKey.currentState!.validate();
     if (!fieldsOk || _photos.isEmpty || _species == null || _point == null) {
-      toastInfo(
-        msg: _photos.isEmpty
-            ? "Please add at least 1 photo"
-            : _point == null
-            ? "Please pin where your pet was last seen"
-            : "Please fill in the missing details",
-      );
+      toastInfo(msg: tr.fillMissingDetails);
       return;
     }
 
@@ -227,148 +222,155 @@ class _LostPostFormPageState extends State<LostPostFormPage> {
         appBar: buildAppBar(title: isEdit ? "Edit post" : "Report a lost pet"),
         body: Form(
           key: _formKey,
-          child: ListView(
+          // not a ListView : it drops off-screen fields , so they would skip validation
+          child: SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 24.h),
-            children: [
-              formLabel("Photos", trailing: "${_photos.length}/$_maxPhotos"),
-              Text(
-                "Clear photos help people recognise your pet. Tap a photo to make it the cover.",
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  color: AppColors.primarySecondaryElementText,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                formLabel("Photos", trailing: "${_photos.length}/$_maxPhotos"),
+                Text(
+                  "Clear photos help people recognise your pet. Tap a photo to make it the cover.",
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: AppColors.primarySecondaryElementText,
+                  ),
                 ),
-              ),
-              SizedBox(height: 10.h),
-              FormPhotoGrid(
-                photos: _photos,
-                max: _maxPhotos,
-                enabled: !_saving,
-                onAdd: _addPhotos,
-                onRemove: (i) => setState(() {
-                  _photos.removeAt(i);
-                  _dirty = true;
-                }),
-                onMakeCover: (i) {
-                  if (i == 0) return;
-                  setState(() {
-                    _photos.insert(0, _photos.removeAt(i));
+                SizedBox(height: 10.h),
+                FormPhotoGrid(
+                  photos: _photos,
+                  max: _maxPhotos,
+                  enabled: !_saving,
+                  onAdd: _addPhotos,
+                  onRemove: (i) => setState(() {
+                    _photos.removeAt(i);
                     _dirty = true;
-                  });
-                },
-              ),
-              if (_showErrors && _photos.isEmpty)
-                formError("Please add at least 1 photo"),
-              SizedBox(height: 20.h),
-              formLabel("Species"),
-              Wrap(
-                spacing: 8.w,
-                runSpacing: 8.h,
-                children: [
-                  for (var s in communitySpecies)
-                    formChoiceChip(
-                      label: communitySpeciesLabel(s),
-                      icon: communitySpeciesIcon(s),
-                      selected: _species == s,
-                      onTap: () => setState(() {
-                        _species = s;
-                        _dirty = true;
-                      }),
-                    ),
-                ],
-              ),
-              if (_showErrors && _species == null)
-                formError("Please choose the species"),
-              SizedBox(height: 20.h),
-              formLabel("Pet's name", trailing: "Optional"),
-              TextFormField(
-                controller: _name,
-                maxLength: 60,
-                textCapitalization: TextCapitalization.words,
-                decoration: formDecoration("e.g. Mochi"),
-              ),
-              SizedBox(height: 8.h),
-              formLabel("Breed", trailing: "Optional"),
-              TextFormField(
-                controller: _breed,
-                maxLength: 80,
-                textCapitalization: TextCapitalization.words,
-                decoration: formDecoration("e.g. Golden Retriever, mixed"),
-              ),
-              SizedBox(height: 8.h),
-              formLabel("Colour"),
-              TextFormField(
-                controller: _colour,
-                maxLength: 80,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: formDecoration("e.g. Grey tabby with white paws"),
-                validator: (v) => (v ?? "").trim().length < 2
-                    ? "Please describe the colour"
-                    : null,
-              ),
-              SizedBox(height: 8.h),
-              formLabel("Special features", trailing: "Optional"),
-              TextFormField(
-                controller: _features,
-                maxLength: 500,
-                minLines: 2,
-                maxLines: 5,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: formDecoration(
-                  "e.g. Red collar, scar on the left ear, very shy",
+                  }),
+                  onMakeCover: (i) {
+                    if (i == 0) return;
+                    setState(() {
+                      _photos.insert(0, _photos.removeAt(i));
+                      _dirty = true;
+                    });
+                  },
                 ),
-              ),
-              SizedBox(height: 12.h),
-              formLabel("Last seen"),
-              _pointPicker(),
-              if (_showErrors && _point == null)
-                formError("Please pin where your pet was last seen"),
-              SizedBox(height: 10.h),
-              TextFormField(
-                controller: _place,
-                maxLength: 150,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: formDecoration(
-                  "Landmark (optional), e.g. near the playground at Taman Tasik",
-                  icon: Icons.signpost_outlined,
+                if (_showErrors && _photos.isEmpty)
+                  formError("Please add at least 1 photo"),
+                SizedBox(height: 20.h),
+                formLabel("Species"),
+                Wrap(
+                  spacing: 8.w,
+                  runSpacing: 8.h,
+                  children: [
+                    for (var s in communitySpecies)
+                      formChoiceChip(
+                        label: communitySpeciesLabel(s),
+                        icon: communitySpeciesIcon(s),
+                        selected: _species == s,
+                        onTap: () => setState(() {
+                          _species = s;
+                          _dirty = true;
+                        }),
+                      ),
+                  ],
                 ),
-              ),
-              SizedBox(height: 4.h),
-              Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: pickerField(
-                      icon: Icons.calendar_today_outlined,
-                      text: formatFullDate(_seenAt),
-                      onTap: _saving ? () {} : _pickDate,
-                    ),
+                if (_showErrors && _species == null)
+                  formError("Please choose the species"),
+                SizedBox(height: 20.h),
+                formLabel("Pet's name"),
+                TextFormField(
+                  controller: _name,
+                  maxLength: 60,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: formDecoration("e.g. Mochi"),
+                  validator: (v) => (v ?? "").trim().isEmpty
+                      ? "Please enter your pet's name"
+                      : null,
+                ),
+                SizedBox(height: 8.h),
+                formLabel("Breed", trailing: "Optional"),
+                TextFormField(
+                  controller: _breed,
+                  maxLength: 80,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: formDecoration("e.g. Golden Retriever, mixed"),
+                ),
+                SizedBox(height: 8.h),
+                formLabel("Colour"),
+                TextFormField(
+                  controller: _colour,
+                  maxLength: 80,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: formDecoration("e.g. Grey tabby with white paws"),
+                  validator: (v) => (v ?? "").trim().length < 2
+                      ? "Please describe the colour"
+                      : null,
+                ),
+                SizedBox(height: 8.h),
+                formLabel("Special features", trailing: "Optional"),
+                TextFormField(
+                  controller: _features,
+                  maxLength: 500,
+                  minLines: 2,
+                  maxLines: 5,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: formDecoration(
+                    "e.g. Red collar, scar on the left ear, very shy",
                   ),
-                  SizedBox(width: 10.w),
-                  Expanded(
-                    flex: 2,
-                    child: pickerField(
-                      icon: Icons.access_time,
-                      text: formatTime(_seenAt),
-                      onTap: _saving ? () {} : _pickTime,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 10.h),
-              Text(
-                "Posts that aren't marked as reunited are deleted automatically after 60 days.",
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  color: AppColors.primarySecondaryElementText,
                 ),
-              ),
-              SizedBox(height: 20.h),
-              formSubmitButton(
-                text: isEdit ? "Save changes" : "Post",
-                busy: _saving,
-                onPressed: _save,
-              ),
-            ],
+                SizedBox(height: 12.h),
+                formLabel("Last seen"),
+                _pointPicker(),
+                if (_showErrors && _point == null)
+                  formError("Please pin where your pet was last seen"),
+                SizedBox(height: 10.h),
+                TextFormField(
+                  controller: _place,
+                  maxLength: 150,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: formDecoration(
+                    "Landmark (optional), e.g. near the playground at Taman Tasik",
+                    icon: Icons.signpost_outlined,
+                  ),
+                ),
+                SizedBox(height: 4.h),
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: pickerField(
+                        icon: Icons.calendar_today_outlined,
+                        text: formatFullDate(_seenAt),
+                        onTap: _saving ? () {} : _pickDate,
+                      ),
+                    ),
+                    SizedBox(width: 10.w),
+                    Expanded(
+                      flex: 2,
+                      child: pickerField(
+                        icon: Icons.access_time,
+                        text: formatTime(_seenAt),
+                        onTap: _saving ? () {} : _pickTime,
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 10.h),
+                Text(
+                  "Posts that aren't marked as reunited are deleted automatically after 60 days.",
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: AppColors.primarySecondaryElementText,
+                  ),
+                ),
+                SizedBox(height: 20.h),
+                formSubmitButton(
+                  text: isEdit ? "Save changes" : "Post",
+                  busy: _saving,
+                  onPressed: _save,
+                ),
+              ],
+            ),
           ),
         ),
       ),

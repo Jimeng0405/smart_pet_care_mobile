@@ -139,11 +139,12 @@ class _LostPostDetailPageState extends ConsumerState<LostPostDetailPage> {
             PhotoHeader(
               photos: p.photos,
               actions: [
-                if (p.isMine)
+                // reunited : no menu , delete is the button at the bottom
+                if (p.isMine && !p.isReunited)
                   photoMenuButton(
                     items: {
-                      if (!p.isReunited) "edit": "Edit post",
-                      if (!p.isReunited) "reunited": "Mark as reunited",
+                      "edit": "Edit post",
+                      "reunited": "Mark as reunited",
                       "delete": "Delete",
                     },
                     onSelected: (v) {
@@ -285,7 +286,7 @@ class _LostPostDetailPageState extends ConsumerState<LostPostDetailPage> {
                 secondaryButton("Edit", Icons.edit_outlined, _edit),
                 SizedBox(width: 10.w),
                 primaryButton(
-                  "Mark reunited",
+                  "Reunited",
                   Icons.home_rounded,
                   _reunited,
                   busy: _busy,

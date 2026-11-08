@@ -7,6 +7,7 @@ import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/utils/date_format.dart';
 import 'package:smart_pet_care/common/utils/reminder_format.dart';
 import 'package:smart_pet_care/common/widgets/app_shadow.dart';
+import 'package:smart_pet_care/common/widgets/app_textfields.dart';
 import 'package:smart_pet_care/common/widgets/text_widgets.dart';
 import 'package:smart_pet_care/common/utils/app_locale.dart';
 
@@ -850,32 +851,46 @@ Widget formTextField({
   int maxLines = 1,
   int? maxLength,
   TextInputType? keyboardType,
+  String? errorText,
 }) {
-  return Container(
-    margin: EdgeInsets.symmetric(horizontal: 20.w),
-    decoration: appBoxDecorationTextField(),
-    child: TextField(
-      controller: controller,
-      onChanged: onChanged,
-      maxLines: maxLines,
-      minLines: 1,
-      maxLength: maxLength,
-      keyboardType: keyboardType,
-      textCapitalization: TextCapitalization.sentences,
-      decoration: InputDecoration(
-        hintText: hintText,
-        counterText: "",
-        prefixIcon: icon == null
-            ? null
-            : Icon(
-                icon,
-                size: 20.sp,
-                color: AppColors.primarySecondaryElementText,
-              ),
-        contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
-        border: InputBorder.none,
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Container(
+        margin: EdgeInsets.symmetric(horizontal: 20.w),
+        decoration: appBoxDecorationTextField(),
+        child: TextField(
+          controller: controller,
+          onChanged: onChanged,
+          maxLines: maxLines,
+          minLines: 1,
+          maxLength: maxLength,
+          keyboardType: keyboardType,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(
+            hintText: hintText,
+            counterText: "",
+            prefixIcon: icon == null
+                ? null
+                : Icon(
+                    icon,
+                    size: 20.sp,
+                    color: AppColors.primarySecondaryElementText,
+                  ),
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: 14.w,
+              vertical: 14.h,
+            ),
+            border: InputBorder.none,
+          ),
+        ),
       ),
-    ),
+      if (errorText != null)
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
+          child: fieldErrorText(errorText),
+        ),
+    ],
   );
 }
 

@@ -33,6 +33,8 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
   final _notes = TextEditingController();
   final _repeatEvery = TextEditingController(text: "2");
   bool _started = false;
+  // Save was tapped -> the empty required field shows its red message
+  bool _showErrors = false;
 
   @override
   void initState() {
@@ -117,6 +119,9 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
                   hintText: _titleHint(state.type),
                   maxLength: 150,
                   onChanged: notifier.onTitleChange,
+                  errorText: _showErrors && state.title.trim().isEmpty
+                      ? tr.enterTitle
+                      : null,
                 ),
                 if (state.type == "feeding") ...[
                   formLabel(tr.portion),
@@ -165,7 +170,12 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
                     buttonName: state.isEditing
                         ? tr.saveChanges
                         : tr.addReminder,
-                    func: state.isSaving ? null : () => _controller.save(ref),
+                    func: state.isSaving
+                        ? null
+                        : () {
+                            setState(() => _showErrors = true);
+                            _controller.save(ref);
+                          },
                   ),
                 ),
                 if (state.isEditing) ...[

@@ -369,5 +369,6 @@
   "editMessage": "Edit mesej",
   "lostMessageLabel": "Mesej untuk penemu",
   "saveMessage": "Simpan mesej",
-  "lostMessageSaved": "Mesej disimpan"
+  "lostMessageSaved": "Mesej disimpan",
+  "fillMissingDetails": "Sila lengkapkan butiran yang tertinggal"
 }

@@ -20,12 +20,17 @@ class ChangePassword extends ConsumerStatefulWidget {
 
 class _ChangePasswordState extends ConsumerState<ChangePassword> {
   late ChangePasswordController _controller;
+  // Update was tapped -> the empty fields show their red message
+  bool _showErrors = false;
 
   @override
   void initState() {
     _controller = ChangePasswordController();
     super.initState();
   }
+
+  String? _error(TextEditingController field) =>
+      _showErrors && field.text.isEmpty ? tr.passwordEmpty : null;
 
   @override
   void dispose() {
@@ -54,6 +59,8 @@ class _ChangePasswordState extends ConsumerState<ChangePassword> {
                     icon: Icons.lock_outline,
                     hintText: tr.currentPasswordHint,
                     obsecureText: true,
+                    errorText: _error(_controller.currentController),
+                    func: (_) => setState(() {}),
                   ),
                   SizedBox(height: 20.h),
                   appTextField(
@@ -62,6 +69,8 @@ class _ChangePasswordState extends ConsumerState<ChangePassword> {
                     icon: Icons.lock_reset,
                     hintText: tr.newPasswordHint,
                     obsecureText: true,
+                    errorText: _error(_controller.newController),
+                    func: (_) => setState(() {}),
                   ),
                   Padding(
                     padding: EdgeInsets.fromLTRB(25.w, 6.h, 25.w, 0),
@@ -74,12 +83,19 @@ class _ChangePasswordState extends ConsumerState<ChangePassword> {
                     icon: Icons.lock_reset,
                     hintText: tr.confirmNewPasswordHint,
                     obsecureText: true,
+                    errorText: _error(_controller.confirmController),
+                    func: (_) => setState(() {}),
                   ),
                   SizedBox(height: 60.h),
                   Center(
                     child: appButton(
                       buttonName: tr.updatePassword,
-                      func: loader ? null : () => _controller.handleChange(ref),
+                      func: loader
+                          ? null
+                          : () {
+                              setState(() => _showErrors = true);
+                              _controller.handleChange(ref);
+                            },
                     ),
                   ),
                 ],

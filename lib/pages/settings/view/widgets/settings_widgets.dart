@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/utils/app_locale.dart';
+import 'package:smart_pet_care/common/widgets/app_textfields.dart';
 
 // bottom sheet with the languages , returns the picked code or null
 Future<String?> showLanguageSheet(
@@ -105,6 +106,8 @@ class _InputDialog extends StatefulWidget {
 
 class _InputDialogState extends State<_InputDialog> {
   final _input = TextEditingController();
+  // confirm was tapped while empty -> show the red message
+  bool _showError = false;
 
   @override
   void dispose() {
@@ -113,7 +116,10 @@ class _InputDialogState extends State<_InputDialog> {
   }
 
   void _submit() {
-    if (_input.text.trim().isEmpty) return;
+    if (_input.text.trim().isEmpty) {
+      setState(() => _showError = true);
+      return;
+    }
     Navigator.of(context).pop(_input.text.trim());
   }
 
@@ -154,6 +160,7 @@ class _InputDialogState extends State<_InputDialog> {
                     LengthLimitingTextInputFormatter(6),
                   ]
                 : null,
+            onChanged: (_) => setState(() => _showError = false),
             onSubmitted: (_) => _submit(),
             style: TextStyle(fontSize: 15.sp, color: AppColors.primaryText),
             decoration: InputDecoration(
@@ -169,6 +176,8 @@ class _InputDialogState extends State<_InputDialog> {
               focusedBorder: _border(AppColors.primaryElement),
             ),
           ),
+          // the hint already says what to enter , exp : Enter your password
+          if (_showError) fieldErrorText(widget.hintText),
         ],
       ),
       actions: [

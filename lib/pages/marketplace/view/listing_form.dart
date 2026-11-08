@@ -6,6 +6,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 import 'package:smart_pet_care/common/widgets/app_bar.dart';
 import 'package:smart_pet_care/common/widgets/popup_messages.dart';
 import 'package:smart_pet_care/pages/marketplace/repo/marketplace_repo.dart';
@@ -165,11 +166,7 @@ class _ListingFormPageState extends State<ListingFormPage> {
     setState(() => _showErrors = true);
     bool fieldsOk = _formKey.currentState!.validate();
     if (!fieldsOk || _photos.isEmpty || _category == null) {
-      toastInfo(
-        msg: _photos.isEmpty
-            ? "Please add at least 1 photo"
-            : "Please fill in the missing details",
-      );
+      toastInfo(msg: tr.fillMissingDetails);
       return;
     }
 
@@ -238,177 +235,180 @@ class _ListingFormPageState extends State<ListingFormPage> {
         appBar: buildAppBar(title: isEdit ? "Edit listing" : "Sell an item"),
         body: Form(
           key: _formKey,
-          child: ListView(
+          // not a ListView : it drops off-screen fields , so they would skip validation
+          child: SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 24.h),
-            children: [
-              _label("Photos", trailing: "${_photos.length}/$_maxPhotos"),
-              Text(
-                "The first photo is the cover. Tap a photo to make it the cover.",
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  color: AppColors.primarySecondaryElementText,
-                ),
-              ),
-              SizedBox(height: 10.h),
-              _photoGrid(),
-              if (_showErrors && _photos.isEmpty)
-                _errorText("Please add at least 1 photo"),
-              SizedBox(height: 20.h),
-              _label("Title"),
-              TextFormField(
-                controller: _title,
-                maxLength: 80,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: _decoration("What are you selling?"),
-                validator: (v) => (v ?? "").trim().length < 3
-                    ? "At least 3 characters"
-                    : null,
-              ),
-              SizedBox(height: 8.h),
-              _label("Price"),
-              TextFormField(
-                controller: _price,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(
-                    RegExp(r'^\d{0,7}\.?\d{0,2}'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _label("Photos", trailing: "${_photos.length}/$_maxPhotos"),
+                Text(
+                  "The first photo is the cover. Tap a photo to make it the cover.",
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: AppColors.primarySecondaryElementText,
                   ),
-                ],
-                decoration: _decoration("0 = free", prefix: "RM "),
-                validator: (v) {
-                  double? price = double.tryParse((v ?? "").trim());
-                  if (price == null) return "Please enter a price";
-                  if (price > 1000000) return "Price is too high";
-                  return null;
-                },
-              ),
-              if (priceDropHint)
-                Padding(
-                  padding: EdgeInsets.only(top: 6.h),
-                  child: Text(
-                    "Lower the price and buyers will see the old price crossed out.",
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: AppColors.primarySecondaryElementText,
+                ),
+                SizedBox(height: 10.h),
+                _photoGrid(),
+                if (_showErrors && _photos.isEmpty)
+                  _errorText("Please add at least 1 photo"),
+                SizedBox(height: 20.h),
+                _label("Title"),
+                TextFormField(
+                  controller: _title,
+                  maxLength: 80,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: _decoration("What are you selling?"),
+                  validator: (v) => (v ?? "").trim().length < 3
+                      ? "At least 3 characters"
+                      : null,
+                ),
+                SizedBox(height: 8.h),
+                _label("Price"),
+                TextFormField(
+                  controller: _price,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(
+                      RegExp(r'^\d{0,7}\.?\d{0,2}'),
                     ),
-                  ),
+                  ],
+                  decoration: _decoration("0 = free", prefix: "RM "),
+                  validator: (v) {
+                    double? price = double.tryParse((v ?? "").trim());
+                    if (price == null) return "Please enter a price";
+                    if (price > 1000000) return "Price is too high";
+                    return null;
+                  },
                 ),
-              SizedBox(height: 20.h),
-              _label("Category"),
-              Wrap(
-                spacing: 8.w,
-                runSpacing: 8.h,
-                children: [
-                  for (var c in ListingCategory.defaults)
-                    ChoiceChip(
-                      label: Text(c.name),
-                      selected: _category == c.slug,
-                      showCheckmark: false,
-                      selectedColor: AppColors.primaryElement.withValues(
-                        alpha: 0.15,
+                if (priceDropHint)
+                  Padding(
+                    padding: EdgeInsets.only(top: 6.h),
+                    child: Text(
+                      "Lower the price and buyers will see the old price crossed out.",
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: AppColors.primarySecondaryElementText,
                       ),
-                      labelStyle: TextStyle(
-                        color: _category == c.slug
-                            ? AppColors.primaryElement
-                            : AppColors.primaryText,
-                        fontWeight: _category == c.slug
-                            ? FontWeight.w600
-                            : FontWeight.normal,
-                      ),
-                      onSelected: (_) => setState(() {
-                        _category = c.slug;
-                        _dirty = true;
-                      }),
-                    ),
-                ],
-              ),
-              if (_showErrors && _category == null)
-                _errorText("Please choose a category"),
-              SizedBox(height: 20.h),
-              _label("Condition"),
-              SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(
-                    value: "new",
-                    label: Text("New"),
-                    icon: Icon(Icons.auto_awesome_outlined),
-                  ),
-                  ButtonSegment(
-                    value: "used",
-                    label: Text("Used"),
-                    icon: Icon(Icons.inventory_2_outlined),
-                  ),
-                ],
-                selected: {_condition},
-                onSelectionChanged: (s) => setState(() {
-                  _condition = s.first;
-                  _dirty = true;
-                }),
-                style: SegmentedButton.styleFrom(
-                  selectedBackgroundColor: AppColors.primaryElement.withValues(
-                    alpha: 0.15,
-                  ),
-                  selectedForegroundColor: AppColors.primaryElement,
-                ),
-              ),
-              SizedBox(height: 20.h),
-              _label("Description", trailing: "Optional"),
-              TextFormField(
-                controller: _description,
-                maxLength: 2000,
-                minLines: 3,
-                maxLines: 8,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: _decoration(
-                  "Size, brand, how long it was used, any flaws...",
-                ),
-              ),
-              SizedBox(height: 8.h),
-              _label("Meet-up area"),
-              TextFormField(
-                controller: _location,
-                maxLength: 120,
-                textCapitalization: TextCapitalization.words,
-                decoration: _decoration(
-                  "e.g. Sunway Pyramid, Subang Jaya",
-                  icon: Icons.location_on_outlined,
-                ),
-                validator: (v) => (v ?? "").trim().length < 2
-                    ? "Please enter a meet-up area"
-                    : null,
-              ),
-              SizedBox(height: 20.h),
-              SizedBox(
-                height: 50.h,
-                child: FilledButton(
-                  onPressed: _saving ? null : _save,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primaryElement,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.r),
                     ),
                   ),
-                  child: _saving
-                      ? SizedBox(
-                          width: 22.w,
-                          height: 22.w,
-                          child: const CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            color: Colors.white,
-                          ),
-                        )
-                      : Text(
-                          isEdit ? "Save changes" : "Publish listing",
-                          style: TextStyle(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w600,
-                          ),
+                SizedBox(height: 20.h),
+                _label("Category"),
+                Wrap(
+                  spacing: 8.w,
+                  runSpacing: 8.h,
+                  children: [
+                    for (var c in ListingCategory.defaults)
+                      ChoiceChip(
+                        label: Text(c.name),
+                        selected: _category == c.slug,
+                        showCheckmark: false,
+                        selectedColor: AppColors.primaryElement.withValues(
+                          alpha: 0.15,
                         ),
+                        labelStyle: TextStyle(
+                          color: _category == c.slug
+                              ? AppColors.primaryElement
+                              : AppColors.primaryText,
+                          fontWeight: _category == c.slug
+                              ? FontWeight.w600
+                              : FontWeight.normal,
+                        ),
+                        onSelected: (_) => setState(() {
+                          _category = c.slug;
+                          _dirty = true;
+                        }),
+                      ),
+                  ],
                 ),
-              ),
-            ],
+                if (_showErrors && _category == null)
+                  _errorText("Please choose a category"),
+                SizedBox(height: 20.h),
+                _label("Condition"),
+                SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(
+                      value: "new",
+                      label: Text("New"),
+                      icon: Icon(Icons.auto_awesome_outlined),
+                    ),
+                    ButtonSegment(
+                      value: "used",
+                      label: Text("Used"),
+                      icon: Icon(Icons.inventory_2_outlined),
+                    ),
+                  ],
+                  selected: {_condition},
+                  onSelectionChanged: (s) => setState(() {
+                    _condition = s.first;
+                    _dirty = true;
+                  }),
+                  style: SegmentedButton.styleFrom(
+                    selectedBackgroundColor: AppColors.primaryElement
+                        .withValues(alpha: 0.15),
+                    selectedForegroundColor: AppColors.primaryElement,
+                  ),
+                ),
+                SizedBox(height: 20.h),
+                _label("Description", trailing: "Optional"),
+                TextFormField(
+                  controller: _description,
+                  maxLength: 2000,
+                  minLines: 3,
+                  maxLines: 8,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: _decoration(
+                    "Size, brand, how long it was used, any flaws...",
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                _label("Meet-up area"),
+                TextFormField(
+                  controller: _location,
+                  maxLength: 120,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: _decoration(
+                    "e.g. Sunway Pyramid, Subang Jaya",
+                    icon: Icons.location_on_outlined,
+                  ),
+                  validator: (v) => (v ?? "").trim().length < 2
+                      ? "Please enter a meet-up area"
+                      : null,
+                ),
+                SizedBox(height: 20.h),
+                SizedBox(
+                  height: 50.h,
+                  child: FilledButton(
+                    onPressed: _saving ? null : _save,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primaryElement,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                    ),
+                    child: _saving
+                        ? SizedBox(
+                            width: 22.w,
+                            height: 22.w,
+                            child: const CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(
+                            isEdit ? "Save changes" : "Publish listing",
+                            style: TextStyle(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -176,7 +176,7 @@ Future<LostPost?> markLostReunited(
     message: chat == null
         ? "The post will be marked as Reunited and removed from the feed and map."
         : "The post will be marked as Reunited and ${chat.otherName(ChatService.myUid ?? "")} will get a thank-you message.",
-    confirmText: "Mark reunited",
+    confirmText: "Reunited",
     destructive: false,
   );
   if (!ok) return null;

@@ -1235,4 +1235,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get lostMessageSaved => 'Mesej disimpan';
+
+  @override
+  String get fillMissingDetails => 'Sila lengkapkan butiran yang tertinggal';
 }

@@ -609,5 +609,6 @@
   "editMessage": "Edit message",
   "lostMessageLabel": "Message for the finder",
   "saveMessage": "Save message",
-  "lostMessageSaved": "Message saved"
+  "lostMessageSaved": "Message saved",
+  "fillMissingDetails": "Please fill in the missing details"
 }

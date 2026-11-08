@@ -20,11 +20,16 @@ class Register extends ConsumerStatefulWidget {
 
 class _RegisterState extends ConsumerState<Register> {
   late RegisterController _controller;
+  // Register was tapped -> the empty fields show their red message
+  bool _showErrors = false;
   @override
   void initState() {
     _controller = RegisterController(ref: ref);
     super.initState();
   }
+
+  String? _error(bool isEmpty, String message) =>
+      _showErrors && isEmpty ? message : null;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +53,10 @@ class _RegisterState extends ConsumerState<Register> {
                     text: tr.username,
                     icon: Icons.person_outline,
                     hintText: tr.usernameHint,
+                    errorText: _error(
+                      regProvider.username.trim().isEmpty,
+                      tr.nameEmpty,
+                    ),
                     func: (value) {
                       ref
                           .read(registerProvider.notifier)
@@ -59,6 +68,10 @@ class _RegisterState extends ConsumerState<Register> {
                     text: tr.email,
                     icon: Icons.email_outlined,
                     hintText: tr.emailHint,
+                    errorText: _error(
+                      regProvider.email.trim().isEmpty,
+                      tr.emailEmpty,
+                    ),
                     func: (value) {
                       ref
                           .read(registerProvider.notifier)
@@ -70,6 +83,10 @@ class _RegisterState extends ConsumerState<Register> {
                     text: tr.phoneNumber,
                     icon: Icons.phone_outlined,
                     hintText: tr.phoneOptionalHint,
+                    errorText: _error(
+                      regProvider.phone.trim().isEmpty,
+                      tr.phoneEmpty,
+                    ),
                     keyboardType: TextInputType.phone,
                     func: (value) {
                       ref
@@ -82,6 +99,10 @@ class _RegisterState extends ConsumerState<Register> {
                     text: tr.password,
                     icon: Icons.lock_outline,
                     hintText: tr.passwordHint,
+                    errorText: _error(
+                      regProvider.password.isEmpty,
+                      tr.passwordEmpty,
+                    ),
                     obsecureText: true,
                     func: (value) {
                       ref
@@ -94,6 +115,10 @@ class _RegisterState extends ConsumerState<Register> {
                     text: tr.confirmPassword,
                     icon: Icons.lock_outline,
                     hintText: tr.confirmPassword,
+                    errorText: _error(
+                      regProvider.rePassword.isEmpty,
+                      tr.passwordEmpty,
+                    ),
                     obsecureText: true,
                     func: (value) {
                       ref
@@ -108,6 +133,7 @@ class _RegisterState extends ConsumerState<Register> {
                     child: appButton(
                       buttonName: tr.register,
                       func: () {
+                        setState(() => _showErrors = true);
                         _controller.handleSingUp();
                       },
                     ),

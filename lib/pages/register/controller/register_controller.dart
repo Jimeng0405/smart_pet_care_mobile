@@ -28,8 +28,13 @@ class RegisterController {
 
     String rePassword = state.rePassword;
 
-    if (name.isEmpty) {
-      toastInfo(msg: tr.nameEmpty);
+    // the empty fields show their own red message
+    if (name.isEmpty ||
+        email.isEmpty ||
+        state.phone.trim().isEmpty ||
+        password.isEmpty ||
+        rePassword.isEmpty) {
+      toastInfo(msg: tr.fillMissingDetails);
       return;
     }
 
@@ -38,28 +43,13 @@ class RegisterController {
       return;
     }
 
-    if (email.isEmpty) {
-      toastInfo(msg: tr.emailEmpty);
-      return;
-    }
-
     if (!_emailRegex.hasMatch(email)) {
       toastInfo(msg: tr.emailInvalid);
       return;
     }
 
-    if (state.phone.trim().isEmpty) {
-      toastInfo(msg: tr.phoneEmpty);
-      return;
-    }
-
     if (phone == null) {
       toastInfo(msg: tr.phoneInvalidGeneric);
-      return;
-    }
-
-    if (password.isEmpty || rePassword.isEmpty) {
-      toastInfo(msg: tr.passwordEmpty);
       return;
     }
 

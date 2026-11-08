@@ -162,11 +162,12 @@ class _AdoptionDetailPageState extends ConsumerState<AdoptionDetailPage> {
             PhotoHeader(
               photos: a.photos,
               actions: [
-                if (a.isMine)
+                // adopted : no menu , delete is the button at the bottom
+                if (a.isMine && !a.isAdopted)
                   photoMenuButton(
                     items: {
-                      if (!a.isAdopted) "edit": "Edit listing",
-                      if (!a.isAdopted) "adopted": "Mark as adopted",
+                      "edit": "Edit listing",
+                      "adopted": "Mark as adopted",
                       "delete": "Delete",
                     },
                     onSelected: (v) {
@@ -325,8 +326,8 @@ class _AdoptionDetailPageState extends ConsumerState<AdoptionDetailPage> {
           iconLine(
             Icons.location_on_outlined,
             a.distanceKm == null
-                ? a.area
-                : "${a.area} · ${distanceText(a.distanceKm!)} away",
+                ? a.areaLabel
+                : "${a.areaLabel} · ${distanceText(a.distanceKm!)} away",
             size: 14,
             color: AppColors.primaryText,
             maxLines: 2,
@@ -424,7 +425,7 @@ class _AdoptionDetailPageState extends ConsumerState<AdoptionDetailPage> {
                 secondaryButton("Edit", Icons.edit_outlined, _edit),
                 SizedBox(width: 10.w),
                 primaryButton(
-                  "Mark adopted",
+                  "Adopted",
                   Icons.favorite_border,
                   _adopted,
                   busy: _busy,

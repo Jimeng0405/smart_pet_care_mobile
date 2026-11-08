@@ -25,6 +25,8 @@ class _EditProfileState extends ConsumerState<EditProfile> {
   late EditProfileController _controller;
   final _name = TextEditingController();
   final _phone = TextEditingController();
+  // Save was tapped -> the empty required fields show their red message
+  bool _showErrors = false;
 
   @override
   void initState() {
@@ -48,6 +50,10 @@ class _EditProfileState extends ConsumerState<EditProfile> {
     final state = ref.watch(editProfileProvider);
     final notifier = ref.read(editProfileProvider.notifier);
     final original = state.original;
+    // call / whatsapp need a number , same rule as validate()
+    bool phoneRequired =
+        state.contactChannels.contains("call") ||
+        state.contactChannels.contains("whatsapp");
 
     return Scaffold(
       backgroundColor: AppColors.primarySecondaryBackground,
@@ -67,6 +73,9 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                   hintText: tr.nameHint,
                   maxLength: 100,
                   onChanged: notifier.onNameChange,
+                  errorText: _showErrors && state.name.trim().isEmpty
+                      ? tr.nameEmpty
+                      : null,
                 ),
                 formLabel(tr.email),
                 _readOnlyField(
@@ -94,6 +103,12 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                     maxLength: 20,
                     keyboardType: TextInputType.phone,
                     onChanged: notifier.onPhoneChange,
+                    errorText:
+                        _showErrors &&
+                            phoneRequired &&
+                            state.phone.trim().isEmpty
+                        ? tr.contactNeedsPhone
+                        : null,
                   ),
                 formLabel(tr.contactPreferences),
                 Padding(
@@ -113,7 +128,12 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                 Center(
                   child: appButton(
                     buttonName: tr.saveChanges,
-                    func: state.isSaving ? null : () => _controller.save(ref),
+                    func: state.isSaving
+                        ? null
+                        : () {
+                            setState(() => _showErrors = true);
+                            _controller.save(ref);
+                          },
                   ),
                 ),
               ],

@@ -272,6 +272,8 @@ class AdoptionAnimal {
 
   bool get isAdopted => status == "adopted";
   LatLng get point => LatLng(lat, lng);
+  // the area is optional when posting
+  String get areaLabel => area.isEmpty ? "Area not specified" : area;
 
   factory AdoptionAnimal.fromJson(Map<String, dynamic> json) {
     var photos = List<String>.from(json["photos"] ?? const []);

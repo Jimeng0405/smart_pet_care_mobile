@@ -31,13 +31,9 @@ class SignInController {
     emailController.text = email;
     passwordController.text = password;
 
-    if (state.email.isEmpty || email.isEmpty) {
-      toastInfo(msg: tr.emailEmpty);
-      return;
-    }
-
-    if ((state.password.isEmpty) || password.isEmpty) {
-      toastInfo(msg: tr.passwordEmpty);
+    // the empty fields show their own red message
+    if (email.isEmpty || password.isEmpty) {
+      toastInfo(msg: tr.fillMissingDetails);
       return;
     }
 

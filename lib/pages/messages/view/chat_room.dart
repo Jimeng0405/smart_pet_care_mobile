@@ -519,7 +519,7 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
                     ? (iAmPoster
                           ? "by ${chat.otherName(_me)}"
                           : "by you")
-                    : animal.area,
+                    : animal.areaLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

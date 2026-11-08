@@ -27,7 +27,7 @@ class ChangePasswordController {
     String confirm = confirmController.text;
 
     if (current.isEmpty || newPassword.isEmpty || confirm.isEmpty) {
-      toastInfo(msg: tr.passwordEmpty);
+      toastInfo(msg: tr.fillMissingDetails);
       return;
     }
     // same rule as register : at least 8 characters with a letter and a number

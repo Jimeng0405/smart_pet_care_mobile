@@ -13,6 +13,7 @@ Widget appTextField({
   TextEditingController? controller,
   TextInputType? keyboardType,
   String? prefixText,
+  String? errorText,
 }) {
   return Container(
     padding: EdgeInsets.symmetric(horizontal: 25.0),
@@ -58,10 +59,20 @@ Widget appTextField({
             ],
           ),
         ),
+        if (errorText != null) fieldErrorText(errorText),
       ],
     ),
   );
 }
+
+// red message under a field
+Widget fieldErrorText(String text) => Padding(
+  padding: EdgeInsets.only(top: 6.h),
+  child: Text(
+    text,
+    style: TextStyle(color: AppColors.primaryElementError, fontSize: 12.sp),
+  ),
+);
 
 Widget appTextFieldOnly({
   TextEditingController? controller,

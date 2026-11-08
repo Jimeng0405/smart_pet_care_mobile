@@ -23,7 +23,7 @@ class PhoneSignInController {
     String phoneNumber = state.fullPhoneNumber;
 
     if (state.phoneNumber.trim().isEmpty) {
-      toastInfo(msg: tr.mobileEmpty);
+      toastInfo(msg: tr.fillMissingDetails);
       return;
     }
 
@@ -81,6 +81,11 @@ class PhoneSignInController {
   Future<void> handleVerifyCode() async {
     var state = ref.read(phoneSignInProvider);
     String smsCode = state.smsCode.trim();
+
+    if (smsCode.isEmpty) {
+      toastInfo(msg: tr.fillMissingDetails);
+      return;
+    }
 
     if (smsCode.length != 6) {
       toastInfo(msg: tr.enterSixDigitCode);

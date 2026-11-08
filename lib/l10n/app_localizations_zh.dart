@@ -1184,4 +1184,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get lostMessageSaved => '留言已保存';
+
+  @override
+  String get fillMissingDetails => '请填写缺少的信息';
 }

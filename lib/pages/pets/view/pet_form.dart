@@ -9,6 +9,7 @@ import 'package:smart_pet_care/common/utils/date_format.dart';
 import 'package:smart_pet_care/common/utils/pet_format.dart';
 import 'package:smart_pet_care/common/widgets/app_bar.dart';
 import 'package:smart_pet_care/common/widgets/app_shadow.dart';
+import 'package:smart_pet_care/common/widgets/app_textfields.dart';
 import 'package:smart_pet_care/common/widgets/button_widgets.dart';
 import 'package:smart_pet_care/pages/pets/controller/pet_form_controller.dart';
 import 'package:smart_pet_care/pages/pets/provider/pet_form_notifier.dart';
@@ -31,6 +32,8 @@ class _PetFormState extends ConsumerState<PetForm> {
   final _breed = TextEditingController();
   final _weight = TextEditingController();
   bool _started = false;
+  // Save was tapped -> the empty required fields show their red message
+  bool _showErrors = false;
 
   @override
   void initState() {
@@ -88,6 +91,9 @@ class _PetFormState extends ConsumerState<PetForm> {
                   hintText: tr.petNameHint,
                   maxLength: 100,
                   onChanged: notifier.onNameChange,
+                  errorText: _showErrors && state.name.trim().isEmpty
+                      ? tr.petNameEmpty
+                      : null,
                 ),
                 formLabel(tr.species),
                 chipWrap([
@@ -159,11 +165,21 @@ class _PetFormState extends ConsumerState<PetForm> {
                     ),
                   ),
                 ),
+                if (_showErrors && state.weight.trim().isEmpty)
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 24.w),
+                    child: fieldErrorText(tr.petWeightEmpty),
+                  ),
                 SizedBox(height: 32.h),
                 Center(
                   child: appButton(
                     buttonName: state.isEditing ? tr.saveChanges : tr.addPet,
-                    func: state.isSaving ? null : () => _controller.save(ref),
+                    func: state.isSaving
+                        ? null
+                        : () {
+                            setState(() => _showErrors = true);
+                            _controller.save(ref);
+                          },
                   ),
                 ),
                 if (state.isEditing) ...[

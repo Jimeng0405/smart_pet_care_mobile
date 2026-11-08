@@ -173,7 +173,7 @@ void main() {
     test('validates pets , title , interval and end date', () {
       expect(form.validate(), "Choose at least one pet");
       form.togglePet(1);
-      expect(form.validate(), "Enter a title");
+      expect(form.validate(), "Please fill in the missing details");
       form.onTitleChange("Breakfast");
       expect(form.validate(), isNull);
 

@@ -170,7 +170,7 @@ class ReminderFormNotifier extends _$ReminderFormNotifier {
   // returns what is wrong , or null when the form can be saved
   String? validate() {
     if (state.petIds.isEmpty) return tr.chooseOnePet;
-    if (state.title.trim().isEmpty) return tr.enterTitle;
+    if (state.title.trim().isEmpty) return tr.fillMissingDetails;
     if (state.repeat == "interval" &&
         (state.repeatEvery < 1 || state.repeatEvery > 365)) {
       return tr.repeatRange;

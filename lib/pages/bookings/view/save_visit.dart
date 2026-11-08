@@ -4,6 +4,7 @@ import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
 import 'package:smart_pet_care/common/services/reminder_notifications.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 import 'package:smart_pet_care/common/utils/booking_format.dart';
 import 'package:smart_pet_care/common/utils/date_format.dart';
 import 'package:smart_pet_care/common/widgets/app_bar.dart';
@@ -55,8 +56,16 @@ class _SaveVisitState extends State<SaveVisit> {
   late DateTime _end;
   bool _reminder = true;
   bool _saving = false;
+  // Save was tapped -> the empty required field shows its red message
+  bool _showErrors = false;
 
   bool get _isVet => _args.type == "vet";
+
+  String? get _nameError => _name.text.trim().isNotEmpty
+      ? null
+      : _isVet
+      ? "Enter the clinic name"
+      : "Enter the hotel name";
 
   @override
   void didChangeDependencies() {
@@ -110,9 +119,7 @@ class _SaveVisitState extends State<SaveVisit> {
   }
 
   String? _validate() {
-    if (_name.text.trim().isEmpty) {
-      return _isVet ? "Enter the clinic name" : "Enter the hotel name";
-    }
+    if (_nameError != null) return tr.fillMissingDetails;
     if (_petIds.isEmpty) return "Choose at least one pet";
     if (_start.isBefore(DateTime.now())) return "Pick a time in the future";
     if (!_isVet && !_end.isAfter(_start)) {
@@ -126,6 +133,7 @@ class _SaveVisitState extends State<SaveVisit> {
   }
 
   Future<void> _save() async {
+    setState(() => _showErrors = true);
     String? problem = _validate();
     if (problem != null) {
       toastInfo(msg: problem);
@@ -198,7 +206,8 @@ class _SaveVisitState extends State<SaveVisit> {
                   icon: bookingTypeIcon(_args.type),
                   hintText: _isVet ? "Clinic name" : "Hotel name",
                   maxLength: 200,
-                  onChanged: (_) {},
+                  onChanged: (_) => setState(() {}),
+                  errorText: _showErrors ? _nameError : null,
                 ),
                 SizedBox(height: 10.h),
                 formTextField(

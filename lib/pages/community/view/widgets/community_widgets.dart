@@ -478,7 +478,7 @@ class AdoptionCard extends StatelessWidget {
             style: TextStyle(fontSize: 13.sp, color: AppColors.primaryText),
           ),
           SizedBox(height: 2.h),
-          iconLine(Icons.location_on_outlined, animal.area, size: 12),
+          iconLine(Icons.location_on_outlined, animal.areaLabel, size: 12),
         ],
       ),
     );

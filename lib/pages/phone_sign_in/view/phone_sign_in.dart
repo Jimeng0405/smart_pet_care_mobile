@@ -20,6 +20,9 @@ class PhoneSignIn extends ConsumerStatefulWidget {
 
 class _PhoneSignInState extends ConsumerState<PhoneSignIn> {
   late PhoneSignInController _controller;
+  // the button of that step was tapped -> its empty field shows the red message
+  bool _phoneTried = false;
+  bool _codeTried = false;
   @override
   void initState() {
     _controller = PhoneSignInController(ref: ref);
@@ -62,6 +65,10 @@ class _PhoneSignInState extends ConsumerState<PhoneSignIn> {
                             text: tr.verificationCode,
                             icon: Icons.sms_outlined,
                             hintText: tr.codeHint,
+                            errorText:
+                                _codeTried && state.smsCode.trim().isEmpty
+                                ? tr.enterSixDigitCode
+                                : null,
                             keyboardType: TextInputType.number,
                             func: (value) {
                               ref
@@ -74,6 +81,10 @@ class _PhoneSignInState extends ConsumerState<PhoneSignIn> {
                             text: tr.phoneNumber,
                             icon: Icons.phone_outlined,
                             hintText: tr.phoneHint,
+                            errorText:
+                                _phoneTried && state.phoneNumber.trim().isEmpty
+                                ? tr.mobileEmpty
+                                : null,
                             prefixText: PhoneSignInState.countryCode,
                             keyboardType: TextInputType.phone,
                             func: (value) {
@@ -92,6 +103,7 @@ class _PhoneSignInState extends ConsumerState<PhoneSignIn> {
                             GestureDetector(
                               onTap: () {
                                 _controller.codeController.clear();
+                                setState(() => _codeTried = false);
                                 ref
                                     .read(phoneSignInProvider.notifier)
                                     .onChangeNumber();
@@ -116,6 +128,13 @@ class _PhoneSignInState extends ConsumerState<PhoneSignIn> {
                       child: appButton(
                         buttonName: state.codeSent ? tr.verify : tr.sendCode,
                         func: () {
+                          setState(() {
+                            if (state.codeSent) {
+                              _codeTried = true;
+                            } else {
+                              _phoneTried = true;
+                            }
+                          });
                           state.codeSent
                               ? _controller.handleVerifyCode()
                               : _controller.handleSendCode();

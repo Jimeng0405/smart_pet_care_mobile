@@ -2319,6 +2319,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Message saved'**
   String get lostMessageSaved;
+
+  /// No description provided for @fillMissingDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill in the missing details'**
+  String get fillMissingDetails;
 }
 
 class _AppLocalizationsDelegate

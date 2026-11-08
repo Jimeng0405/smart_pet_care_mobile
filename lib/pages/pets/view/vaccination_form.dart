@@ -27,6 +27,8 @@ class _VaccinationFormState extends ConsumerState<VaccinationForm> {
   final _vaccine = TextEditingController();
   final _notes = TextEditingController();
   bool _started = false;
+  // Save was tapped -> the empty required field shows its red message
+  bool _showErrors = false;
 
   @override
   void initState() {
@@ -85,6 +87,9 @@ class _VaccinationFormState extends ConsumerState<VaccinationForm> {
                   hintText: tr.vaccineHint,
                   maxLength: 100,
                   onChanged: notifier.onVaccineChange,
+                  errorText: _showErrors && state.vaccine.trim().isEmpty
+                      ? tr.vaccineEmpty
+                      : null,
                 ),
                 formLabel(tr.dateGiven),
                 Padding(
@@ -135,7 +140,12 @@ class _VaccinationFormState extends ConsumerState<VaccinationForm> {
                     buttonName: state.isEditing
                         ? tr.saveChanges
                         : tr.addVaccination,
-                    func: state.isSaving ? null : () => _controller.save(ref),
+                    func: state.isSaving
+                        ? null
+                        : () {
+                            setState(() => _showErrors = true);
+                            _controller.save(ref);
+                          },
                   ),
                 ),
                 if (state.isEditing) ...[

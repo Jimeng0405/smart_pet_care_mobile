@@ -21,6 +21,8 @@ class SignIn extends ConsumerStatefulWidget {
 
 class _SignInState extends ConsumerState<SignIn> {
   late SignInController _controller;
+  // Login was tapped -> the empty fields show their red message
+  bool _showErrors = false;
   @override
   void initState() {
     // TODO: implement initState
@@ -34,7 +36,7 @@ class _SignInState extends ConsumerState<SignIn> {
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(signInProvider);
+    final signIn = ref.watch(signInProvider);
     final loader = ref.watch(appLoaderProvider);
     return Scaffold(
       backgroundColor: AppColors.primaryBackground,
@@ -58,6 +60,9 @@ class _SignInState extends ConsumerState<SignIn> {
                       text: tr.email,
                       icon: Icons.email_outlined,
                       hintText: tr.emailHint,
+                      errorText: _showErrors && signIn.email.isEmpty
+                          ? tr.emailEmpty
+                          : null,
                       func: (value) {
                         ref
                             .read(signInProvider.notifier)
@@ -71,6 +76,9 @@ class _SignInState extends ConsumerState<SignIn> {
                       icon: Icons.lock_outline,
                       hintText: tr.passwordHint,
                       obsecureText: true,
+                      errorText: _showErrors && signIn.password.isEmpty
+                          ? tr.passwordEmpty
+                          : null,
                       func: (value) {
                         ref
                             .read(signInProvider.notifier)
@@ -93,6 +101,7 @@ class _SignInState extends ConsumerState<SignIn> {
                       child: appButton(
                         buttonName: tr.login,
                         func: () {
+                          setState(() => _showErrors = true);
                           _controller.handleSignIn(ref);
                         },
                       ),

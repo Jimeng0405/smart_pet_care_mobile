@@ -205,7 +205,7 @@ class _MyCommunityPostsPageState extends State<MyCommunityPostsPage> {
                   ),
                   SizedBox(height: 3.h),
                   Text(
-                    "${communitySpeciesLabel(a.species)} · ${estimatedAge(a.ageMonths)} · ${a.area}",
+                    "${communitySpeciesLabel(a.species)} · ${estimatedAge(a.ageMonths)} · ${a.areaLabel}",
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 13.sp),

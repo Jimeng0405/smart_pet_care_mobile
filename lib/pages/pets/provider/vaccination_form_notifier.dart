@@ -48,7 +48,7 @@ class VaccinationFormNotifier extends _$VaccinationFormNotifier {
 
   // null when ok , else the message to show
   String? validate() {
-    if (state.vaccine.trim().isEmpty) return tr.vaccineEmpty;
+    if (state.vaccine.trim().isEmpty) return tr.fillMissingDetails;
     DateTime? due = state.nextDue;
     if (due != null && !due.isAfter(state.dateGiven)) {
       return tr.nextDueBeforeGiven;

@@ -1238,4 +1238,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lostMessageSaved => 'Message saved';
+
+  @override
+  String get fillMissingDetails => 'Please fill in the missing details';
 }
