@@ -59,12 +59,41 @@ class ChatService {
       .map((d) => d.exists ? DirectChat.fromFirestore(d) : null);
 
   // newest first (the chat list is reversed)
-  static Stream<List<DirectMessage>> watchMessages(String chatId) =>
-      _messages(chatId)
-          .orderBy('created_at', descending: true)
-          .limit(300)
-          .snapshots(includeMetadataChanges: true)
-          .map((s) => s.docs.map(DirectMessage.fromFirestore).toList());
+  // A brand-new chat is still on its way to the server when its page opens , and until it
+  // arrives the rules refuse its messages. That refusal ends the listener , so listen again
+  // once the chat is saved. Refused again = a real problem , shown on the page.
+  static Stream<List<DirectMessage>> watchMessages(String chatId) async* {
+    bool retried = false;
+    while (true) {
+      try {
+        await for (var s
+            in _messages(chatId)
+                .orderBy('created_at', descending: true)
+                .limit(300)
+                .snapshots(includeMetadataChanges: true)) {
+          yield s.docs.map(DirectMessage.fromFirestore).toList();
+        }
+        return;
+      } on FirebaseException catch (e) {
+        if (retried ||
+            e.code != 'permission-denied' ||
+            !await _isSavedOnServer(chatId)) {
+          rethrow;
+        }
+        retried = true;
+      }
+    }
+  }
+
+  // waits for the phone's pending write of this chat to reach the server
+  static Future<bool> _isSavedOnServer(String chatId) async {
+    var doc = await _chats
+        .doc(chatId)
+        .snapshots(includeMetadataChanges: true)
+        .firstWhere((d) => !d.metadata.hasPendingWrites)
+        .timeout(const Duration(seconds: 20));
+    return doc.exists;
+  }
 
   // "Chat with seller" : creates the chat , or refreshes the listing copy on it.
   // Returns the chat id straight away , no waiting for the server.
