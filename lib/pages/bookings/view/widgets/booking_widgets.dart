@@ -234,18 +234,6 @@ Widget buttonRow(List<Widget> buttons) {
   );
 }
 
-// full width saving overlay over a form
-Widget savingOverlay() {
-  return Positioned.fill(
-    child: ColoredBox(
-      color: Color(0x33FFFFFF),
-      child: Center(
-        child: CircularProgressIndicator(color: AppColors.primaryElement),
-      ),
-    ),
-  );
-}
-
 // ----------------------------------------------------------------------------
 // My Bookings
 // ----------------------------------------------------------------------------

@@ -4,6 +4,7 @@ import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/utils/date_format.dart';
 import 'package:smart_pet_care/common/widgets/app_bar.dart';
 import 'package:smart_pet_care/common/widgets/button_widgets.dart';
+import 'package:smart_pet_care/common/widgets/page_loader.dart';
 import 'package:smart_pet_care/common/widgets/popup_messages.dart';
 import 'package:smart_pet_care/common/widgets/text_widgets.dart';
 import 'package:smart_pet_care/main.dart';
@@ -97,25 +98,26 @@ class _SitterAvailabilityState extends State<SitterAvailability> {
       );
     }
 
-    return Scaffold(
-      backgroundColor: AppColors.primarySecondaryBackground,
-      appBar: buildAppBar(title: "My availability"),
-      body: SafeArea(
-        child: Stack(children: [body, if (_saving) savingOverlay()]),
-      ),
-      bottomNavigationBar: _loading || _error != null
-          ? null
-          : SafeArea(
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 8.h),
-                child: Center(
-                  child: appButton(
-                    buttonName: "Save",
-                    func: _saving ? null : _save,
+    return PageLoader(
+      loading: _saving,
+      child: Scaffold(
+        backgroundColor: AppColors.primarySecondaryBackground,
+        appBar: buildAppBar(title: "My availability"),
+        body: SafeArea(child: body),
+        bottomNavigationBar: _loading || _error != null
+            ? null
+            : SafeArea(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8.h),
+                  child: Center(
+                    child: appButton(
+                      buttonName: "Save",
+                      func: _saving ? null : _save,
+                    ),
                   ),
                 ),
               ),
-            ),
+      ),
     );
   }
 

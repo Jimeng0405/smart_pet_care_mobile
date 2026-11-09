@@ -7,6 +7,7 @@ import 'package:smart_pet_care/common/utils/date_format.dart';
 import 'package:smart_pet_care/common/utils/reminder_format.dart';
 import 'package:smart_pet_care/common/widgets/app_bar.dart';
 import 'package:smart_pet_care/common/widgets/button_widgets.dart';
+import 'package:smart_pet_care/common/widgets/page_loader.dart';
 import 'package:smart_pet_care/common/widgets/text_widgets.dart';
 import 'package:smart_pet_care/pages/reminders/controller/reminder_actions.dart';
 import 'package:smart_pet_care/pages/reminders/controller/reminder_form_controller.dart';
@@ -91,128 +92,114 @@ class _ReminderFormState extends ConsumerState<ReminderForm> {
     final state = ref.watch(reminderFormProvider);
     final notifier = ref.read(reminderFormProvider.notifier);
 
-    return Scaffold(
-      backgroundColor: AppColors.primarySecondaryBackground,
-      appBar: buildAppBar(
-        title: state.isEditing ? tr.details : tr.addReminderTitle,
-      ),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            ListView(
-              padding: EdgeInsets.only(bottom: 32.h),
-              children: [
-                ..._petSection(state, notifier),
-                formLabel(tr.type),
-                chipWrap([
-                  for (var type in reminderTypes)
-                    selectChip(
-                      label: type.label,
-                      icon: type.icon,
-                      selected: state.type == type.value,
-                      onTap: () => notifier.onTypeChange(type.value),
-                    ),
-                ]),
-                formLabel(tr.title),
+    return PageLoader(
+      loading: state.isSaving,
+      child: Scaffold(
+        backgroundColor: AppColors.primarySecondaryBackground,
+        appBar: buildAppBar(
+          title: state.isEditing ? tr.details : tr.addReminderTitle,
+        ),
+        body: SafeArea(
+          child: ListView(
+            padding: EdgeInsets.only(bottom: 32.h),
+            children: [
+              ..._petSection(state, notifier),
+              formLabel(tr.type),
+              chipWrap([
+                for (var type in reminderTypes)
+                  selectChip(
+                    label: type.label,
+                    icon: type.icon,
+                    selected: state.type == type.value,
+                    onTap: () => notifier.onTypeChange(type.value),
+                  ),
+              ]),
+              formLabel(tr.title),
+              formTextField(
+                controller: _title,
+                hintText: _titleHint(state.type),
+                maxLength: 150,
+                onChanged: notifier.onTitleChange,
+                errorText: _showErrors && state.title.trim().isEmpty
+                    ? tr.enterTitle
+                    : null,
+              ),
+              if (state.type == "feeding") ...[
+                formLabel(tr.portion),
                 formTextField(
-                  controller: _title,
-                  hintText: _titleHint(state.type),
-                  maxLength: 150,
-                  onChanged: notifier.onTitleChange,
-                  errorText: _showErrors && state.title.trim().isEmpty
-                      ? tr.enterTitle
-                      : null,
+                  controller: _portion,
+                  icon: Icons.scale_outlined,
+                  hintText: tr.portionHint,
+                  maxLength: 100,
+                  onChanged: notifier.onPortionChange,
                 ),
-                if (state.type == "feeding") ...[
-                  formLabel(tr.portion),
-                  formTextField(
-                    controller: _portion,
-                    icon: Icons.scale_outlined,
-                    hintText: tr.portionHint,
-                    maxLength: 100,
-                    onChanged: notifier.onPortionChange,
-                  ),
-                ],
-                if (state.type == "medication") ...[
-                  formLabel(tr.dose),
-                  formTextField(
-                    controller: _dose,
-                    icon: Icons.medication_outlined,
-                    hintText: tr.doseHint,
-                    maxLines: 3,
-                    maxLength: 500,
-                    onChanged: notifier.onDoseChange,
-                  ),
-                ],
-                if (_showsLocation(state.type)) ...[
-                  formLabel(tr.locationOptional),
-                  formTextField(
-                    controller: _location,
-                    icon: Icons.location_on_outlined,
-                    hintText: tr.locationHint,
-                    maxLength: 255,
-                    onChanged: notifier.onLocationChange,
-                  ),
-                ],
-                ..._timeSection(state, notifier),
-                ..._repeatSection(state, notifier),
-                formLabel(tr.notesOptional),
-                formTextField(
-                  controller: _notes,
-                  hintText: tr.notesHint,
-                  maxLines: 4,
-                  maxLength: 1000,
-                  onChanged: notifier.onNotesChange,
-                ),
-                SizedBox(height: 32.h),
-                Center(
-                  child: appButton(
-                    buttonName: state.isEditing
-                        ? tr.saveChanges
-                        : tr.addReminder,
-                    func: state.isSaving
-                        ? null
-                        : () {
-                            setState(() => _showErrors = true);
-                            _controller.save(ref);
-                          },
-                  ),
-                ),
-                if (state.isEditing) ...[
-                  SizedBox(height: 12.h),
-                  Center(
-                    child: TextButton.icon(
-                      onPressed: state.isSaving
-                          ? null
-                          : () => _controller.delete(ref),
-                      icon: Icon(
-                        Icons.delete_outline,
-                        color: AppColors.primaryElementError,
-                      ),
-                      label: Text(
-                        tr.deleteReminder,
-                        style: TextStyle(
-                          fontSize: 15.sp,
-                          color: AppColors.primaryElementError,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
               ],
-            ),
-            if (state.isSaving)
-              Positioned.fill(
-                child: ColoredBox(
-                  color: AppColors.primaryBackground.withValues(alpha: 0.2),
-                  child: Center(
-                    child: CircularProgressIndicator(
-                      color: AppColors.primaryElement,
-                    ),
-                  ),
+              if (state.type == "medication") ...[
+                formLabel(tr.dose),
+                formTextField(
+                  controller: _dose,
+                  icon: Icons.medication_outlined,
+                  hintText: tr.doseHint,
+                  maxLines: 3,
+                  maxLength: 500,
+                  onChanged: notifier.onDoseChange,
+                ),
+              ],
+              if (_showsLocation(state.type)) ...[
+                formLabel(tr.locationOptional),
+                formTextField(
+                  controller: _location,
+                  icon: Icons.location_on_outlined,
+                  hintText: tr.locationHint,
+                  maxLength: 255,
+                  onChanged: notifier.onLocationChange,
+                ),
+              ],
+              ..._timeSection(state, notifier),
+              ..._repeatSection(state, notifier),
+              formLabel(tr.notesOptional),
+              formTextField(
+                controller: _notes,
+                hintText: tr.notesHint,
+                maxLines: 4,
+                maxLength: 1000,
+                onChanged: notifier.onNotesChange,
+              ),
+              SizedBox(height: 32.h),
+              Center(
+                child: appButton(
+                  buttonName: state.isEditing ? tr.saveChanges : tr.addReminder,
+                  func: state.isSaving
+                      ? null
+                      : () {
+                          setState(() => _showErrors = true);
+                          _controller.save(ref);
+                        },
                 ),
               ),
-          ],
+              if (state.isEditing) ...[
+                SizedBox(height: 12.h),
+                Center(
+                  child: TextButton.icon(
+                    onPressed: state.isSaving
+                        ? null
+                        : () => _controller.delete(ref),
+                    icon: Icon(
+                      Icons.delete_outline,
+                      color: AppColors.primaryElementError,
+                    ),
+                    label: Text(
+                      tr.deleteReminder,
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        color: AppColors.primaryElementError,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );

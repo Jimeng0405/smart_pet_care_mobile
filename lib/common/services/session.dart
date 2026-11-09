@@ -30,12 +30,10 @@ class Session {
     }
 
     // removes the spinner too
-    // keep sign in page under register so register can still go back
     navKey.currentState?.pushNamedAndRemoveUntil(
       AppRoutesNames.SIGN_IN,
       (route) => false,
     );
-    navKey.currentState?.pushNamed(AppRoutesNames.REGISTER);
   }
 
   // covers the app so nothing else can be tapped while logging out

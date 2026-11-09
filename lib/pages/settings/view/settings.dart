@@ -7,6 +7,7 @@ import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/utils/app_locale.dart';
 import 'package:smart_pet_care/common/widgets/app_bar.dart';
+import 'package:smart_pet_care/common/widgets/page_loader.dart';
 import 'package:smart_pet_care/pages/profile/provider/profile_notifier.dart';
 import 'package:smart_pet_care/pages/profile/view/widgets/profile_widgets.dart';
 import 'package:smart_pet_care/pages/settings/controller/settings_controller.dart';
@@ -52,107 +53,93 @@ class _SettingsState extends ConsumerState<Settings> {
       );
     }
 
-    return Scaffold(
-      backgroundColor: AppColors.primarySecondaryBackground,
-      appBar: buildAppBar(title: tr.settings),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            ListView(
-              padding: EdgeInsets.only(bottom: 32.h),
-              children: [
-                menuSection(
-                  title: tr.notifications,
-                  children: [
-                    switchTile(
-                      icon: Icons.notifications_outlined,
-                      title: tr.allowNotifications,
-                      subtitle: tr.allowNotificationsDesc,
-                      value: notifications.enabled,
-                      onChanged: (value) =>
-                          _controller.setNotification(ref, "enabled", value),
-                    ),
-                    notificationSwitch(
-                      "reminders",
-                      Icons.alarm,
-                      tr.notifReminders,
-                      tr.notifRemindersDesc,
-                    ),
-                    notificationSwitch(
-                      "chat",
-                      Icons.chat_bubble_outline,
-                      tr.notifChat,
-                      tr.notifChatDesc,
-                    ),
-                  ],
-                ),
-                menuSection(
-                  title: tr.appearance,
-                  children: [
-                    switchTile(
-                      icon: Icons.dark_mode_outlined,
-                      title: tr.darkMode,
-                      value: appSettings.darkMode,
-                      onChanged: (value) => _controller.setDarkMode(ref, value),
-                    ),
-                    menuTile(
-                      icon: Icons.language,
-                      title: tr.language,
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            AppLocale.languages[appSettings.language] ?? "",
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              color: AppColors.primarySecondaryElementText,
-                            ),
-                          ),
-                          Icon(
-                            Icons.chevron_right,
-                            color: AppColors.primaryThirdElementText,
-                          ),
-                        ],
-                      ),
-                      onTap: () => _controller.chooseLanguage(ref),
-                    ),
-                  ],
-                ),
-                menuSection(
-                  title: tr.sectionAccount,
-                  children: [
-                    // only email & password accounts have a password
-                    if (user.type == UserProfile.typeEmail)
-                      menuTile(
-                        icon: Icons.lock_outline,
-                        title: tr.changePassword,
-                        onTap: _controller.goToChangePassword,
-                      ),
-                    menuTile(
-                      icon: Icons.delete_forever_outlined,
-                      title: tr.deleteAccount,
-                      subtitle: tr.deleteAccountDesc,
-                      color: AppColors.primaryElementError,
-                      onTap: loader
-                          ? null
-                          : () => _controller.deleteAccount(ref),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            if (loader)
-              Positioned.fill(
-                child: ColoredBox(
-                  color: AppColors.primaryBackground.withValues(alpha: 0.4),
-                  child: Center(
-                    child: CircularProgressIndicator(
-                      color: AppColors.primaryElement,
-                    ),
+    return PageLoader(
+      loading: loader,
+      child: Scaffold(
+        backgroundColor: AppColors.primarySecondaryBackground,
+        appBar: buildAppBar(title: tr.settings),
+        body: SafeArea(
+          child: ListView(
+            padding: EdgeInsets.only(bottom: 32.h),
+            children: [
+              menuSection(
+                title: tr.notifications,
+                children: [
+                  switchTile(
+                    icon: Icons.notifications_outlined,
+                    title: tr.allowNotifications,
+                    subtitle: tr.allowNotificationsDesc,
+                    value: notifications.enabled,
+                    onChanged: (value) =>
+                        _controller.setNotification(ref, "enabled", value),
                   ),
-                ),
+                  notificationSwitch(
+                    "reminders",
+                    Icons.alarm,
+                    tr.notifReminders,
+                    tr.notifRemindersDesc,
+                  ),
+                  notificationSwitch(
+                    "chat",
+                    Icons.chat_bubble_outline,
+                    tr.notifChat,
+                    tr.notifChatDesc,
+                  ),
+                ],
               ),
-          ],
+              menuSection(
+                title: tr.appearance,
+                children: [
+                  switchTile(
+                    icon: Icons.dark_mode_outlined,
+                    title: tr.darkMode,
+                    value: appSettings.darkMode,
+                    onChanged: (value) => _controller.setDarkMode(ref, value),
+                  ),
+                  menuTile(
+                    icon: Icons.language,
+                    title: tr.language,
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          AppLocale.languages[appSettings.language] ?? "",
+                          style: TextStyle(
+                            fontSize: 14.sp,
+                            color: AppColors.primarySecondaryElementText,
+                          ),
+                        ),
+                        Icon(
+                          Icons.chevron_right,
+                          color: AppColors.primaryThirdElementText,
+                        ),
+                      ],
+                    ),
+                    onTap: () => _controller.chooseLanguage(ref),
+                  ),
+                ],
+              ),
+              menuSection(
+                title: tr.sectionAccount,
+                children: [
+                  // only email & password accounts have a password
+                  if (user.type == UserProfile.typeEmail)
+                    menuTile(
+                      icon: Icons.lock_outline,
+                      title: tr.changePassword,
+                      onTap: _controller.goToChangePassword,
+                    ),
+                  menuTile(
+                    icon: Icons.delete_forever_outlined,
+                    title: tr.deleteAccount,
+                    subtitle: tr.deleteAccountDesc,
+                    color: AppColors.primaryElementError,
+                    onTap: loader ? null : () => _controller.deleteAccount(ref),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

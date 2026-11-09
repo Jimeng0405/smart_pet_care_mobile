@@ -11,6 +11,7 @@ import 'package:smart_pet_care/common/widgets/app_bar.dart';
 import 'package:smart_pet_care/common/widgets/app_shadow.dart';
 import 'package:smart_pet_care/common/widgets/app_textfields.dart';
 import 'package:smart_pet_care/common/widgets/button_widgets.dart';
+import 'package:smart_pet_care/common/widgets/page_loader.dart';
 import 'package:smart_pet_care/pages/pets/controller/pet_form_controller.dart';
 import 'package:smart_pet_care/pages/pets/provider/pet_form_notifier.dart';
 import 'package:smart_pet_care/pages/pets/provider/pets_state.dart';
@@ -73,150 +74,138 @@ class _PetFormState extends ConsumerState<PetForm> {
     final state = ref.watch(petFormProvider);
     final notifier = ref.read(petFormProvider.notifier);
 
-    return Scaffold(
-      backgroundColor: AppColors.primarySecondaryBackground,
-      appBar: buildAppBar(title: state.isEditing ? tr.editPet : tr.addPet),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            ListView(
-              padding: EdgeInsets.only(bottom: 32.h),
-              children: [
-                SizedBox(height: 20.h),
-                _photo(state),
-                formLabel(tr.name),
-                formTextField(
-                  controller: _name,
-                  icon: Icons.pets,
-                  hintText: tr.petNameHint,
-                  maxLength: 100,
-                  onChanged: notifier.onNameChange,
-                  errorText: _showErrors && state.name.trim().isEmpty
-                      ? tr.petNameEmpty
-                      : null,
-                ),
-                formLabel(tr.species),
-                chipWrap([
-                  for (var species in petSpecies)
-                    selectChip(
-                      label: speciesLabel(species),
-                      icon: speciesIcon(species),
-                      selected: state.species == species,
-                      onTap: () => notifier.onSpeciesChange(species),
-                    ),
-                ]),
-                formLabel(tr.breedOptional),
-                formTextField(
-                  controller: _breed,
-                  icon: Icons.label_outline,
-                  hintText: tr.breedHint,
-                  maxLength: 100,
-                  onChanged: notifier.onBreedChange,
-                ),
-                formLabel(tr.gender),
-                chipWrap([
-                  for (var gender in petGenders)
-                    selectChip(
-                      label: genderLabel(gender),
-                      icon: genderIcon(gender),
-                      selected: state.gender == gender,
-                      onTap: () => notifier.onGenderChange(gender),
-                    ),
-                ]),
-                formLabel(tr.birthday),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20.w),
-                  child: pickerField(
-                    icon: Icons.cake_outlined,
-                    text: state.dob == null
-                        ? tr.notSet
-                        : "${formatFullDate(state.dob!)} · ${PetItem(dob: formatApiDate(state.dob!)).ageText}",
-                    onTap: () => _pickDob(state, notifier),
+    return PageLoader(
+      loading: state.isSaving,
+      child: Scaffold(
+        backgroundColor: AppColors.primarySecondaryBackground,
+        appBar: buildAppBar(title: state.isEditing ? tr.editPet : tr.addPet),
+        body: SafeArea(
+          child: ListView(
+            padding: EdgeInsets.only(bottom: 32.h),
+            children: [
+              SizedBox(height: 20.h),
+              _photo(state),
+              formLabel(tr.name),
+              formTextField(
+                controller: _name,
+                icon: Icons.pets,
+                hintText: tr.petNameHint,
+                maxLength: 100,
+                onChanged: notifier.onNameChange,
+                errorText: _showErrors && state.name.trim().isEmpty
+                    ? tr.petNameEmpty
+                    : null,
+              ),
+              formLabel(tr.species),
+              chipWrap([
+                for (var species in petSpecies)
+                  selectChip(
+                    label: speciesLabel(species),
+                    icon: speciesIcon(species),
+                    selected: state.species == species,
+                    onTap: () => notifier.onSpeciesChange(species),
                   ),
+              ]),
+              formLabel(tr.breedOptional),
+              formTextField(
+                controller: _breed,
+                icon: Icons.label_outline,
+                hintText: tr.breedHint,
+                maxLength: 100,
+                onChanged: notifier.onBreedChange,
+              ),
+              formLabel(tr.gender),
+              chipWrap([
+                for (var gender in petGenders)
+                  selectChip(
+                    label: genderLabel(gender),
+                    icon: genderIcon(gender),
+                    selected: state.gender == gender,
+                    onTap: () => notifier.onGenderChange(gender),
+                  ),
+              ]),
+              formLabel(tr.birthday),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                child: pickerField(
+                  icon: Icons.cake_outlined,
+                  text: state.dob == null
+                      ? tr.notSet
+                      : "${formatFullDate(state.dob!)} · ${PetItem(dob: formatApiDate(state.dob!)).ageText}",
+                  onTap: () => _pickDob(state, notifier),
                 ),
-                formLabel(tr.weight),
-                Container(
-                  margin: EdgeInsets.symmetric(horizontal: 20.w),
-                  decoration: appBoxDecorationTextField(),
-                  child: TextField(
-                    controller: _weight,
-                    onChanged: notifier.onWeightChange,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-                      LengthLimitingTextInputFormatter(6),
-                    ],
-                    style: TextStyle(color: AppColors.primaryText),
-                    decoration: InputDecoration(
-                      hintText: tr.weightHint,
-                      suffixText: "kg",
-                      prefixIcon: Icon(
-                        Icons.monitor_weight_outlined,
-                        size: 20.sp,
-                        color: AppColors.primarySecondaryElementText,
-                      ),
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 14.w,
-                        vertical: 14.h,
-                      ),
-                      border: InputBorder.none,
-                    ),
+              ),
+              formLabel(tr.weight),
+              Container(
+                margin: EdgeInsets.symmetric(horizontal: 20.w),
+                decoration: appBoxDecorationTextField(),
+                child: TextField(
+                  controller: _weight,
+                  onChanged: notifier.onWeightChange,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
                   ),
-                ),
-                if (_showErrors && state.weight.trim().isEmpty)
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 24.w),
-                    child: fieldErrorText(tr.petWeightEmpty),
-                  ),
-                SizedBox(height: 32.h),
-                Center(
-                  child: appButton(
-                    buttonName: state.isEditing ? tr.saveChanges : tr.addPet,
-                    func: state.isSaving
-                        ? null
-                        : () {
-                            setState(() => _showErrors = true);
-                            _controller.save(ref);
-                          },
-                  ),
-                ),
-                if (state.isEditing) ...[
-                  SizedBox(height: 12.h),
-                  Center(
-                    child: TextButton.icon(
-                      onPressed: state.isSaving
-                          ? null
-                          : () => _controller.delete(ref),
-                      icon: Icon(
-                        Icons.delete_outline,
-                        color: AppColors.primaryElementError,
-                      ),
-                      label: Text(
-                        tr.deletePet,
-                        style: TextStyle(
-                          fontSize: 15.sp,
-                          color: AppColors.primaryElementError,
-                        ),
-                      ),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                    LengthLimitingTextInputFormatter(6),
+                  ],
+                  style: TextStyle(color: AppColors.primaryText),
+                  decoration: InputDecoration(
+                    hintText: tr.weightHint,
+                    suffixText: "kg",
+                    prefixIcon: Icon(
+                      Icons.monitor_weight_outlined,
+                      size: 20.sp,
+                      color: AppColors.primarySecondaryElementText,
                     ),
-                  ),
-                ],
-              ],
-            ),
-            if (state.isSaving)
-              Positioned.fill(
-                child: ColoredBox(
-                  color: AppColors.primaryBackground.withValues(alpha: 0.2),
-                  child: Center(
-                    child: CircularProgressIndicator(
-                      color: AppColors.primaryElement,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 14.w,
+                      vertical: 14.h,
                     ),
+                    border: InputBorder.none,
                   ),
                 ),
               ),
-          ],
+              if (_showErrors && state.weight.trim().isEmpty)
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 24.w),
+                  child: fieldErrorText(tr.petWeightEmpty),
+                ),
+              SizedBox(height: 32.h),
+              Center(
+                child: appButton(
+                  buttonName: state.isEditing ? tr.saveChanges : tr.addPet,
+                  func: state.isSaving
+                      ? null
+                      : () {
+                          setState(() => _showErrors = true);
+                          _controller.save(ref);
+                        },
+                ),
+              ),
+              if (state.isEditing) ...[
+                SizedBox(height: 12.h),
+                Center(
+                  child: TextButton.icon(
+                    onPressed: state.isSaving
+                        ? null
+                        : () => _controller.delete(ref),
+                    icon: Icon(
+                      Icons.delete_outline,
+                      color: AppColors.primaryElementError,
+                    ),
+                    label: Text(
+                      tr.deletePet,
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        color: AppColors.primaryElementError,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );

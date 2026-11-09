@@ -5,6 +5,7 @@ import 'package:smart_pet_care/common/services/push_notifications.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/utils/booking_format.dart';
 import 'package:smart_pet_care/common/widgets/app_bar.dart';
+import 'package:smart_pet_care/common/widgets/page_loader.dart';
 import 'package:smart_pet_care/common/widgets/text_widgets.dart';
 import 'package:smart_pet_care/pages/bookings/controller/booking_actions.dart';
 import 'package:smart_pet_care/pages/bookings/repo/bookings_repo.dart';
@@ -118,11 +119,14 @@ class _BookingDetailState extends State<BookingDetail> {
       );
     }
 
-    return Scaffold(
-      backgroundColor: AppColors.primarySecondaryBackground,
-      appBar: buildAppBar(title: "${bookingTypeLabel(booking?.type)} booking"),
-      body: SafeArea(
-        child: Stack(children: [body, if (_busy) savingOverlay()]),
+    return PageLoader(
+      loading: _busy,
+      child: Scaffold(
+        backgroundColor: AppColors.primarySecondaryBackground,
+        appBar: buildAppBar(
+          title: "${bookingTypeLabel(booking?.type)} booking",
+        ),
+        body: SafeArea(child: body),
       ),
     );
   }

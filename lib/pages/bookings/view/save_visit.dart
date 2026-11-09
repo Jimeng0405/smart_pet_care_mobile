@@ -9,12 +9,12 @@ import 'package:smart_pet_care/common/utils/booking_format.dart';
 import 'package:smart_pet_care/common/utils/date_format.dart';
 import 'package:smart_pet_care/common/widgets/app_bar.dart';
 import 'package:smart_pet_care/common/widgets/button_widgets.dart';
+import 'package:smart_pet_care/common/widgets/page_loader.dart';
 import 'package:smart_pet_care/common/widgets/popup_messages.dart';
 import 'package:smart_pet_care/common/widgets/text_widgets.dart';
 import 'package:smart_pet_care/main.dart';
 import 'package:smart_pet_care/pages/bookings/controller/booking_actions.dart';
 import 'package:smart_pet_care/pages/bookings/repo/bookings_repo.dart';
-import 'package:smart_pet_care/pages/bookings/view/widgets/booking_widgets.dart';
 import 'package:smart_pet_care/pages/reminders/view/widgets/reminder_widgets.dart';
 
 // "Did you book?" -> save the vet appointment / hotel stay that was booked by phone
@@ -189,139 +189,137 @@ class _SaveVisitState extends State<SaveVisit> {
   @override
   Widget build(BuildContext context) {
     bool manual = _args.place == null;
-    return Scaffold(
-      backgroundColor: AppColors.primarySecondaryBackground,
-      appBar: buildAppBar(
-        title: _isVet ? "Save appointment" : "Save hotel stay",
-      ),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            ListView(
-              padding: EdgeInsets.only(bottom: 40.h),
-              children: [
-                formLabel(_isVet ? "Clinic" : "Hotel"),
-                formTextField(
-                  controller: _name,
-                  icon: bookingTypeIcon(_args.type),
-                  hintText: _isVet ? "Clinic name" : "Hotel name",
-                  maxLength: 200,
-                  onChanged: (_) => setState(() {}),
-                  errorText: _showErrors ? _nameError : null,
-                ),
+    return PageLoader(
+      loading: _saving,
+      child: Scaffold(
+        backgroundColor: AppColors.primarySecondaryBackground,
+        appBar: buildAppBar(
+          title: _isVet ? "Save appointment" : "Save hotel stay",
+        ),
+        body: SafeArea(
+          child: ListView(
+            padding: EdgeInsets.only(bottom: 40.h),
+            children: [
+              formLabel(_isVet ? "Clinic" : "Hotel"),
+              formTextField(
+                controller: _name,
+                icon: bookingTypeIcon(_args.type),
+                hintText: _isVet ? "Clinic name" : "Hotel name",
+                maxLength: 200,
+                onChanged: (_) => setState(() {}),
+                errorText: _showErrors ? _nameError : null,
+              ),
+              SizedBox(height: 10.h),
+              formTextField(
+                controller: _phone,
+                icon: Icons.phone_outlined,
+                hintText: "Phone (optional)",
+                keyboardType: TextInputType.phone,
+                maxLength: 50,
+                onChanged: (_) {},
+              ),
+              if (manual || _address.text.isEmpty) ...[
                 SizedBox(height: 10.h),
                 formTextField(
-                  controller: _phone,
-                  icon: Icons.phone_outlined,
-                  hintText: "Phone (optional)",
-                  keyboardType: TextInputType.phone,
-                  maxLength: 50,
+                  controller: _address,
+                  icon: Icons.location_on_outlined,
+                  hintText: "Address (optional)",
+                  maxLength: 500,
                   onChanged: (_) {},
-                ),
-                if (manual || _address.text.isEmpty) ...[
-                  SizedBox(height: 10.h),
-                  formTextField(
-                    controller: _address,
-                    icon: Icons.location_on_outlined,
-                    hintText: "Address (optional)",
-                    maxLength: 500,
-                    onChanged: (_) {},
-                  ),
-                ],
-                if (_isVet) ...[
-                  formLabel("What is it for?"),
-                  chipWrap([
-                    for (var p in _vetPurposes)
-                      selectChip(
-                        label: p,
-                        selected: _purpose == p,
-                        onTap: () => setState(() => _purpose = p),
-                      ),
-                  ]),
-                  if (_purpose == "Other") ...[
-                    SizedBox(height: 10.h),
-                    formTextField(
-                      controller: _title,
-                      hintText: "e.g. Skin allergy follow-up",
-                      maxLength: 150,
-                      onChanged: (_) {},
-                    ),
-                  ],
-                ],
-                formLabel("For which pets?"),
-                _petChips(),
-                ..._timeSection(),
-                formLabel(
-                  _isVet ? "Price (optional)" : "Price quoted (optional)",
-                ),
-                formTextField(
-                  controller: _price,
-                  icon: Icons.payments_outlined,
-                  hintText: "e.g. 80",
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  maxLength: 10,
-                  onChanged: (_) {},
-                ),
-                if (!_isVet) ...[
-                  formLabel("Diet"),
-                  formTextField(
-                    controller: _diet,
-                    icon: Icons.restaurant_outlined,
-                    hintText: "e.g. 1 cup dry food twice a day",
-                    maxLines: 2,
-                    maxLength: 500,
-                    onChanged: (_) {},
-                  ),
-                  formLabel("Medication"),
-                  formTextField(
-                    controller: _medication,
-                    icon: Icons.medication_outlined,
-                    hintText: "e.g. Heartworm pill on Sunday",
-                    maxLines: 2,
-                    maxLength: 500,
-                    onChanged: (_) {},
-                  ),
-                ],
-                formLabel(
-                  _isVet ? "Notes (optional)" : "Care instructions (optional)",
-                ),
-                formTextField(
-                  controller: _notes,
-                  hintText: _isVet
-                      ? "Anything to remember"
-                      : "Vaccination proof, habits, toys...",
-                  maxLines: 3,
-                  maxLength: 1000,
-                  onChanged: (_) {},
-                ),
-                SizedBox(height: 10.h),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8.w),
-                  child: SwitchListTile(
-                    value: _reminder,
-                    activeThumbColor: AppColors.primaryElement,
-                    onChanged: (value) => setState(() => _reminder = value),
-                    title: Text(
-                      _isVet
-                          ? "Remind me of the appointment"
-                          : "Remind me of check-in",
-                      style: TextStyle(fontSize: 14.sp),
-                    ),
-                  ),
-                ),
-                SizedBox(height: 20.h),
-                Center(
-                  child: appButton(
-                    buttonName: "Save booking",
-                    func: _saving ? null : _save,
-                  ),
                 ),
               ],
-            ),
-            if (_saving) savingOverlay(),
-          ],
+              if (_isVet) ...[
+                formLabel("What is it for?"),
+                chipWrap([
+                  for (var p in _vetPurposes)
+                    selectChip(
+                      label: p,
+                      selected: _purpose == p,
+                      onTap: () => setState(() => _purpose = p),
+                    ),
+                ]),
+                if (_purpose == "Other") ...[
+                  SizedBox(height: 10.h),
+                  formTextField(
+                    controller: _title,
+                    hintText: "e.g. Skin allergy follow-up",
+                    maxLength: 150,
+                    onChanged: (_) {},
+                  ),
+                ],
+              ],
+              formLabel("For which pets?"),
+              _petChips(),
+              ..._timeSection(),
+              formLabel(
+                _isVet ? "Price (optional)" : "Price quoted (optional)",
+              ),
+              formTextField(
+                controller: _price,
+                icon: Icons.payments_outlined,
+                hintText: "e.g. 80",
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                maxLength: 10,
+                onChanged: (_) {},
+              ),
+              if (!_isVet) ...[
+                formLabel("Diet"),
+                formTextField(
+                  controller: _diet,
+                  icon: Icons.restaurant_outlined,
+                  hintText: "e.g. 1 cup dry food twice a day",
+                  maxLines: 2,
+                  maxLength: 500,
+                  onChanged: (_) {},
+                ),
+                formLabel("Medication"),
+                formTextField(
+                  controller: _medication,
+                  icon: Icons.medication_outlined,
+                  hintText: "e.g. Heartworm pill on Sunday",
+                  maxLines: 2,
+                  maxLength: 500,
+                  onChanged: (_) {},
+                ),
+              ],
+              formLabel(
+                _isVet ? "Notes (optional)" : "Care instructions (optional)",
+              ),
+              formTextField(
+                controller: _notes,
+                hintText: _isVet
+                    ? "Anything to remember"
+                    : "Vaccination proof, habits, toys...",
+                maxLines: 3,
+                maxLength: 1000,
+                onChanged: (_) {},
+              ),
+              SizedBox(height: 10.h),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8.w),
+                child: SwitchListTile(
+                  value: _reminder,
+                  activeThumbColor: AppColors.primaryElement,
+                  onChanged: (value) => setState(() => _reminder = value),
+                  title: Text(
+                    _isVet
+                        ? "Remind me of the appointment"
+                        : "Remind me of check-in",
+                    style: TextStyle(fontSize: 14.sp),
+                  ),
+                ),
+              ),
+              SizedBox(height: 20.h),
+              Center(
+                child: appButton(
+                  buttonName: "Save booking",
+                  func: _saving ? null : _save,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

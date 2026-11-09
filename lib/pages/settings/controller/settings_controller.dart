@@ -90,7 +90,8 @@ class SettingsController {
       await ProfileRepo.deleteMe();
       await Session.clear();
       // the sign in page shares this loader , it must not open with the spinner
-      loader.setLoaderValue(false);
+      // (the account is gone by now , a closed page must not stop the move to sign in)
+      if (ref.context.mounted) loader.setLoaderValue(false);
       toastInfo(msg: tr.accountDeleted);
       navKey.currentState?.pushNamedAndRemoveUntil(
         AppRoutesNames.SIGN_IN,

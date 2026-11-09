@@ -7,6 +7,7 @@ import 'package:smart_pet_care/common/utils/booking_format.dart';
 import 'package:smart_pet_care/common/utils/date_format.dart';
 import 'package:smart_pet_care/common/widgets/app_bar.dart';
 import 'package:smart_pet_care/common/widgets/button_widgets.dart';
+import 'package:smart_pet_care/common/widgets/page_loader.dart';
 import 'package:smart_pet_care/common/widgets/popup_messages.dart';
 import 'package:smart_pet_care/common/widgets/text_widgets.dart';
 import 'package:smart_pet_care/main.dart';
@@ -201,93 +202,91 @@ class _SitterBookingFormState extends State<SitterBookingForm> {
     var service = _selected;
     int units = service == null ? 0 : serviceUnits(service.unit, _start, _end);
 
-    return Scaffold(
-      backgroundColor: AppColors.primarySecondaryBackground,
-      appBar: buildAppBar(
-        title: "Book ${sitter.name?.split(" ").first ?? "sitter"}",
-      ),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            ListView(
-              padding: EdgeInsets.only(bottom: 40.h),
-              children: [
-                formLabel("Service"),
-                chipWrap([
-                  for (var s in sitter.services)
-                    selectChip(
-                      label:
-                          "${serviceLabel(s.service)} · ${formatPrice(s.price)}${unitLabel(s.unit)}",
-                      icon: serviceIcon(s.service),
-                      selected: _service == s.service,
-                      onTap: () => setState(() {
-                        _service = s.service;
-                        _end = _defaultEnd(_start);
-                      }),
-                    ),
-                ]),
-                formLabel("For which pets?"),
-                _petChips(sitter),
-                ..._timeSection(),
-                formLabel("Special instructions (optional)"),
-                formTextField(
-                  controller: _notes,
-                  hintText: "Feeding amounts, habits, where the leash is...",
-                  maxLines: 4,
-                  maxLength: 1000,
-                  onChanged: (_) {},
-                ),
-                formLabel("Emergency contact (optional)"),
-                formTextField(
-                  controller: _emergency,
-                  icon: Icons.contact_phone_outlined,
-                  hintText: "Name and phone, e.g. Ali 012-345 6789",
-                  maxLength: 100,
-                  onChanged: (_) {},
-                ),
-                SizedBox(height: 20.h),
-                if (service != null)
-                  infoCard(
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: text14Normal(
-                              text:
-                                  "$units × ${formatPrice(service.price)}${unitLabel(service.unit)}",
-                            ),
+    return PageLoader(
+      loading: _saving,
+      child: Scaffold(
+        backgroundColor: AppColors.primarySecondaryBackground,
+        appBar: buildAppBar(
+          title: "Book ${sitter.name?.split(" ").first ?? "sitter"}",
+        ),
+        body: SafeArea(
+          child: ListView(
+            padding: EdgeInsets.only(bottom: 40.h),
+            children: [
+              formLabel("Service"),
+              chipWrap([
+                for (var s in sitter.services)
+                  selectChip(
+                    label:
+                        "${serviceLabel(s.service)} · ${formatPrice(s.price)}${unitLabel(s.unit)}",
+                    icon: serviceIcon(s.service),
+                    selected: _service == s.service,
+                    onTap: () => setState(() {
+                      _service = s.service;
+                      _end = _defaultEnd(_start);
+                    }),
+                  ),
+              ]),
+              formLabel("For which pets?"),
+              _petChips(sitter),
+              ..._timeSection(),
+              formLabel("Special instructions (optional)"),
+              formTextField(
+                controller: _notes,
+                hintText: "Feeding amounts, habits, where the leash is...",
+                maxLines: 4,
+                maxLength: 1000,
+                onChanged: (_) {},
+              ),
+              formLabel("Emergency contact (optional)"),
+              formTextField(
+                controller: _emergency,
+                icon: Icons.contact_phone_outlined,
+                hintText: "Name and phone, e.g. Ali 012-345 6789",
+                maxLength: 100,
+                onChanged: (_) {},
+              ),
+              SizedBox(height: 20.h),
+              if (service != null)
+                infoCard(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: text14Normal(
+                            text:
+                                "$units × ${formatPrice(service.price)}${unitLabel(service.unit)}",
                           ),
-                          Text(
-                            formatPrice(units * service.price),
-                            style: TextStyle(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.primaryElement,
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 4.h),
-                      Text(
-                        "Pay the sitter directly. The sitter confirms the request first.",
-                        style: TextStyle(
-                          fontSize: 12.sp,
-                          color: AppColors.primaryThirdElementText,
                         ),
+                        Text(
+                          formatPrice(units * service.price),
+                          style: TextStyle(
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primaryElement,
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 4.h),
+                    Text(
+                      "Pay the sitter directly. The sitter confirms the request first.",
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: AppColors.primaryThirdElementText,
                       ),
-                    ],
-                  ),
-                SizedBox(height: 20.h),
-                Center(
-                  child: appButton(
-                    buttonName: "Send booking request",
-                    func: _saving ? null : _submit,
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            if (_saving) savingOverlay(),
-          ],
+              SizedBox(height: 20.h),
+              Center(
+                child: appButton(
+                  buttonName: "Send booking request",
+                  func: _saving ? null : _submit,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

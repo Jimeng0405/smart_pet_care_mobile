@@ -6,6 +6,7 @@ import 'package:smart_pet_care/common/utils/app_locale.dart';
 import 'package:smart_pet_care/common/utils/date_format.dart';
 import 'package:smart_pet_care/common/widgets/app_bar.dart';
 import 'package:smart_pet_care/common/widgets/button_widgets.dart';
+import 'package:smart_pet_care/common/widgets/page_loader.dart';
 import 'package:smart_pet_care/common/widgets/text_widgets.dart';
 import 'package:smart_pet_care/pages/pets/controller/vaccination_form_controller.dart';
 import 'package:smart_pet_care/pages/pets/provider/pets_state.dart';
@@ -69,125 +70,113 @@ class _VaccinationFormState extends ConsumerState<VaccinationForm> {
     final state = ref.watch(vaccinationFormProvider);
     final notifier = ref.read(vaccinationFormProvider.notifier);
 
-    return Scaffold(
-      backgroundColor: AppColors.primarySecondaryBackground,
-      appBar: buildAppBar(
-        title: state.isEditing ? tr.editVaccination : tr.addVaccination,
-      ),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            ListView(
-              padding: EdgeInsets.only(bottom: 32.h),
-              children: [
-                formLabel(tr.vaccine),
-                formTextField(
-                  controller: _vaccine,
-                  icon: Icons.vaccines_outlined,
-                  hintText: tr.vaccineHint,
-                  maxLength: 100,
-                  onChanged: notifier.onVaccineChange,
-                  errorText: _showErrors && state.vaccine.trim().isEmpty
-                      ? tr.vaccineEmpty
-                      : null,
-                ),
-                formLabel(tr.dateGiven),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20.w),
-                  child: pickerField(
-                    icon: Icons.event_available_outlined,
-                    text: formatFullDate(state.dateGiven),
-                    onTap: () => _pickDateGiven(state, notifier),
-                  ),
-                ),
-                formLabel(tr.nextDueOptional),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20.w),
-                  child: pickerField(
-                    icon: Icons.event_repeat_outlined,
-                    text: state.nextDue == null
-                        ? tr.notSet
-                        : formatFullDate(state.nextDue!),
-                    onTap: () => _pickNextDue(state, notifier),
-                    onClear: state.nextDue == null
-                        ? null
-                        : () => notifier.onNextDueChange(null),
-                  ),
-                ),
-                if (state.canRemind)
-                  menuSection(
-                    children: [
-                      switchTile(
-                        icon: Icons.alarm,
-                        title: tr.remindOnDueDate,
-                        subtitle: tr.remindOnDueDateDesc,
-                        value: state.remind,
-                        onChanged: notifier.onRemindChange,
-                      ),
-                    ],
-                  ),
-                formLabel(tr.notesOptional),
-                formTextField(
-                  controller: _notes,
-                  hintText: tr.vaccinationNotesHint,
-                  maxLines: 4,
-                  maxLength: 1000,
-                  onChanged: notifier.onNotesChange,
-                ),
-                SizedBox(height: 32.h),
-                Center(
-                  child: appButton(
-                    buttonName: state.isEditing
-                        ? tr.saveChanges
-                        : tr.addVaccination,
-                    func: state.isSaving
-                        ? null
-                        : () {
-                            setState(() => _showErrors = true);
-                            _controller.save(ref);
-                          },
-                  ),
-                ),
-                if (state.isEditing) ...[
-                  SizedBox(height: 12.h),
-                  Center(
-                    child: TextButton.icon(
-                      onPressed: state.isSaving
-                          ? null
-                          : () => _controller.delete(ref),
-                      icon: Icon(
-                        Icons.delete_outline,
-                        color: AppColors.primaryElementError,
-                      ),
-                      label: Text(
-                        tr.deleteVaccination,
-                        style: TextStyle(
-                          fontSize: 15.sp,
-                          color: AppColors.primaryElementError,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-                if (state.nextDue != null && !state.canRemind)
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(24.w, 12.h, 24.w, 0),
-                    child: text14Normal(text: tr.nextDuePassed),
-                  ),
-              ],
-            ),
-            if (state.isSaving)
-              Positioned.fill(
-                child: ColoredBox(
-                  color: AppColors.primaryBackground.withValues(alpha: 0.2),
-                  child: Center(
-                    child: CircularProgressIndicator(
-                      color: AppColors.primaryElement,
-                    ),
-                  ),
+    return PageLoader(
+      loading: state.isSaving,
+      child: Scaffold(
+        backgroundColor: AppColors.primarySecondaryBackground,
+        appBar: buildAppBar(
+          title: state.isEditing ? tr.editVaccination : tr.addVaccination,
+        ),
+        body: SafeArea(
+          child: ListView(
+            padding: EdgeInsets.only(bottom: 32.h),
+            children: [
+              formLabel(tr.vaccine),
+              formTextField(
+                controller: _vaccine,
+                icon: Icons.vaccines_outlined,
+                hintText: tr.vaccineHint,
+                maxLength: 100,
+                onChanged: notifier.onVaccineChange,
+                errorText: _showErrors && state.vaccine.trim().isEmpty
+                    ? tr.vaccineEmpty
+                    : null,
+              ),
+              formLabel(tr.dateGiven),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                child: pickerField(
+                  icon: Icons.event_available_outlined,
+                  text: formatFullDate(state.dateGiven),
+                  onTap: () => _pickDateGiven(state, notifier),
                 ),
               ),
-          ],
+              formLabel(tr.nextDueOptional),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                child: pickerField(
+                  icon: Icons.event_repeat_outlined,
+                  text: state.nextDue == null
+                      ? tr.notSet
+                      : formatFullDate(state.nextDue!),
+                  onTap: () => _pickNextDue(state, notifier),
+                  onClear: state.nextDue == null
+                      ? null
+                      : () => notifier.onNextDueChange(null),
+                ),
+              ),
+              if (state.canRemind)
+                menuSection(
+                  children: [
+                    switchTile(
+                      icon: Icons.alarm,
+                      title: tr.remindOnDueDate,
+                      subtitle: tr.remindOnDueDateDesc,
+                      value: state.remind,
+                      onChanged: notifier.onRemindChange,
+                    ),
+                  ],
+                ),
+              formLabel(tr.notesOptional),
+              formTextField(
+                controller: _notes,
+                hintText: tr.vaccinationNotesHint,
+                maxLines: 4,
+                maxLength: 1000,
+                onChanged: notifier.onNotesChange,
+              ),
+              SizedBox(height: 32.h),
+              Center(
+                child: appButton(
+                  buttonName: state.isEditing
+                      ? tr.saveChanges
+                      : tr.addVaccination,
+                  func: state.isSaving
+                      ? null
+                      : () {
+                          setState(() => _showErrors = true);
+                          _controller.save(ref);
+                        },
+                ),
+              ),
+              if (state.isEditing) ...[
+                SizedBox(height: 12.h),
+                Center(
+                  child: TextButton.icon(
+                    onPressed: state.isSaving
+                        ? null
+                        : () => _controller.delete(ref),
+                    icon: Icon(
+                      Icons.delete_outline,
+                      color: AppColors.primaryElementError,
+                    ),
+                    label: Text(
+                      tr.deleteVaccination,
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        color: AppColors.primaryElementError,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+              if (state.nextDue != null && !state.canRemind)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(24.w, 12.h, 24.w, 0),
+                  child: text14Normal(text: tr.nextDuePassed),
+                ),
+            ],
+          ),
         ),
       ),
     );
