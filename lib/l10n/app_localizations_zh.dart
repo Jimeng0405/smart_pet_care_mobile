@@ -1187,4 +1187,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fillMissingDetails => '请填写缺少的信息';
+
+  @override
+  String get loggingOut => '正在退出登录...';
 }

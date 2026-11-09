@@ -370,5 +370,6 @@
   "lostMessageLabel": "给发现者的留言",
   "saveMessage": "保存留言",
   "lostMessageSaved": "留言已保存",
-  "fillMissingDetails": "请填写缺少的信息"
+  "fillMissingDetails": "请填写缺少的信息",
+  "loggingOut": "正在退出登录..."
 }

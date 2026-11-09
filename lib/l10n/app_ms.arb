@@ -370,5 +370,6 @@
   "lostMessageLabel": "Mesej untuk penemu",
   "saveMessage": "Simpan mesej",
   "lostMessageSaved": "Mesej disimpan",
-  "fillMissingDetails": "Sila lengkapkan butiran yang tertinggal"
+  "fillMissingDetails": "Sila lengkapkan butiran yang tertinggal",
+  "loggingOut": "Sedang log keluar..."
 }

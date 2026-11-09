@@ -1238,4 +1238,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get fillMissingDetails => 'Sila lengkapkan butiran yang tertinggal';
+
+  @override
+  String get loggingOut => 'Sedang log keluar...';
 }

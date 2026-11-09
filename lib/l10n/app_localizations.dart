@@ -2325,6 +2325,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please fill in the missing details'**
   String get fillMissingDetails;
+
+  /// No description provided for @loggingOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Logging out...'**
+  String get loggingOut;
 }
 
 class _AppLocalizationsDelegate

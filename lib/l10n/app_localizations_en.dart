@@ -1241,4 +1241,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fillMissingDetails => 'Please fill in the missing details';
+
+  @override
+  String get loggingOut => 'Logging out...';
 }

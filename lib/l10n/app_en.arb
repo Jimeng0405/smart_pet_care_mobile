@@ -610,5 +610,6 @@
   "lostMessageLabel": "Message for the finder",
   "saveMessage": "Save message",
   "lostMessageSaved": "Message saved",
-  "fillMissingDetails": "Please fill in the missing details"
+  "fillMissingDetails": "Please fill in the missing details",
+  "loggingOut": "Logging out..."
 }
