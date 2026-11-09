@@ -48,7 +48,7 @@ class _AdoptionDetailPageState extends ConsumerState<AdoptionDetailPage> {
     if (_id == null) {
       setState(() {
         _notFound = true;
-        _error = "Animal not found";
+        _error = "Post not found";
       });
       return;
     }
@@ -148,7 +148,7 @@ class _AdoptionDetailPageState extends ConsumerState<AdoptionDetailPage> {
       return detailPlaceholder(
         error: _error,
         notFound: _notFound,
-        notFoundTitle: "Animal not found",
+        notFoundTitle: "Post not found",
         onRetry: _load,
       );
     }
