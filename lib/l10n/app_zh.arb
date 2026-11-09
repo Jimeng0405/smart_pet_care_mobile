@@ -229,7 +229,7 @@
   "logout": "退出登录",
   "logoutConfirm": "确定要退出登录吗？",
   "sectionPetCare": "宠物护理",
-  "sectionCommunity": "社区",
+  "sectionRole": "角色",
   "sectionAccount": "账户",
   "name": "姓名",
   "nameHint": "请输入姓名",

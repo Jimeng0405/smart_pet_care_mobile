@@ -775,7 +775,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get sectionPetCare => 'Penjagaan haiwan';
 
   @override
-  String get sectionCommunity => 'Komuniti';
+  String get sectionRole => 'Peranan';
 
   @override
   String get sectionAccount => 'Akaun';

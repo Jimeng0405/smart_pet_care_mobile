@@ -749,7 +749,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sectionPetCare => '宠物护理';
 
   @override
-  String get sectionCommunity => '社区';
+  String get sectionRole => '角色';
 
   @override
   String get sectionAccount => '账户';

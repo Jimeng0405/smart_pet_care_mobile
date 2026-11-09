@@ -87,7 +87,7 @@ class _ProfileState extends ConsumerState<Profile> {
                 ],
               ),
               menuSection(
-                title: tr.sectionCommunity,
+                title: tr.sectionRole,
                 children: [
                   menuTile(
                     icon: Icons.volunteer_activism_outlined,

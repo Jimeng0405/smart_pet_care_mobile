@@ -420,7 +420,7 @@
   "logout": "Log out",
   "logoutConfirm": "Log out of Smart Pet Care?",
   "sectionPetCare": "Pet care",
-  "sectionCommunity": "Community",
+  "sectionRole": "Role",
   "sectionAccount": "Account",
   "name": "Name",
   "nameHint": "Enter your name",

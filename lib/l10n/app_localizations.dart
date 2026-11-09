@@ -1474,11 +1474,11 @@ abstract class AppLocalizations {
   /// **'Pet care'**
   String get sectionPetCare;
 
-  /// No description provided for @sectionCommunity.
+  /// No description provided for @sectionRole.
   ///
   /// In en, this message translates to:
-  /// **'Community'**
-  String get sectionCommunity;
+  /// **'Role'**
+  String get sectionRole;
 
   /// No description provided for @sectionAccount.
   ///

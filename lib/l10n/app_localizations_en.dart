@@ -783,7 +783,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sectionPetCare => 'Pet care';
 
   @override
-  String get sectionCommunity => 'Community';
+  String get sectionRole => 'Role';
 
   @override
   String get sectionAccount => 'Account';
