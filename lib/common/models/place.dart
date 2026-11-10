@@ -1,9 +1,9 @@
 import 'package:geolocator/geolocator.dart';
-import 'package:smart_pet_care/common/utils/opening_hours.dart';
 
-// a vet clinic or pet hotel from OpenStreetMap (not a partner of the app)
+// a vet clinic or pet hotel (not a partner of the app) , from the server's places table
+// (TomTom data) or , when that is down , OpenStreetMap
 class PlaceItem {
-  // exp : "node/123456"
+  // exp : "place/12" (saved place) , "node/123456" (OpenStreetMap)
   String ref;
   String name;
   double lat;
@@ -12,8 +12,8 @@ class PlaceItem {
   String? address;
   String? openingHours;
   String? website;
-  // vet services we can tell from the map data : vaccination , surgery , 24_hour , exotic
-  Set<String> services;
+  // an admin checked the details
+  bool verified;
   // from the search point
   double? distanceKm;
 
@@ -26,11 +26,11 @@ class PlaceItem {
     this.address,
     this.openingHours,
     this.website,
-    this.services = const {},
+    this.verified = false,
     this.distanceKm,
   });
 
-  // one element of an Overpass answer , null when it has no name / position
+  // one element of the server's answer (Overpass shape) , null when it has no name / position
   static PlaceItem? fromOsm(
     Map<String, dynamic> element, {
     double? originLat,
@@ -66,19 +66,6 @@ class PlaceItem {
     }
 
     String hours = tags["opening_hours"] ?? "";
-    String text = [
-      name,
-      tags["description"],
-      tags["healthcare:speciality"],
-      tags["veterinary"],
-    ].whereType<String>().join(" ").toLowerCase();
-    Set<String> services = {
-      if (isAlwaysOpen(hours) || tags["emergency"] == "yes") "24_hour",
-      if (text.contains("vaccin")) "vaccination",
-      if (text.contains("surg")) "surgery",
-      if (text.contains("exotic") || tags["veterinary:exotic"] == "yes")
-        "exotic",
-    };
 
     double? distance;
     if (originLat != null && originLng != null) {
@@ -101,11 +88,8 @@ class PlaceItem {
       address: address,
       openingHours: hours.isEmpty ? null : hours,
       website: tags["website"] ?? tags["contact:website"],
-      services: services,
+      verified: tags["verified"] == "yes",
       distanceKm: distance,
     );
   }
-
-  // true / false , null = the map has no (readable) hours
-  bool? get openNow => isOpenAt(openingHours, DateTime.now());
 }

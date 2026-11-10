@@ -40,7 +40,6 @@ class _SaveVisitState extends State<SaveVisit> {
   late PlaceArgs _args;
   bool _started = false;
   final _name = TextEditingController();
-  final _phone = TextEditingController();
   final _address = TextEditingController();
   final _title = TextEditingController();
   final _price = TextEditingController();
@@ -76,7 +75,6 @@ class _SaveVisitState extends State<SaveVisit> {
     _args = args is PlaceArgs ? args : const PlaceArgs(type: "vet");
     var place = _args.place;
     _name.text = place?.name ?? "";
-    _phone.text = place?.phone ?? "";
     _address.text = place?.address ?? "";
 
     // tomorrow 10 AM , hotel : 2 nights
@@ -90,7 +88,6 @@ class _SaveVisitState extends State<SaveVisit> {
   void dispose() {
     for (var c in [
       _name,
-      _phone,
       _address,
       _title,
       _price,
@@ -157,7 +154,6 @@ class _SaveVisitState extends State<SaveVisit> {
         "start_at": _start.toUtc().toIso8601String(),
         if (!_isVet) "end_at": _end.toUtc().toIso8601String(),
         "place_name": _name.text.trim(),
-        "place_phone": optional(_phone),
         "place_address": optional(_address),
         "place_lat": place?.lat,
         "place_lng": place?.lng,
@@ -208,15 +204,6 @@ class _SaveVisitState extends State<SaveVisit> {
                 maxLength: 200,
                 onChanged: (_) => setState(() {}),
                 errorText: _showErrors ? _nameError : null,
-              ),
-              SizedBox(height: 10.h),
-              formTextField(
-                controller: _phone,
-                icon: Icons.phone_outlined,
-                hintText: "Phone (optional)",
-                keyboardType: TextInputType.phone,
-                maxLength: 50,
-                onChanged: (_) {},
               ),
               if (manual || _address.text.isEmpty) ...[
                 SizedBox(height: 10.h),

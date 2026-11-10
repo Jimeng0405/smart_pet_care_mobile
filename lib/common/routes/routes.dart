@@ -6,7 +6,6 @@ import 'package:smart_pet_care/common/utils/constants.dart';
 import 'package:smart_pet_care/pages/application/view/application.dart';
 import 'package:smart_pet_care/pages/chatbot/view/chatbot.dart';
 import 'package:smart_pet_care/pages/bookings/view/booking_detail.dart';
-import 'package:smart_pet_care/pages/bookings/view/place_detail.dart';
 import 'package:smart_pet_care/pages/bookings/view/places_page.dart';
 import 'package:smart_pet_care/pages/bookings/view/save_visit.dart';
 import 'package:smart_pet_care/pages/bookings/view/sitter_application.dart';
@@ -74,7 +73,6 @@ class AppPages {
       RouteEntity(path: AppRoutesNames.CHAT_HISTORY, page: ChatHistory()),
       RouteEntity(path: AppRoutesNames.BOOKING_DETAIL, page: BookingDetail()),
       RouteEntity(path: AppRoutesNames.PLACES, page: PlacesPage()),
-      RouteEntity(path: AppRoutesNames.PLACE_DETAIL, page: PlaceDetail()),
       RouteEntity(path: AppRoutesNames.SAVE_VISIT, page: SaveVisit()),
       RouteEntity(path: AppRoutesNames.SITTERS, page: SitterList()),
       RouteEntity(path: AppRoutesNames.SITTER_PROFILE, page: SitterProfile()),

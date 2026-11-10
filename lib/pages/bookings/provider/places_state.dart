@@ -10,9 +10,6 @@ class PlacesState {
   final LatLng? myLocation;
   final List<PlaceItem> places;
   final int radius;
-  final bool openNowOnly;
-  // vet services : vaccination , surgery , 24_hour , exotic
-  final Set<String> services;
   final bool showMap;
   // the place picked on the map
   final String? selectedRef;
@@ -24,23 +21,12 @@ class PlacesState {
     this.myLocation,
     this.places = const [],
     this.radius = 5000,
-    this.openNowOnly = false,
-    this.services = const {},
     this.showMap = true,
     this.selectedRef,
   });
 
-  // the map data is missing a lot (hours , services) , so a filter only keeps
-  // the places the map says match
-  List<PlaceItem> get visible {
-    return places.where((p) {
-      if (openNowOnly && p.openNow != true) return false;
-      return services.every(p.services.contains);
-    }).toList();
-  }
-
   PlaceItem? get selected {
-    for (var p in visible) {
+    for (var p in places) {
       if (p.ref == selectedRef) return p;
     }
     return null;
@@ -54,8 +40,6 @@ class PlacesState {
     LatLng? myLocation,
     List<PlaceItem>? places,
     int? radius,
-    bool? openNowOnly,
-    Set<String>? services,
     bool? showMap,
     String? selectedRef,
   }) {
@@ -66,8 +50,6 @@ class PlacesState {
       myLocation: myLocation ?? this.myLocation,
       places: places ?? this.places,
       radius: radius ?? this.radius,
-      openNowOnly: openNowOnly ?? this.openNowOnly,
-      services: services ?? this.services,
       showMap: showMap ?? this.showMap,
       selectedRef: selectedRef,
     );

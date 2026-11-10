@@ -7,7 +7,6 @@ import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
 import 'package:smart_pet_care/common/services/places_service.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
-import 'package:smart_pet_care/common/utils/booking_format.dart';
 import 'package:smart_pet_care/common/widgets/app_bar.dart';
 import 'package:smart_pet_care/common/widgets/text_widgets.dart';
 import 'package:smart_pet_care/main.dart';
@@ -17,7 +16,9 @@ import 'package:smart_pet_care/pages/bookings/provider/places_state.dart';
 import 'package:smart_pet_care/pages/bookings/view/widgets/booking_widgets.dart';
 import 'package:smart_pet_care/pages/reminders/view/widgets/reminder_widgets.dart';
 
-// vet clinics or pet hotels near me , on a map or as a list (OpenStreetMap data)
+// vet clinics or pet hotels near me , on a map or as a list (TomTom data , OpenStreetMap map)
+// tap a place -> its Google search in the browser (phone , hours , reviews) ,
+// back in the app -> "Did you book?" (only when the app is still open , a restart doesn't ask)
 // route argument : "vet" or "hotel"
 class PlacesPage extends ConsumerStatefulWidget {
   const PlacesPage({super.key});
@@ -26,12 +27,33 @@ class PlacesPage extends ConsumerStatefulWidget {
   ConsumerState<PlacesPage> createState() => _PlacesPageState();
 }
 
-class _PlacesPageState extends ConsumerState<PlacesPage> {
+class _PlacesPageState extends ConsumerState<PlacesPage>
+    with WidgetsBindingObserver {
   final MapController _map = MapController();
   String _type = "vet";
   bool _started = false;
   // the map was dragged away from the search point -> "Search this area"
   bool _moved = false;
+  // the place opened in the browser , asked about when the user comes back
+  PlaceItem? _askFor;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || _askFor == null) return;
+    var place = _askFor!;
+    _askFor = null;
+    // let the page settle after coming back
+    Future.delayed(
+      const Duration(milliseconds: 400),
+      () => _askIfBooked(place),
+    );
+  }
 
   @override
   void didChangeDependencies() {
@@ -48,6 +70,7 @@ class _PlacesPageState extends ConsumerState<PlacesPage> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _map.dispose();
     super.dispose();
   }
@@ -61,9 +84,41 @@ class _PlacesPageState extends ConsumerState<PlacesPage> {
 
   bool get _isVet => _type == "vet";
 
-  void _openPlace(PlaceItem? place) {
+  Future<void> _openPlace(PlaceItem place) async {
+    bool opened = await BookingActions.searchOnWeb(
+      place.name,
+      address: place.address,
+    );
+    if (opened) _askFor = place;
+  }
+
+  Future<void> _askIfBooked(PlaceItem place) async {
+    if (!mounted) return;
+    var booked = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.primaryBackground,
+        title: Text(
+          _isVet ? "Did you book an appointment?" : "Did you book a stay?",
+        ),
+        content: Text(
+          "At ${place.name}? Save the date and time here. We'll remind you and keep it in My Bookings.",
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text("No"),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text("Yes, save it"),
+          ),
+        ],
+      ),
+    );
+    if (booked != true) return;
     navKey.currentState?.pushNamed(
-      AppRoutesNames.PLACE_DETAIL,
+      AppRoutesNames.SAVE_VISIT,
       arguments: PlaceArgs(type: _type, place: place),
     );
   }
@@ -130,22 +185,6 @@ class _PlacesPageState extends ConsumerState<PlacesPage> {
               ),
             ),
           ),
-          SizedBox(width: 8.w),
-          selectChip(
-            label: "Open now",
-            icon: Icons.access_time,
-            selected: state.openNowOnly,
-            onTap: notifier.toggleOpenNow,
-          ),
-          if (_isVet)
-            for (var (value, label) in vetServices) ...[
-              SizedBox(width: 8.w),
-              selectChip(
-                label: label,
-                selected: state.services.contains(value),
-                onTap: () => notifier.toggleService(value),
-              ),
-            ],
         ],
       ),
     );
@@ -175,7 +214,7 @@ class _PlacesPageState extends ConsumerState<PlacesPage> {
   }
 
   Widget _mapView(PlacesState state, PlacesNotifier notifier) {
-    var places = state.visible;
+    var places = state.places;
     var selected = state.selected;
     return Stack(
       children: [
@@ -221,26 +260,14 @@ class _PlacesPageState extends ConsumerState<PlacesPage> {
                 for (var place in places)
                   Marker(
                     point: LatLng(place.lat, place.lng),
-                    width: 40.w,
-                    height: 40.w,
-                    alignment: Alignment.topCenter,
+                    width: 46.w,
+                    height: 46.w,
                     child: GestureDetector(
                       onTap: () => notifier.select(place.ref),
-                      child: Icon(
-                        Icons.location_on,
-                        size: place.ref == state.selectedRef ? 40.sp : 34.sp,
-                        color: place.ref == state.selectedRef
-                            ? AppColors.primaryElement
-                            : (_isVet
-                                  ? AppColors.primaryElementError
-                                  : AppColors.primaryElementStatus),
-                      ),
+                      child: _placeMarker(place.ref == state.selectedRef),
                     ),
                   ),
               ],
-            ),
-            const SimpleAttributionWidget(
-              source: Text("OpenStreetMap contributors"),
             ),
           ],
         ),
@@ -337,6 +364,39 @@ class _PlacesPageState extends ConsumerState<PlacesPage> {
     );
   }
 
+  // a solid round badge with a white ring and shadow , stands out on any map colour
+  // vet : dark blue + hospital , hotel : orange + bed , selected : bigger with a yellow ring
+  Widget _placeMarker(bool selected) {
+    double size = (selected ? 44 : 34).w;
+    return Center(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: _isVet ? const Color(0xFF1E40AF) : const Color(0xFFEA580C),
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: selected ? const Color(0xFFFACC15) : Colors.white,
+            width: selected ? 4 : 3,
+          ),
+          boxShadow: const [
+            BoxShadow(
+              color: Colors.black45,
+              blurRadius: 6,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Icon(
+          _isVet ? Icons.local_hospital : Icons.hotel,
+          color: Colors.white,
+          size: size * 0.5,
+        ),
+      ),
+    );
+  }
+
   Widget _pill({required Widget child}) {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 30.w),
@@ -351,7 +411,7 @@ class _PlacesPageState extends ConsumerState<PlacesPage> {
   }
 
   Widget _listView(PlacesState state, PlacesNotifier notifier) {
-    var places = state.visible;
+    var places = state.places;
     Widget content;
     if (state.isLoading) {
       content = reminderMessageBox(
@@ -370,12 +430,8 @@ class _PlacesPageState extends ConsumerState<PlacesPage> {
     } else if (places.isEmpty) {
       content = emptyState(
         _isVet ? Icons.local_hospital_outlined : Icons.hotel_outlined,
-        state.places.isEmpty
-            ? "Nothing found nearby"
-            : "No place matches the filters",
-        state.places.isEmpty
-            ? "The free map may not list every place. Try a bigger distance, Google Maps, or add it yourself below."
-            : "The map often has no opening hours or services, so filters hide a lot.",
+        "Nothing found nearby",
+        "Not every place may be listed. Try a bigger distance or Google Maps below.",
       );
     } else {
       content = cardList([
@@ -399,7 +455,7 @@ class _PlacesPageState extends ConsumerState<PlacesPage> {
     );
   }
 
-  // the free map misses places : Google Maps , or type it in
+  // the search can miss places : look on Google Maps (places are never typed in by hand)
   Widget _notListed(PlacesState state) {
     String what = _isVet ? "vet clinic" : "pet hotel";
     return Column(
@@ -416,20 +472,8 @@ class _PlacesPageState extends ConsumerState<PlacesPage> {
               lng: state.center.longitude,
             ),
           ),
-          smallButton(
-            label: "Add it myself",
-            icon: Icons.edit_outlined,
-            onTap: () => _openSaveManually(),
-          ),
         ]),
       ],
-    );
-  }
-
-  void _openSaveManually() {
-    navKey.currentState?.pushNamed(
-      AppRoutesNames.SAVE_VISIT,
-      arguments: PlaceArgs(type: _type),
     );
   }
 }

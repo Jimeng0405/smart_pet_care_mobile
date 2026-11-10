@@ -167,6 +167,12 @@ class _RemindersState extends ConsumerState<Reminders> {
             reminder: reminder,
             // the filter already shows one pet
             showPet: state.petId == RemindersState.allPets,
+            // overdue : tick it -> done , a one-off then has nothing coming up and leaves the list
+            onDone: reminder.nextTask == null
+                ? null
+                : () => _afterChange(
+                    ReminderActions.toggleDone(reminder.nextTask!),
+                  ),
           ),
         ),
     ]);

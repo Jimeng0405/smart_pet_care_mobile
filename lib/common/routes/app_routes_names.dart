@@ -94,9 +94,6 @@ class AppRoutesNames {
   // vet clinics / pet hotels on the map , pass "vet" or "hotel"
   static const String PLACES = "/places";
 
-  // pass PlaceArgs
-  static const String PLACE_DETAIL = "/placeDetail";
-
   // "did you book ?" -> save the vet visit / hotel stay , pass PlaceArgs
   static const String SAVE_VISIT = "/saveVisit";
 

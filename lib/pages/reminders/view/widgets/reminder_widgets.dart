@@ -409,7 +409,13 @@ Widget segmentedToggle({
 
 // one reminder (the schedule) : type icon , title , repeat , next due time
 // edit only from the slide "Edit" button , tapping the tile does nothing
-Widget reminderTile({required ReminderItem reminder, bool showPet = true}) {
+// onDone : an overdue one shows a done circle instead of the type icon
+// (appointments , exp : vet / hotel bookings , are never in Home's tasks , so this is where they get ticked)
+Widget reminderTile({
+  required ReminderItem reminder,
+  bool showPet = true,
+  void Function()? onDone,
+}) {
   DateTime? next = reminder.nextDueLocal;
   bool overdue = next != null && next.isBefore(DateTime.now());
   String? detail = reminderDetail(
@@ -424,7 +430,9 @@ Widget reminderTile({required ReminderItem reminder, bool showPet = true}) {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        reminderTypeAvatar(reminder.type),
+        overdue && onDone != null
+            ? doneCircle(done: false, overdue: true, onTap: onDone)
+            : reminderTypeAvatar(reminder.type),
         SizedBox(width: 12.w),
         Expanded(
           child: Column(

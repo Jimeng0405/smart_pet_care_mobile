@@ -12,7 +12,7 @@ import 'package:smart_pet_care/pages/bookings/repo/bookings_repo.dart';
 import 'package:smart_pet_care/pages/bookings/view/widgets/booking_widgets.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-// arguments of PLACE_DETAIL and SAVE_VISIT
+// arguments of SAVE_VISIT
 class PlaceArgs {
   // vet , hotel
   final String type;
@@ -230,6 +230,16 @@ class BookingActions {
     var uri = Uri.https('www.google.com', '/maps/search/', params);
     bool ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!ok) toastInfo(msg: "Could not open maps");
+    return ok;
+  }
+
+  // the clinic / hotel in the browser (Google search : phone , hours , reviews , photos)
+  // the phone is never kept in the app : the API often has none , Google's is up to date
+  static Future<bool> searchOnWeb(String name, {String? address}) async {
+    var query = [name, address].whereType<String>().join(" ");
+    var uri = Uri.https('www.google.com', '/search', {'q': query});
+    bool ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!ok) toastInfo(msg: "Could not open the browser");
     return ok;
   }
 

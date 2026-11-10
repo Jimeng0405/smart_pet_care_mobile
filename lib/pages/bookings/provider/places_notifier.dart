@@ -61,19 +61,6 @@ class PlacesNotifier extends _$PlacesNotifier {
     await search();
   }
 
-  void toggleOpenNow() {
-    state = state.copyWith(
-      openNowOnly: !state.openNowOnly,
-      errorMsg: state.errorMsg,
-    );
-  }
-
-  void toggleService(String service) {
-    var services = {...state.services};
-    if (!services.remove(service)) services.add(service);
-    state = state.copyWith(services: services, errorMsg: state.errorMsg);
-  }
-
   void showMap(bool show) {
     state = state.copyWith(
       showMap: show,

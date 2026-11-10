@@ -235,7 +235,7 @@ class _BookingDetailState extends State<BookingDetail> {
     String? phone;
     String name;
     if (booking.type != "sitter") {
-      phone = booking.place_phone;
+      // vet / hotel : no phone kept , Contact opens its Google search
       name = booking.place_name ?? "";
     } else if (booking.isSitterView) {
       phone = booking.owner_phone;
@@ -256,7 +256,7 @@ class _BookingDetailState extends State<BookingDetail> {
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
         children: [
           infoRow(Icons.person_outline, "Name", name),
-          infoRow(Icons.phone_outlined, "Phone", phone),
+          if (!hasPlace) infoRow(Icons.phone_outlined, "Phone", phone),
           if (hasPlace)
             infoRow(
               Icons.location_on_outlined,
@@ -274,7 +274,18 @@ class _BookingDetailState extends State<BookingDetail> {
                     onTap: () => BookingActions.call(phone),
                   ),
                 ),
-              if (phone != null && (hasPlace || booking.has_chat))
+              if (hasPlace)
+                Expanded(
+                  child: smallButton(
+                    label: "Contact",
+                    icon: Icons.travel_explore,
+                    onTap: () => BookingActions.searchOnWeb(
+                      name,
+                      address: booking.place_address,
+                    ),
+                  ),
+                ),
+              if ((phone != null || hasPlace) && (hasPlace || booking.has_chat))
                 SizedBox(width: 10.w),
               if (hasPlace)
                 Expanded(

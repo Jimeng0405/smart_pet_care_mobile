@@ -2,8 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:smart_pet_care/common/models/place.dart';
 import 'package:smart_pet_care/common/services/http_util.dart';
 
-// Vet clinics and pet hotels around a point , from OpenStreetMap.
-// The server does the Overpass search (busy public servers , mirrors , a one day cache) ,
+// Vet clinics and pet hotels around a point.
+// The server searches TomTom (saved in its places table , OpenStreetMap only as a fallback) ,
 // the app works out distance , open now and services from the tags.
 class PlacesService {
   // the search radius choices (the server only accepts these)

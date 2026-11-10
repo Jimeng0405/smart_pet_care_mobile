@@ -154,21 +154,6 @@ String animalLabel(String animal) {
       : animal[0].toUpperCase() + animal.substring(1);
 }
 
-// vet services we can tell from the map data
-const List<(String value, String label)> vetServices = [
-  ("vaccination", "Vaccination"),
-  ("surgery", "Surgery"),
-  ("24_hour", "24-hour"),
-  ("exotic", "Exotic"),
-];
-
-String vetServiceLabel(String service) {
-  for (var s in vetServices) {
-    if (s.$1 == service) return s.$2;
-  }
-  return service;
-}
-
 // when of a booking , exp : "Thu, 5 Nov · 9:00 AM - 11:00 AM" , "5 Nov - 8 Nov"
 String bookingWhen(BookingItem booking) {
   DateTime? start = booking.startAtLocal;

@@ -799,16 +799,12 @@ Widget sitterCard({
 // vets & hotels
 // ----------------------------------------------------------------------------
 
-// open now / closed / no hours
-Widget openBadge(bool? open) {
-  if (open == null) return const SizedBox.shrink();
-  return statusBadge(
-    open ? "Open now" : "Closed",
-    open ? AppColors.primaryElementStatus : AppColors.primaryElementError,
-  );
+// an admin checked this place's details
+Widget verifiedBadge() {
+  return statusBadge("✓ Verified", AppColors.primaryElement);
 }
 
-// one clinic / hotel in the list
+// one clinic / hotel in the list , tap -> its Google search in the browser
 Widget placeCard({
   required PlaceItem place,
   required String type,
@@ -856,29 +852,19 @@ Widget placeCard({
                   [
                     if (place.distanceKm != null)
                       formatDistance(place.distanceKm),
-                    place.address ?? "Address not on the map",
+                    place.address ?? "No address",
                   ].join(" · "),
                 ),
-                SizedBox(height: 6.h),
-                Wrap(
-                  spacing: 6.w,
-                  runSpacing: 4.h,
-                  children: [
-                    openBadge(place.openNow),
-                    for (var s in place.services)
-                      statusBadge(
-                        vetServiceLabel(s),
-                        AppColors.primarySecondaryElementText,
-                      ),
-                    if (place.phone == null)
-                      statusBadge(
-                        "No phone on map",
-                        AppColors.primaryThirdElementText,
-                      ),
-                  ],
-                ),
+                if (place.verified) ...[SizedBox(height: 6.h), verifiedBadge()],
               ],
             ),
+          ),
+          SizedBox(width: 8.w),
+          // opens the browser
+          Icon(
+            Icons.open_in_new,
+            size: 18.sp,
+            color: AppColors.primaryThirdElementText,
           ),
         ],
       ),
