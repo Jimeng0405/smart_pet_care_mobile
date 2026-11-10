@@ -85,6 +85,7 @@ class AppRoutesNames {
   static const String SITTER_APPLICATION = "/sitterApplication";
 
   static const String EXPENSES = "/expenses";
+  static const String EXPENSE_FORM = "/expenseForm";
 
   // Bookings
   // pass the booking id
@@ -109,6 +110,4 @@ class AppRoutesNames {
 
   // sitter mode : bookings made with me
   static const String SITTER_REQUESTS = "/sitterRequests";
-
-
 }

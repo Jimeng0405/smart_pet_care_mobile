@@ -41,7 +41,7 @@ final class SittersNotifierProvider
   }
 }
 
-String _$sittersNotifierHash() => r'9bf3bbffd334695a9b090f6294499cd864402081';
+String _$sittersNotifierHash() => r'869e68cf65ebc858e06600e37e6dc707275d3e2b';
 
 abstract class _$SittersNotifier extends $Notifier<SittersState> {
   SittersState build();

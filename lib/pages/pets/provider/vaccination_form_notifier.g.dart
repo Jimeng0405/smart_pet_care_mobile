@@ -42,7 +42,7 @@ final class VaccinationFormNotifierProvider
 }
 
 String _$vaccinationFormNotifierHash() =>
-    r'b5a9654d99d73d1bd77a084db665c3b301d67fcd';
+    r'0ea1cc044212d8f6860a4d1673dfbaeb008dbf48';
 
 abstract class _$VaccinationFormNotifier
     extends $Notifier<VaccinationFormState> {

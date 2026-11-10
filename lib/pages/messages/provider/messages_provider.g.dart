@@ -64,7 +64,7 @@ final class MyChatsProvider
   }
 }
 
-String _$myChatsHash() => r'e1183611ceb23342998f8f0ab6470a6da0ff737e';
+String _$myChatsHash() => r'077a94e5f1037264ff2894f5b395d3f8a9fb180d';
 
 final class MyChatsFamily extends $Family
     with $FunctionalFamilyOverride<Stream<List<DirectChat>>, String> {

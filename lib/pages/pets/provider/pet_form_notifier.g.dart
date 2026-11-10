@@ -41,7 +41,7 @@ final class PetFormNotifierProvider
   }
 }
 
-String _$petFormNotifierHash() => r'5331b758cdcb817f078401d27bb790036a5a3b03';
+String _$petFormNotifierHash() => r'3e9e2882a0950f02d3109ddd84a48c8300bd977e';
 
 abstract class _$PetFormNotifier extends $Notifier<PetFormState> {
   PetFormState build();

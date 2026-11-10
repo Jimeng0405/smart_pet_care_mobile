@@ -1190,4 +1190,103 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get loggingOut => '正在退出登录...';
+
+  @override
+  String get expIncome => '收入';
+
+  @override
+  String get expSpending => '支出';
+
+  @override
+  String get expNet => '净额';
+
+  @override
+  String get expThisMonth => '本月';
+
+  @override
+  String get expByCategory => '支出分类';
+
+  @override
+  String get expNoSpending => '本月还没有支出';
+
+  @override
+  String get expNoEntries => '这一天没有记录';
+
+  @override
+  String get expAddEntry => '添加记录';
+
+  @override
+  String get expEditEntry => '编辑记录';
+
+  @override
+  String get expNewEntry => '新记录';
+
+  @override
+  String get expTypeExpense => '支出';
+
+  @override
+  String get expAmount => '金额';
+
+  @override
+  String get expCategory => '分类';
+
+  @override
+  String get expDate => '日期';
+
+  @override
+  String get expNote => '备注（可选）';
+
+  @override
+  String get expNoteHint => '例如：皇家猫粮 2kg';
+
+  @override
+  String get expAmountError => '请输入大于 0 的金额';
+
+  @override
+  String get expDeleteTitle => '删除这条记录？';
+
+  @override
+  String get expDeleteMsg => '此操作无法撤销。';
+
+  @override
+  String get expSaved => '已保存';
+
+  @override
+  String get expDeleted => '已删除';
+
+  @override
+  String get expLoadError => '无法加载你的支出';
+
+  @override
+  String get expCatFood => '食物';
+
+  @override
+  String get expCatVet => '兽医';
+
+  @override
+  String get expCatGrooming => '美容';
+
+  @override
+  String get expCatToys => '玩具';
+
+  @override
+  String get expCatSupplies => '用品';
+
+  @override
+  String get expCatInsurance => '保险';
+
+  @override
+  String get expCatSitter => '宠物保姆';
+
+  @override
+  String get expCatOther => '其他';
+
+  @override
+  String get expCatSale => '出售';
+
+  @override
+  String get expCatSitterPay => '保姆收入';
+
+  @override
+  String get expCatGift => '礼物';
 }

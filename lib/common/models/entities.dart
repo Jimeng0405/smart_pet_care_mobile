@@ -12,6 +12,7 @@ export 'package:smart_pet_care/common/models/booking.dart';
 export 'package:smart_pet_care/common/models/place.dart';
 export 'package:smart_pet_care/common/models/community.dart';
 export 'package:smart_pet_care/common/models/app_notification.dart';
+export 'package:smart_pet_care/common/models/expense.dart';
 
 // export 'contact.dart';
 // export 'course.dart';

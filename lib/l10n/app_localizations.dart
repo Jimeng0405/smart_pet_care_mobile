@@ -2331,6 +2331,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Logging out...'**
   String get loggingOut;
+
+  /// No description provided for @expIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get expIncome;
+
+  /// No description provided for @expSpending.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending'**
+  String get expSpending;
+
+  /// No description provided for @expNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Net'**
+  String get expNet;
+
+  /// No description provided for @expThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get expThisMonth;
+
+  /// No description provided for @expByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending by category'**
+  String get expByCategory;
+
+  /// No description provided for @expNoSpending.
+  ///
+  /// In en, this message translates to:
+  /// **'No spending this month yet'**
+  String get expNoSpending;
+
+  /// No description provided for @expNoEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on this day'**
+  String get expNoEntries;
+
+  /// No description provided for @expAddEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Add entry'**
+  String get expAddEntry;
+
+  /// No description provided for @expEditEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit entry'**
+  String get expEditEntry;
+
+  /// No description provided for @expNewEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'New entry'**
+  String get expNewEntry;
+
+  /// No description provided for @expTypeExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get expTypeExpense;
+
+  /// No description provided for @expAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get expAmount;
+
+  /// No description provided for @expCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get expCategory;
+
+  /// No description provided for @expDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get expDate;
+
+  /// No description provided for @expNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get expNote;
+
+  /// No description provided for @expNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Royal Canin 2kg'**
+  String get expNoteHint;
+
+  /// No description provided for @expAmountError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount more than 0'**
+  String get expAmountError;
+
+  /// No description provided for @expDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this entry?'**
+  String get expDeleteTitle;
+
+  /// No description provided for @expDeleteMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be undone.'**
+  String get expDeleteMsg;
+
+  /// No description provided for @expSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get expSaved;
+
+  /// No description provided for @expDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get expDeleted;
+
+  /// No description provided for @expLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your expenses'**
+  String get expLoadError;
+
+  /// No description provided for @expCatFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get expCatFood;
+
+  /// No description provided for @expCatVet.
+  ///
+  /// In en, this message translates to:
+  /// **'Vet'**
+  String get expCatVet;
+
+  /// No description provided for @expCatGrooming.
+  ///
+  /// In en, this message translates to:
+  /// **'Grooming'**
+  String get expCatGrooming;
+
+  /// No description provided for @expCatToys.
+  ///
+  /// In en, this message translates to:
+  /// **'Toys'**
+  String get expCatToys;
+
+  /// No description provided for @expCatSupplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplies'**
+  String get expCatSupplies;
+
+  /// No description provided for @expCatInsurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance'**
+  String get expCatInsurance;
+
+  /// No description provided for @expCatSitter.
+  ///
+  /// In en, this message translates to:
+  /// **'Pet sitter'**
+  String get expCatSitter;
+
+  /// No description provided for @expCatOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get expCatOther;
+
+  /// No description provided for @expCatSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get expCatSale;
+
+  /// No description provided for @expCatSitterPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Sitter pay'**
+  String get expCatSitterPay;
+
+  /// No description provided for @expCatGift.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift'**
+  String get expCatGift;
 }
 
 class _AppLocalizationsDelegate

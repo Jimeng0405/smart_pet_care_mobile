@@ -42,7 +42,7 @@ final class EditProfileNotifierProvider
 }
 
 String _$editProfileNotifierHash() =>
-    r'070617ff212b616b969e05482a831b3ecd7ab5f2';
+    r'34e4a6d17fbecaaa0020831c7accf66a21876a9f';
 
 abstract class _$EditProfileNotifier extends $Notifier<EditProfileState> {
   EditProfileState build();

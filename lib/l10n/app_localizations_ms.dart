@@ -1241,4 +1241,103 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get loggingOut => 'Sedang log keluar...';
+
+  @override
+  String get expIncome => 'Pendapatan';
+
+  @override
+  String get expSpending => 'Perbelanjaan';
+
+  @override
+  String get expNet => 'Bersih';
+
+  @override
+  String get expThisMonth => 'Bulan ini';
+
+  @override
+  String get expByCategory => 'Perbelanjaan mengikut kategori';
+
+  @override
+  String get expNoSpending => 'Tiada perbelanjaan bulan ini';
+
+  @override
+  String get expNoEntries => 'Tiada apa-apa pada hari ini';
+
+  @override
+  String get expAddEntry => 'Tambah catatan';
+
+  @override
+  String get expEditEntry => 'Sunting catatan';
+
+  @override
+  String get expNewEntry => 'Catatan baharu';
+
+  @override
+  String get expTypeExpense => 'Perbelanjaan';
+
+  @override
+  String get expAmount => 'Jumlah';
+
+  @override
+  String get expCategory => 'Kategori';
+
+  @override
+  String get expDate => 'Tarikh';
+
+  @override
+  String get expNote => 'Nota (pilihan)';
+
+  @override
+  String get expNoteHint => 'cth. Royal Canin 2kg';
+
+  @override
+  String get expAmountError => 'Masukkan jumlah lebih daripada 0';
+
+  @override
+  String get expDeleteTitle => 'Padam catatan ini?';
+
+  @override
+  String get expDeleteMsg => 'Tindakan ini tidak boleh dibatalkan.';
+
+  @override
+  String get expSaved => 'Disimpan';
+
+  @override
+  String get expDeleted => 'Dipadam';
+
+  @override
+  String get expLoadError => 'Tidak dapat memuatkan perbelanjaan anda';
+
+  @override
+  String get expCatFood => 'Makanan';
+
+  @override
+  String get expCatVet => 'Doktor haiwan';
+
+  @override
+  String get expCatGrooming => 'Dandanan';
+
+  @override
+  String get expCatToys => 'Mainan';
+
+  @override
+  String get expCatSupplies => 'Bekalan';
+
+  @override
+  String get expCatInsurance => 'Insurans';
+
+  @override
+  String get expCatSitter => 'Penjaga haiwan';
+
+  @override
+  String get expCatOther => 'Lain-lain';
+
+  @override
+  String get expCatSale => 'Jualan';
+
+  @override
+  String get expCatSitterPay => 'Bayaran penjaga';
+
+  @override
+  String get expCatGift => 'Hadiah';
 }

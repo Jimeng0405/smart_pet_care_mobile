@@ -2,7 +2,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
-import 'package:smart_pet_care/common/utils/app_locale.dart';
 import 'package:smart_pet_care/common/utils/constants.dart';
 import 'package:smart_pet_care/pages/application/view/application.dart';
 import 'package:smart_pet_care/pages/chatbot/view/chatbot.dart';
@@ -15,7 +14,8 @@ import 'package:smart_pet_care/pages/bookings/view/sitter_booking_form.dart';
 import 'package:smart_pet_care/pages/bookings/view/sitter_list.dart';
 import 'package:smart_pet_care/pages/bookings/view/sitter_profile.dart';
 import 'package:smart_pet_care/pages/bookings/view/sitter_requests.dart';
-import 'package:smart_pet_care/pages/coming_soon/view/coming_soon.dart';
+import 'package:smart_pet_care/pages/expenses/view/expense_form.dart';
+import 'package:smart_pet_care/pages/expenses/view/expenses.dart';
 import 'package:smart_pet_care/pages/community/view/adoption_detail.dart';
 import 'package:smart_pet_care/pages/community/view/adoption_form.dart';
 import 'package:smart_pet_care/pages/community/view/lost_post_detail.dart';
@@ -122,14 +122,8 @@ class AppPages {
         path: AppRoutesNames.SITTER_APPLICATION,
         page: SitterApplication(),
       ),
-      // TODO : 7.6 expenses
-      RouteEntity(
-        path: AppRoutesNames.EXPENSES,
-        page: ComingSoon(
-          titleOf: () => tr.expenses,
-          icon: Icons.account_balance_wallet_outlined,
-        ),
-      ),
+      RouteEntity(path: AppRoutesNames.EXPENSES, page: Expenses()),
+      RouteEntity(path: AppRoutesNames.EXPENSE_FORM, page: ExpenseForm()),
     ];
   }
 

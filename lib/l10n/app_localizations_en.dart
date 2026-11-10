@@ -1244,4 +1244,103 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loggingOut => 'Logging out...';
+
+  @override
+  String get expIncome => 'Income';
+
+  @override
+  String get expSpending => 'Spending';
+
+  @override
+  String get expNet => 'Net';
+
+  @override
+  String get expThisMonth => 'This month';
+
+  @override
+  String get expByCategory => 'Spending by category';
+
+  @override
+  String get expNoSpending => 'No spending this month yet';
+
+  @override
+  String get expNoEntries => 'Nothing on this day';
+
+  @override
+  String get expAddEntry => 'Add entry';
+
+  @override
+  String get expEditEntry => 'Edit entry';
+
+  @override
+  String get expNewEntry => 'New entry';
+
+  @override
+  String get expTypeExpense => 'Expense';
+
+  @override
+  String get expAmount => 'Amount';
+
+  @override
+  String get expCategory => 'Category';
+
+  @override
+  String get expDate => 'Date';
+
+  @override
+  String get expNote => 'Note (optional)';
+
+  @override
+  String get expNoteHint => 'e.g. Royal Canin 2kg';
+
+  @override
+  String get expAmountError => 'Enter an amount more than 0';
+
+  @override
+  String get expDeleteTitle => 'Delete this entry?';
+
+  @override
+  String get expDeleteMsg => 'This can\'t be undone.';
+
+  @override
+  String get expSaved => 'Saved';
+
+  @override
+  String get expDeleted => 'Deleted';
+
+  @override
+  String get expLoadError => 'Couldn\'t load your expenses';
+
+  @override
+  String get expCatFood => 'Food';
+
+  @override
+  String get expCatVet => 'Vet';
+
+  @override
+  String get expCatGrooming => 'Grooming';
+
+  @override
+  String get expCatToys => 'Toys';
+
+  @override
+  String get expCatSupplies => 'Supplies';
+
+  @override
+  String get expCatInsurance => 'Insurance';
+
+  @override
+  String get expCatSitter => 'Pet sitter';
+
+  @override
+  String get expCatOther => 'Other';
+
+  @override
+  String get expCatSale => 'Sale';
+
+  @override
+  String get expCatSitterPay => 'Sitter pay';
+
+  @override
+  String get expCatGift => 'Gift';
 }
