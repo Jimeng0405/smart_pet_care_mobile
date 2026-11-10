@@ -370,14 +370,19 @@ Widget segmentedToggle({
                     : AppColors.primaryThirdElementText,
               ),
               SizedBox(width: 6.w),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                  color: isSelected
-                      ? AppColors.primaryText
-                      : AppColors.primarySecondaryElementText,
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight:
+                        isSelected ? FontWeight.w600 : FontWeight.normal,
+                    color: isSelected
+                        ? AppColors.primaryText
+                        : AppColors.primarySecondaryElementText,
+                  ),
                 ),
               ),
             ],
