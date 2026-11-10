@@ -95,9 +95,9 @@ service cloud.firestore {
     }
 
     // notifications/{id} : the bell on Home , written by the server (firebase-admin skips these rules)
-    // with uid = who gets it. That user reads their own and may only mark them read.
+    // with uid = who gets it. That user reads their own , may only mark them read , and may delete them.
     match /notifications/{id} {
-      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
       allow update: if signedIn() && resource.data.uid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
         && request.resource.data.read == true;

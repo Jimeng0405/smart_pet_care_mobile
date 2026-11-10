@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
 import 'package:smart_pet_care/common/services/notification_service.dart';
@@ -14,6 +15,7 @@ import 'package:smart_pet_care/pages/notifications/provider/notifications_provid
 
 // the bell on Home : every notification , newest first , like the Messages list
 // tap one -> it is read , and the post / booking it is about opens
+// swipe left -> Delete , like the Messages list
 class NotificationsPage extends ConsumerWidget {
   const NotificationsPage({super.key});
 
@@ -103,113 +105,129 @@ class _NotificationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     bool unread = !item.read;
     String name = item.actorName ?? "Pet Care User";
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        color: unread
-            ? AppColors.primaryElement.withValues(alpha: 0.05)
-            : Colors.transparent,
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-        child: Row(
-          children: [
-            // the person , with the animal photo on the corner
-            SizedBox(
-              width: 54.w,
-              height: 54.w,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  userAvatar(item.actorAvatar, name, radius: 26.w),
-                  if (item.photo != null)
-                    Positioned(
-                      right: -4.w,
-                      bottom: -4.w,
-                      child: Container(
-                        padding: const EdgeInsets.all(2),
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryBackground,
-                          borderRadius: BorderRadius.circular(8.r),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(6.r),
-                          child: SizedBox(
-                            width: 24.w,
-                            height: 24.w,
-                            child: listingPhoto(item.photo, iconSize: 12.sp),
+    return Slidable(
+      key: ValueKey(item.id),
+      endActionPane: ActionPane(
+        motion: const ScrollMotion(),
+        extentRatio: 0.25,
+        children: [
+          SlidableAction(
+            onPressed: (_) => NotificationService.delete(item),
+            backgroundColor: AppColors.primaryElementError,
+            foregroundColor: AppColors.primaryElementText,
+            icon: Icons.delete_outline,
+            label: "Delete",
+          ),
+        ],
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          color: unread
+              ? AppColors.primaryElement.withValues(alpha: 0.05)
+              : Colors.transparent,
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+          child: Row(
+            children: [
+              // the person , with the animal photo on the corner
+              SizedBox(
+                width: 54.w,
+                height: 54.w,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    userAvatar(item.actorAvatar, name, radius: 26.w),
+                    if (item.photo != null)
+                      Positioned(
+                        right: -4.w,
+                        bottom: -4.w,
+                        child: Container(
+                          padding: const EdgeInsets.all(2),
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryBackground,
+                            borderRadius: BorderRadius.circular(8.r),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(6.r),
+                            child: SizedBox(
+                              width: 24.w,
+                              height: 24.w,
+                              child: listingPhoto(item.photo, iconSize: 12.sp),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          item.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 15.sp,
-                            fontWeight: unread
-                                ? FontWeight.w700
-                                : FontWeight.w600,
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            item.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 15.sp,
+                              fontWeight: unread
+                                  ? FontWeight.w700
+                                  : FontWeight.w600,
+                            ),
                           ),
                         ),
-                      ),
-                      if (item.createdAt != null)
-                        Padding(
-                          padding: EdgeInsets.only(left: 8.w),
+                        if (item.createdAt != null)
+                          Padding(
+                            padding: EdgeInsets.only(left: 8.w),
+                            child: Text(
+                              formatRelative(item.createdAt!),
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                color: unread
+                                    ? AppColors.primaryElement
+                                    : AppColors.primarySecondaryElementText,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    SizedBox(height: 3.h),
+                    Row(
+                      children: [
+                        Expanded(
                           child: Text(
-                            formatRelative(item.createdAt!),
+                            item.body,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 12.sp,
+                              fontSize: 13.sp,
                               color: unread
-                                  ? AppColors.primaryElement
+                                  ? AppColors.primaryText
                                   : AppColors.primarySecondaryElementText,
                             ),
                           ),
                         ),
-                    ],
-                  ),
-                  SizedBox(height: 3.h),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          item.body,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 13.sp,
-                            color: unread
-                                ? AppColors.primaryText
-                                : AppColors.primarySecondaryElementText,
+                        if (unread)
+                          Container(
+                            width: 9.w,
+                            height: 9.w,
+                            margin: EdgeInsets.only(left: 8.w),
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryElement,
+                              shape: BoxShape.circle,
+                            ),
                           ),
-                        ),
-                      ),
-                      if (unread)
-                        Container(
-                          width: 9.w,
-                          height: 9.w,
-                          margin: EdgeInsets.only(left: 8.w),
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryElement,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

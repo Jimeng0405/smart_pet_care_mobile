@@ -37,5 +37,10 @@ class NotificationService {
     batch.commit().catchError(_logError);
   }
 
+  // swiped away in the bell , gone for good (only I can see my notifications)
+  static void delete(AppNotification n) {
+    _col.doc(n.id).delete().catchError(_logError);
+  }
+
   static void _logError(Object e) => debugPrint("notification write failed: $e");
 }
