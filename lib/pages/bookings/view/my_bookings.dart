@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_pet_care/common/widgets/app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
@@ -50,12 +51,7 @@ class _MyBookingsState extends ConsumerState<MyBookings> {
 
     return Scaffold(
       backgroundColor: AppColors.primarySecondaryBackground,
-      appBar: AppBar(
-        title: const Text("My Bookings"),
-        centerTitle: true,
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-      ),
+      appBar: buildAppBar(title: "My Bookings", bold: true),
       body: RefreshIndicator(
         color: AppColors.primaryElement,
         onRefresh: _reload,

@@ -76,6 +76,7 @@ class _ChatbotState extends ConsumerState<Chatbot> {
       backgroundColor: AppColors.primarySecondaryBackground,
       appBar: buildAppBar(
         title: "PetBot",
+        bold: true,
         actions: [
           IconButton(
             tooltip: "New chat",

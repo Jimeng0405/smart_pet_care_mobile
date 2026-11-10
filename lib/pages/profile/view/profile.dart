@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_pet_care/common/widgets/app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
@@ -35,6 +36,7 @@ class _ProfileState extends ConsumerState<Profile> {
 
     return Scaffold(
       backgroundColor: AppColors.primarySecondaryBackground,
+      appBar: buildAppBar(title: tr.profile, bold: true),
       // bottom: false so the list scrolls behind the floating nav bar
       body: SafeArea(
         bottom: false,
@@ -48,17 +50,7 @@ class _ProfileState extends ConsumerState<Profile> {
               bottom: MediaQuery.of(context).padding.bottom + 24.h,
             ),
             children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 8.h),
-                child: Text(
-                  tr.profile,
-                  style: TextStyle(
-                    fontSize: 24.sp,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primaryText,
-                  ),
-                ),
-              ),
+              SizedBox(height: 16.h),
               profileHeader(
                 user: state.user,
                 onEdit: () => _controller.goTo(AppRoutesNames.EDIT_PROFILE),

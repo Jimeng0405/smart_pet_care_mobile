@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
+import 'package:smart_pet_care/common/widgets/app_bar.dart';
 import 'package:smart_pet_care/pages/community/provider/adoption_notifier.dart';
 import 'package:smart_pet_care/pages/community/provider/community_segment_notifier.dart';
 import 'package:smart_pet_care/pages/community/provider/lost_found_notifier.dart';
@@ -10,7 +11,7 @@ import 'package:smart_pet_care/pages/community/view/adoption_view.dart';
 import 'package:smart_pet_care/pages/community/view/lost_found_view.dart';
 
 // Community tab :
-//   Community                                  ⋯ (My posts)
+//            Community (centered)               My posts
 //   [ Lost & Found |  Adoption ]
 //   the chosen part (its own chips , filters , + button)
 class Community extends ConsumerWidget {
@@ -28,33 +29,23 @@ class Community extends ConsumerWidget {
     var segment = ref.watch(communitySegmentProvider);
     return Scaffold(
       backgroundColor: AppColors.primaryBackground,
+      appBar: buildAppBar(
+        title: "Community",
+        bold: true,
+        actions: [
+          IconButton(
+            tooltip: "My posts",
+            onPressed: () => _myPosts(context, ref),
+            icon: const Icon(Icons.article_outlined),
+          ),
+        ],
+      ),
       body: SafeArea(
         bottom: false,
         child: Column(
           children: [
             Padding(
-              padding: EdgeInsets.fromLTRB(16.w, 8.h, 4.w, 4.h),
-              child: Row(
-                children: [
-                  Text(
-                    "Community",
-                    style: TextStyle(
-                      fontSize: 28.sp,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.primaryText,
-                    ),
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    tooltip: "My posts",
-                    onPressed: () => _myPosts(context, ref),
-                    icon: Icon(Icons.article_outlined, size: 25.sp),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 4.h),
+              padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 4.h),
               child: SizedBox(
                 width: double.infinity,
                 child: SegmentedButton<CommunitySegment>(

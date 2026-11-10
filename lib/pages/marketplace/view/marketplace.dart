@@ -4,11 +4,12 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
+import 'package:smart_pet_care/common/widgets/app_bar.dart';
 import 'package:smart_pet_care/pages/marketplace/provider/marketplace_notifier.dart';
 import 'package:smart_pet_care/pages/marketplace/view/widgets/marketplace_widgets.dart';
 
 // Market tab , like Facebook Marketplace :
-//   Marketplace                         search  wishlist  ⋯
+//            Marketplace (centered)     search  ⋯ (My listings , Wishlist)
 //   [+ Sell] [Filter] | All  Food & Treats  Toys  ...
 //   2-column grid of listing cards
 class Marketplace extends ConsumerStatefulWidget {
@@ -68,6 +69,7 @@ class _MarketplaceState extends ConsumerState<Marketplace> {
 
     return Scaffold(
       backgroundColor: AppColors.primaryBackground,
+      appBar: buildAppBar(title: "Marketplace", bold: true, actions: _actions()),
       body: SafeArea(
         bottom: false,
         child: RefreshIndicator(
@@ -77,7 +79,7 @@ class _MarketplaceState extends ConsumerState<Marketplace> {
             controller: _scroll,
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              SliverToBoxAdapter(child: _header()),
+              SliverToBoxAdapter(child: SizedBox(height: 6.h)),
               // the chips stay on top while scrolling the grid
               SliverPersistentHeader(
                 pinned: true,
@@ -95,51 +97,34 @@ class _MarketplaceState extends ConsumerState<Marketplace> {
     );
   }
 
-  Widget _header() {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 8.h, 4.w, 4.h),
-      child: Row(
-        children: [
-          Text(
-            "Marketplace",
-            style: TextStyle(
-              fontSize: 28.sp,
-              fontWeight: FontWeight.w800,
-              color: AppColors.primaryText,
-            ),
+  // the header's right-side buttons
+  List<Widget> _actions() {
+    return [
+      IconButton(
+        tooltip: "Search",
+        onPressed: () => _push(AppRoutesNames.MARKET_SEARCH),
+        icon: const Icon(Icons.search),
+      ),
+      // Wishlist is in this menu (no own button , so the title stays centered)
+      PopupMenuButton<String>(
+        tooltip: "More",
+        icon: const Icon(Icons.more_horiz),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12.r),
+        ),
+        onSelected: _push,
+        itemBuilder: (context) => [
+          PopupMenuItem(
+            value: AppRoutesNames.MARKET_MY_LISTINGS,
+            child: _menuRow(Icons.storefront_outlined, "My listings"),
           ),
-          const Spacer(),
-          IconButton(
-            tooltip: "Search",
-            onPressed: () => _push(AppRoutesNames.MARKET_SEARCH),
-            icon: Icon(Icons.search, size: 26.sp),
-          ),
-          IconButton(
-            tooltip: "Wishlist",
-            onPressed: () => _push(AppRoutesNames.MARKET_WISHLIST),
-            icon: Icon(Icons.favorite_border, size: 25.sp),
-          ),
-          PopupMenuButton<String>(
-            tooltip: "More",
-            icon: Icon(Icons.more_horiz, size: 26.sp),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12.r),
-            ),
-            onSelected: _push,
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                value: AppRoutesNames.MARKET_MY_LISTINGS,
-                child: _menuRow(Icons.storefront_outlined, "My listings"),
-              ),
-              PopupMenuItem(
-                value: AppRoutesNames.MARKET_WISHLIST,
-                child: _menuRow(Icons.favorite_border, "Wishlist"),
-              ),
-            ],
+          PopupMenuItem(
+            value: AppRoutesNames.MARKET_WISHLIST,
+            child: _menuRow(Icons.favorite_border, "Wishlist"),
           ),
         ],
       ),
-    );
+    ];
   }
 
   Widget _menuRow(IconData icon, String text) => Row(
