@@ -91,9 +91,9 @@ class _LostPostFormPageState extends State<LostPostFormPage> {
       context,
       LocationPickerArgs(
         initial: _point,
-        title: "Where was it last seen?",
-        hint: "Move the map to put the pin where your pet was last seen",
-        confirmText: "Set last-seen spot",
+        title: tr.whereLastSeen,
+        hint: tr.whereLastSeenHint,
+        confirmText: tr.setLastSeenSpot,
       ),
     );
     if (point != null && mounted) {
@@ -132,7 +132,7 @@ class _LostPostFormPageState extends State<LostPostFormPage> {
     var time = await showTimeWheel(
       context,
       initial: _seenAt,
-      title: "Last seen time",
+      title: tr.lastSeenTime,
     );
     if (time == null || !mounted) return;
     var picked = DateTime(
@@ -143,7 +143,7 @@ class _LostPostFormPageState extends State<LostPostFormPage> {
       time.minute,
     );
     if (picked.isAfter(DateTime.now())) {
-      toastInfo(msg: "The last seen time can't be in the future");
+      toastInfo(msg: tr.lastSeenFuture);
       return;
     }
     setState(() {
@@ -183,8 +183,8 @@ class _LostPostFormPageState extends State<LostPostFormPage> {
           : await CommunityRepo.updateLost(_editing!.id, input);
       toastInfo(
         msg: _editing == null
-            ? "Posted. We hope ${saved.title} comes home soon!"
-            : "Post updated",
+            ? tr.lostPostedHope(saved.title)
+            : tr.postUpdated,
       );
       _dirty = false;
       if (mounted) Navigator.of(context).pop(saved);
@@ -200,9 +200,9 @@ class _LostPostFormPageState extends State<LostPostFormPage> {
     if (!_dirty) return true;
     return confirmDialog(
       context,
-      title: "Discard changes?",
-      message: "What you entered will be lost.",
-      confirmText: "Discard",
+      title: tr.discardChangesTitle,
+      message: tr.discardChangesMsg,
+      confirmText: tr.discard,
     );
   }
 
@@ -219,7 +219,7 @@ class _LostPostFormPageState extends State<LostPostFormPage> {
       },
       child: Scaffold(
         backgroundColor: AppColors.primaryBackground,
-        appBar: buildAppBar(title: isEdit ? "Edit post" : "Report a lost pet"),
+        appBar: buildAppBar(title: isEdit ? tr.editPost : tr.reportLostPet),
         body: Form(
           key: _formKey,
           // not a ListView : it drops off-screen fields , so they would skip validation
@@ -228,9 +228,9 @@ class _LostPostFormPageState extends State<LostPostFormPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                formLabel("Photos", trailing: "${_photos.length}/$_maxPhotos"),
+                formLabel(tr.photos, trailing: "${_photos.length}/$_maxPhotos"),
                 Text(
-                  "Clear photos help people recognise your pet. Tap a photo to make it the cover.",
+                  tr.lostPhotosHint,
                   style: TextStyle(
                     fontSize: 12.sp,
                     color: AppColors.primarySecondaryElementText,
@@ -255,9 +255,9 @@ class _LostPostFormPageState extends State<LostPostFormPage> {
                   },
                 ),
                 if (_showErrors && _photos.isEmpty)
-                  formError("Please add at least 1 photo"),
+                  formError(tr.addAtLeastOnePhoto),
                 SizedBox(height: 20.h),
-                formLabel("Species"),
+                formLabel(tr.species),
                 Wrap(
                   spacing: 8.w,
                   runSpacing: 8.h,
@@ -275,39 +275,39 @@ class _LostPostFormPageState extends State<LostPostFormPage> {
                   ],
                 ),
                 if (_showErrors && _species == null)
-                  formError("Please choose the species"),
+                  formError(tr.chooseSpecies),
                 SizedBox(height: 20.h),
-                formLabel("Pet's name"),
+                formLabel(tr.petsName),
                 TextFormField(
                   controller: _name,
                   maxLength: 60,
                   textCapitalization: TextCapitalization.words,
-                  decoration: formDecoration("e.g. Mochi"),
+                  decoration: formDecoration(tr.lostNameHint),
                   validator: (v) => (v ?? "").trim().isEmpty
-                      ? "Please enter your pet's name"
+                      ? tr.petNameEmpty
                       : null,
                 ),
                 SizedBox(height: 8.h),
-                formLabel("Breed", trailing: "Optional"),
+                formLabel(tr.breed, trailing: tr.optional),
                 TextFormField(
                   controller: _breed,
                   maxLength: 80,
                   textCapitalization: TextCapitalization.words,
-                  decoration: formDecoration("e.g. Golden Retriever, mixed"),
+                  decoration: formDecoration(tr.lostBreedHint),
                 ),
                 SizedBox(height: 8.h),
-                formLabel("Colour"),
+                formLabel(tr.colour),
                 TextFormField(
                   controller: _colour,
                   maxLength: 80,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: formDecoration("e.g. Grey tabby with white paws"),
+                  decoration: formDecoration(tr.colourHint),
                   validator: (v) => (v ?? "").trim().length < 2
-                      ? "Please describe the colour"
+                      ? tr.describeColour
                       : null,
                 ),
                 SizedBox(height: 8.h),
-                formLabel("Special features", trailing: "Optional"),
+                formLabel(tr.specialFeatures, trailing: tr.optional),
                 TextFormField(
                   controller: _features,
                   maxLength: 500,
@@ -315,21 +315,21 @@ class _LostPostFormPageState extends State<LostPostFormPage> {
                   maxLines: 5,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: formDecoration(
-                    "e.g. Red collar, scar on the left ear, very shy",
+                    tr.specialFeaturesHint,
                   ),
                 ),
                 SizedBox(height: 12.h),
-                formLabel("Last seen"),
+                formLabel(tr.lastSeen),
                 _pointPicker(),
                 if (_showErrors && _point == null)
-                  formError("Please pin where your pet was last seen"),
+                  formError(tr.pinWhereLastSeen),
                 SizedBox(height: 10.h),
                 TextFormField(
                   controller: _place,
                   maxLength: 150,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: formDecoration(
-                    "Landmark (optional), e.g. near the playground at Taman Tasik",
+                    tr.landmarkHint,
                     icon: Icons.signpost_outlined,
                   ),
                 ),
@@ -357,7 +357,7 @@ class _LostPostFormPageState extends State<LostPostFormPage> {
                 ),
                 SizedBox(height: 10.h),
                 Text(
-                  "Posts that aren't marked as reunited are deleted automatically after 60 days.",
+                  tr.lostAutoDeleteNote,
                   style: TextStyle(
                     fontSize: 12.sp,
                     color: AppColors.primarySecondaryElementText,
@@ -365,7 +365,7 @@ class _LostPostFormPageState extends State<LostPostFormPage> {
                 ),
                 SizedBox(height: 20.h),
                 formSubmitButton(
-                  text: isEdit ? "Save changes" : "Post",
+                  text: isEdit ? tr.saveChanges : tr.post,
                   busy: _saving,
                   onPressed: _save,
                 ),
@@ -401,7 +401,7 @@ class _LostPostFormPageState extends State<LostPostFormPage> {
               ),
               SizedBox(height: 6.h),
               Text(
-                "Pin the spot on the map",
+                tr.pinSpotOnMap,
                 style: TextStyle(
                   color: AppColors.primaryElement,
                   fontWeight: FontWeight.w600,
@@ -426,7 +426,7 @@ class _LostPostFormPageState extends State<LostPostFormPage> {
           child: FilledButton.tonalIcon(
             onPressed: _saving ? null : _pickPoint,
             icon: const Icon(Icons.edit_location_alt_outlined, size: 18),
-            label: const Text("Change"),
+            label: Text(tr.change),
           ),
         ),
       ],

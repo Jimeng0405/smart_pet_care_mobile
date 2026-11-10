@@ -644,5 +644,1459 @@
   "expCatOther": "Other",
   "expCatSale": "Sale",
   "expCatSitterPay": "Sitter pay",
-  "expCatGift": "Gift"
+  "expCatGift": "Gift",
+  "ageGroupBaby": "Under 1 yr",
+  "ageGroupYoung": "1-3 yrs",
+  "ageGroupAdult": "3-8 yrs",
+  "ageGroupSenior": "8+ yrs",
+  "ageUnderOneMonth": "Under 1 month",
+  "ageAboutMonths": "{count, plural, =1{~1 month} other{~{count} months}}",
+  "@ageAboutMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ageAboutYearsHalf": "~{count}.5 years",
+  "@ageAboutYearsHalf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ageAboutYears": "{count, plural, =1{~1 year} other{~{count} years}}",
+  "@ageAboutYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagFriendly": "Friendly",
+  "tagPlayful": "Playful",
+  "tagAffectionate": "Affectionate",
+  "tagCalm": "Calm",
+  "tagShy": "Shy",
+  "tagEnergetic": "Energetic",
+  "tagIndependent": "Independent",
+  "tagGoodWithKids": "Good with kids",
+  "tagGoodWithDogs": "Good with dogs",
+  "tagGoodWithCats": "Good with cats",
+  "tagHouseTrained": "House trained",
+  "hours24": "24 hours",
+  "daysCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "@daysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesAgo": "{count} min ago",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yesterdayLower": "yesterday",
+  "lastSeenAgo": "Last seen {ago}",
+  "@lastSeenAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "lastSeenOn": "Last seen on {date}",
+  "@lastSeenOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "postedAgo": "Posted {ago}",
+  "@postedAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "postedOn": "Posted on {date}",
+  "@postedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "autoDeletesWithinDay": "Auto-deletes within a day",
+  "autoDeletesInDays": "{count, plural, =1{Auto-deletes in 1 day} other{Auto-deletes in {count} days}}",
+  "@autoDeletesInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bkTabUpcoming": "Upcoming",
+  "bkStatusPending": "Pending",
+  "bkStatusCancelled": "Cancelled",
+  "bkStatusAccepted": "Accepted",
+  "bkStatusBooked": "Booked",
+  "bkStatusRejected": "Rejected",
+  "bkStatusInProgress": "In progress",
+  "bkTypeVet": "Vet",
+  "bkTypeSitter": "Sitter",
+  "bkTypeHotel": "Hotel",
+  "bkTypeBooking": "Booking",
+  "svcHomeVisit": "Home visit",
+  "svcWalking": "Walking",
+  "svcOvernight": "Overnight",
+  "svcSitterPlace": "Sitter's place",
+  "unitHour": "hour",
+  "unitNight": "night",
+  "unitVisit": "visit",
+  "unitDay": "day",
+  "animalDogs": "Dogs",
+  "animalCats": "Cats",
+  "animalRabbits": "Rabbits",
+  "animalBirds": "Birds",
+  "animalHamsters": "Hamsters",
+  "petOwner": "Pet owner",
+  "hotelStay": "Hotel stay",
+  "ratingNew": "New",
+  "justNow": "Just now",
+  "justListed": "Just listed",
+  "listedAgo": "Listed {ago}",
+  "@listedAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "listedOn": "Listed on {date}",
+  "@listedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "catFoodTreats": "Food & Treats",
+  "catToys": "Toys",
+  "catCollarsLeashes": "Collars & Leashes",
+  "catBeds": "Beds",
+  "catFeedingEquipment": "Feeding Equipment",
+  "catOthers": "Others",
+  "defaultUserName": "Pet Care User",
+  "lostDog": "Lost dog",
+  "lostCat": "Lost cat",
+  "lostRabbit": "Lost rabbit",
+  "lostHamster": "Lost hamster",
+  "lostPet": "Lost pet",
+  "areaNotSpecified": "Area not specified",
+  "chatSoldToYouMsg": "Marked this item as sold to you. Thanks for buying! You can rate me if you like.",
+  "chatRatedSellerMsg": "Rated the seller {stars}",
+  "@chatRatedSellerMsg": {
+    "placeholders": {
+      "stars": {
+        "type": "String"
+      }
+    }
+  },
+  "chatSightingDefault": "I saw a pet that looks like yours here",
+  "chatReunitedMsg": "{name} is home! Thank you so much for your help.",
+  "@chatReunitedMsg": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAdoptedMsg": "You've been approved to adopt {name}!",
+  "@chatAdoptedMsg": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "myPet": "My pet",
+  "thisAnimal": "this animal",
+  "bookingChannelDesc": "Sitter requests, booking updates and chat messages",
+  "bookingUpdate": "Booking update",
+  "all": "All",
+  "badgeReunited": "REUNITED",
+  "badgeLost": "LOST",
+  "badgeAdopted": "ADOPTED",
+  "pinnedOnMap": "Pinned on the map",
+  "any": "Any",
+  "reset": "Reset",
+  "showResults": "Show results",
+  "filters": "Filters",
+  "distanceFromMe": "Distance from me",
+  "turnOnLocationToFilter": "Turn on location to filter by distance",
+  "lastSeenWithin": "Last seen within",
+  "ageEstimated": "Age (estimated)",
+  "onlyFirstPhotosAdded": "Only the first {count} photos were added",
+  "@onlyFirstPhotosAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cannotOpenPhotos": "Couldn't open photos. Please allow access in Settings.",
+  "cover": "Cover",
+  "back": "Back",
+  "mayHaveBeenRemoved": "It may have been removed.",
+  "cannotLoadPage": "Couldn't load this page",
+  "notProvided": "Not provided.",
+  "chatNotSetUp": "Chat isn't set up yet (Firestore rules not published).",
+  "cannotStartChat": "Couldn't start the chat. Please try again.",
+  "cannotOpenMaps": "Couldn't open Maps",
+  "youveSeenPet": "You've seen {name}?",
+  "@youveSeenPet": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sightingThanks": "Thank you for helping! Show {owner} where you saw it, then chat to share any details.",
+  "@sightingThanks": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      }
+    }
+  },
+  "pinWhereISawIt": "Pin where I saw it",
+  "chatWithName": "Chat with {name}",
+  "@chatWithName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "whereDidYouSeeIt": "Where did you see it?",
+  "moveMapWhereSawPet": "Move the map to put the pin where you saw the pet",
+  "shareThisSpot": "Share this spot",
+  "isPetHome": "Is {name} home?",
+  "@isPetHome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reunitedConfirmMsg": "The post will be marked as Reunited and removed from the feed and map.",
+  "reunitedConfirmMsgChat": "The post will be marked as Reunited and {name} will get a thank-you message.",
+  "@reunitedConfirmMsgChat": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reunited": "Reunited",
+  "gladPetHome": "So glad {name} is home! 🎉",
+  "@gladPetHome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deletePostTitle": "Delete post?",
+  "deletePostMsg": "This removes the post and its photos. This can't be undone.",
+  "postDeleted": "Post deleted",
+  "applyToAdoptName": "Apply to adopt {name}?",
+  "@applyToAdoptName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "applyToAdoptMsg": "{poster} will see your application and a chat will open so you can introduce yourself and arrange a visit.",
+  "@applyToAdoptMsg": {
+    "placeholders": {
+      "poster": {
+        "type": "String"
+      }
+    }
+  },
+  "apply": "Apply",
+  "applicationSent": "Application sent",
+  "approveName": "Approve {name}?",
+  "@approveName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "approveAdopterMsg": "{animal} will be marked as Adopted by {name}. Other applicants will be declined.",
+  "@approveAdopterMsg": {
+    "placeholders": {
+      "animal": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "approve": "Approve",
+  "animalNewHome": "{name} has a new home! 🎉",
+  "@animalNewHome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "whoIsAdopting": "Who is adopting {name}?",
+  "@whoIsAdopting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noApplicantsInApp": "No one has applied in the app yet.",
+  "adopterPickHint": "The person you pick is approved and everyone else is declined.",
+  "appliedAgo": "Applied {ago}",
+  "@appliedAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "justNowLower": "just now",
+  "someoneElse": "Someone else",
+  "adoptedOutsideApp": "Adopted outside the app",
+  "deleteListingTitle": "Delete listing?",
+  "deleteAdoptionMsg": "This removes the listing, its photos and applications. This can't be undone.",
+  "listingDeleted": "Listing deleted",
+  "badgeAvailable": "AVAILABLE",
+  "community": "Community",
+  "myPosts": "My posts",
+  "lostAndFound": "Lost & Found",
+  "adoption": "Adoption",
+  "cannotGetLocation": "Couldn't get your location. Is location turned on?",
+  "reportLost": "Report lost",
+  "filter": "Filter",
+  "lostPetsCount": "{count, plural, =1{{count}{plus} lost pet} other{{count}{plus} lost pets}}",
+  "@lostPetsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "plus": {
+        "type": "String"
+      }
+    }
+  },
+  "withinDistance": "within {distance}",
+  "@withinDistance": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "seenInPeriod": "seen in {period}",
+  "@seenInPeriod": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "map": "Map",
+  "locationOffNoDistance": "Location is off, so distances aren't shown.",
+  "turnOn": "Turn on",
+  "cannotLoadLostPets": "Couldn't load lost pets",
+  "noLostPetsMatch": "No lost pets match your filters",
+  "noLostPetsNow": "No lost pets right now",
+  "tryAnotherSpeciesDistance": "Try another species or a wider distance.",
+  "noLostPetsGoodNews": "Good news! If your pet is missing, report it so neighbours can help.",
+  "clearFilters": "Clear filters",
+  "reportLostPet": "Report a lost pet",
+  "myLocation": "My location",
+  "postAnimal": "Post animal",
+  "cannotLoadAnimals": "Couldn't load animals",
+  "noAnimalsMatch": "No animals match your filters",
+  "noAnimalsWaiting": "No animals waiting for a home",
+  "tryAnotherAgeGender": "Try another age, gender or a wider distance.",
+  "foundStrayPostHere": "Found a stray that needs a home? Post it here.",
+  "postAnAnimal": "Post an animal",
+  "animalsLookingForHome": "{count, plural, =1{{count}{plus} animal looking for a home} other{{count}{plus} animals looking for a home}}",
+  "@animalsLookingForHome": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "plus": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseLocation": "Choose location",
+  "moveMapPinSpot": "Move the map to put the pin on the spot",
+  "useThisLocation": "Use this location",
+  "lostPets": "Lost pets",
+  "lostPetsTab": "Lost pets ({count})",
+  "@lostPetsTab": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adoptionTab": "Adoption ({count})",
+  "@adoptionTab": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cannotLoadYourPosts": "Couldn't load your posts",
+  "noLostPetReported": "You haven't reported a lost pet",
+  "noAnimalPosted": "You haven't posted an animal",
+  "noApplicantsYet": "No applicants yet",
+  "applicantsCount": "{count, plural, =1{1 applicant} other{{count} applicants}}",
+  "@applicantsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cannotConnectCheck": "Could not connect to the server. Please check your connection.",
+  "somethingWentWrongRetry": "Something went wrong. Please try again.",
+  "whereIsAnimal": "Where is the animal?",
+  "whereIsAnimalHint": "Put the pin near where the animal is. Others only see the area.",
+  "setLocation": "Set location",
+  "listedForAdoption": "{name} is now listed for adoption",
+  "@listedForAdoption": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "listingUpdated": "Listing updated",
+  "discardChangesTitle": "Discard changes?",
+  "discardChangesMsg": "What you entered will be lost.",
+  "discard": "Discard",
+  "editListing": "Edit listing",
+  "postForAdoption": "Post for adoption",
+  "photos": "Photos",
+  "addAtLeastOnePhoto": "Please add at least 1 photo",
+  "adoptNameHint": "Give it a name, e.g. Biscuit",
+  "enterName": "Please enter a name",
+  "chooseSpecies": "Please choose the species",
+  "optional": "Optional",
+  "estimatedAge": "Estimated age",
+  "ageNumberHint": "e.g. 2",
+  "enterAge": "Please enter the age",
+  "ageTooOld": "That's older than 30 years",
+  "months": "Months",
+  "years": "Years",
+  "ageGuessHint": "A guess is fine. Strays rarely have a known birthday.",
+  "health": "Health",
+  "vaccinated": "Vaccinated",
+  "neutered": "Neutered / spayed",
+  "healthNotesHint": "Health notes (optional), e.g. dewormed, mild skin allergy",
+  "temperament": "Temperament",
+  "pickAny": "Pick any",
+  "careNeeds": "Care needs",
+  "careNeedsHint": "e.g. Kitten food 4 times a day, needs to stay indoors",
+  "pinLocationOnMap": "Please pin the location on the map",
+  "areaShownHint": "Area shown to others (optional), e.g. Bangsar, Kuala Lumpur",
+  "post": "Post",
+  "pinLocationOnMapAction": "Pin the location on the map",
+  "change": "Change",
+  "whereLastSeen": "Where was it last seen?",
+  "whereLastSeenHint": "Move the map to put the pin where your pet was last seen",
+  "setLastSeenSpot": "Set last-seen spot",
+  "lastSeenTime": "Last seen time",
+  "lastSeenFuture": "The last seen time can't be in the future",
+  "lostPostedHope": "Posted. We hope {name} comes home soon!",
+  "@lostPostedHope": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "postUpdated": "Post updated",
+  "editPost": "Edit post",
+  "lostPhotosHint": "Clear photos help people recognise your pet. Tap a photo to make it the cover.",
+  "petsName": "Pet's name",
+  "lostNameHint": "e.g. Mochi",
+  "lostBreedHint": "e.g. Golden Retriever, mixed",
+  "colour": "Colour",
+  "colourHint": "e.g. Grey tabby with white paws",
+  "describeColour": "Please describe the colour",
+  "specialFeatures": "Special features",
+  "specialFeaturesHint": "e.g. Red collar, scar on the left ear, very shy",
+  "lastSeen": "Last seen",
+  "pinWhereLastSeen": "Please pin where your pet was last seen",
+  "landmarkHint": "Landmark (optional), e.g. near the playground at Taman Tasik",
+  "lostAutoDeleteNote": "Posts that aren't marked as reunited are deleted automatically after 60 days.",
+  "pinSpotOnMap": "Pin the spot on the map",
+  "postNotFound": "Post not found",
+  "markAsAdopted": "Mark as adopted",
+  "adoptedFoundHomeThanks": "{name} has found a home. Thank you for helping!",
+  "@adoptedFoundHomeThanks": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "youreAdopting": "YOU'RE ADOPTING {name}",
+  "@youreAdopting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "posterApprovedYou": "{poster} approved you. Enjoy your new friend!",
+  "@posterApprovedYou": {
+    "placeholders": {
+      "poster": {
+        "type": "String"
+      }
+    }
+  },
+  "thePoster": "The poster",
+  "thePosterLower": "the poster",
+  "adoptedBySomeoneElse": "ADOPTED BY SOMEONE ELSE",
+  "declinedThanks": "Thank you for applying. Other animals still need a home!",
+  "applicationSentBanner": "APPLICATION SENT",
+  "chatPosterToArrange": "Chat with {poster} to introduce yourself and arrange a visit.",
+  "@chatPosterToArrange": {
+    "placeholders": {
+      "poster": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyFoundHome": "{name} has already found a home.",
+  "@alreadyFoundHome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ageIsEstimate": "Age is an estimate.",
+  "distanceAway": "{area} · {distance} away",
+  "@distanceAway": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "exactSpotInChat": "The exact spot is shared in the chat.",
+  "postedBy": "Posted by",
+  "yesNoLabel": "{label}: {answer}",
+  "@yesNoLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "yes": "Yes",
+  "no": "No",
+  "applicants": "Applicants",
+  "applicantsWithCount": "Applicants ({count})",
+  "@applicantsWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noOneAppliedYet": "No one has applied yet. People who apply will chat with you.",
+  "approvedAdopting": "Approved · adopting {name}",
+  "@approvedAdopting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "declined": "Declined",
+  "waitingForReply": "Waiting for your reply",
+  "deleteListing": "Delete listing",
+  "adopted": "Adopted",
+  "applyToAdopt": "Apply to adopt",
+  "markAsReunited": "Mark as reunited",
+  "youMarkedHome": "You marked {name} as home. Thank you, community!",
+  "@youMarkedHome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "backHomeThanks": "{name} is back home. Thank you for helping!",
+  "@backHomeThanks": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noneGiven": "None given.",
+  "tapMapDirections": "Tap the map for directions.",
+  "seenPetLetOwnerKnow": "Seen this pet? Let {name} know in the chat.",
+  "@seenPetLetOwnerKnow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "autoDeleteIfNotReunited": "{when} if it isn't marked as reunited.",
+  "@autoDeleteIfNotReunited": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "deletePost": "Delete post",
+  "iveSeenThisPet": "I've seen this pet",
+  "savedToWishlist": "Saved to wishlist",
+  "removedFromWishlist": "Removed from wishlist",
+  "thanksForRating": "Thanks for rating!",
+  "listingNotFound": "Listing not found",
+  "sellerMayHaveRemoved": "The seller may have removed it.",
+  "cannotLoadListing": "Couldn't load this listing",
+  "markAsSold": "Mark as sold",
+  "conditionNew": "New",
+  "conditionUsed": "Used",
+  "description": "Description",
+  "noDescription": "No description.",
+  "meetUpArea": "Meet-up area",
+  "meetUpInChat": "Buyer and seller arrange the meet-up or delivery in the chat.",
+  "seller": "Seller",
+  "nameYou": "{name} (you)",
+  "@nameYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "youMarkedSold": "You marked this item as sold.",
+  "youBoughtItemDot": "You bought this item.",
+  "itemSold": "This item has been sold.",
+  "badgeSold": "SOLD",
+  "buyersRating": "Buyer's rating  ",
+  "removeFromWishlist": "Remove from wishlist",
+  "saveToWishlist": "Save to wishlist",
+  "rateSeller": "Rate seller",
+  "sold": "Sold",
+  "chatWithSeller": "Chat with seller",
+  "onlyFirstPhotosAddedMax": "Only the first {count} photos were added (max {max})",
+  "@onlyFirstPhotosAddedMax": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "listingLive": "Your listing is live!",
+  "discardListingMsg": "Your changes to this listing will be lost.",
+  "sellAnItem": "Sell an item",
+  "listingPhotosHint": "The first photo is the cover. Tap a photo to make it the cover.",
+  "whatAreYouSelling": "What are you selling?",
+  "atLeast3Chars": "At least 3 characters",
+  "price": "Price",
+  "priceFreeHint": "0 = free",
+  "enterPrice": "Please enter a price",
+  "priceTooHigh": "Price is too high",
+  "lowerPriceHint": "Lower the price and buyers will see the old price crossed out.",
+  "category": "Category",
+  "chooseCategory": "Please choose a category",
+  "condition": "Condition",
+  "listingDescHint": "Size, brand, how long it was used, any flaws...",
+  "meetUpHint": "e.g. Sunway Pyramid, Subang Jaya",
+  "enterMeetUpArea": "Please enter a meet-up area",
+  "publishListing": "Publish listing",
+  "marketplace": "Marketplace",
+  "search": "Search",
+  "more": "More",
+  "myListings": "My listings",
+  "wishlist": "Wishlist",
+  "sell": "Sell",
+  "cannotLoadMarketplace": "Couldn't load the marketplace",
+  "noListingsMatch": "No listings match your filters",
+  "noListingsYet": "No listings yet",
+  "tryAnotherCategory": "Try another category or clear the filters.",
+  "beFirstToSell": "Be the first to sell something!",
+  "searchMarketplace": "Search Marketplace",
+  "searchFailed": "Search failed",
+  "findPetItems": "Find pet items",
+  "searchExamples": "Try \"cat bed\", \"leash\" or \"dog food\".",
+  "noResultsFor": "No results for \"{query}\"",
+  "@noResultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "tryRemovingFilters": "Try removing some filters.",
+  "tryDifferentWord": "Try a different word.",
+  "active": "Active",
+  "activeCount": "Active ({count})",
+  "@activeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "soldCount": "Sold ({count})",
+  "@soldCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cannotLoadListings": "Couldn't load your listings",
+  "notSellingAnything": "You're not selling anything",
+  "notSellingHint": "Pet items you don't need any more can help another pet owner.",
+  "nothingSoldYet": "Nothing sold yet",
+  "soldShowHere": "Items you mark as sold show up here.",
+  "cannotLoadWishlist": "Couldn't load your wishlist",
+  "wishlistEmpty": "Your wishlist is empty",
+  "wishlistEmptyHint": "Tap the heart on a listing to save it here.",
+  "markedAsSold": "Marked as sold",
+  "markedAsSoldTo": "Marked as sold to {name}",
+  "@markedAsSoldTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "theBuyer": "the buyer",
+  "whoBoughtIt": "Who bought it?",
+  "noOneChattedItem": "No one has chatted with you about this item yet.",
+  "buyerPickHint": "The buyer you pick can rate you. Rating is optional for them.",
+  "buyer": "Buyer",
+  "soldOutsideApp": "Sold outside the app",
+  "free": "FREE",
+  "shareListingText": "{price} · {title}\nFound on Smart Pet Care Marketplace\n{url}",
+  "@shareListingText": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteListingMsg": "This removes the listing and its photos. This can't be undone.",
+  "noRatingsYet": "No ratings yet",
+  "ratingsCount": "{count, plural, =1{ (1 rating)} other{ ({count} ratings)}}",
+  "@ratingsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minMoreThanMax": "Min price can't be more than max price",
+  "priceRange": "Price range",
+  "min": "Min",
+  "max": "Max",
+  "sortBy": "Sort by",
+  "newest": "Newest",
+  "priceLowHigh": "Price: low to high",
+  "priceHighLow": "Price: high to low",
+  "ratePoor": "Poor",
+  "rateFair": "Fair",
+  "rateGood": "Good",
+  "rateVeryGood": "Very good",
+  "rateExcellent": "Excellent",
+  "rateName": "Rate {name}",
+  "@rateName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "howWasBuying": "How was buying from this seller?",
+  "addCommentOptional": "Add a comment (optional)",
+  "submitRating": "Submit rating",
+  "qrListing1": "Hi, is this still available?",
+  "qrListing2": "Is the price negotiable?",
+  "qrListing3": "Where can we meet?",
+  "qrLost1": "I think I saw your pet!",
+  "qrLost2": "Is your pet still missing?",
+  "qrLost3": "Does it come when called?",
+  "qrAdopt1": "Hi! I'd love to adopt them.",
+  "qrAdopt2": "Can I visit to meet them?",
+  "qrAdopt3": "Are they good with kids?",
+  "shareLocation": "Share a location",
+  "sendThisSpot": "Send this spot",
+  "chatServerNotSetUp": "Chat isn't set up on the server yet (Firestore rules not published), so messages can't be sent.",
+  "chatServerUnreachable": "Can't reach the chat server. Check your internet connection.",
+  "messagesNotSent": "Messages couldn't be sent. Please try again.",
+  "markSoldToTitle": "Mark as sold to {name}?",
+  "@markSoldToTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "markSoldToMsg": "The listing will be marked as sold and {name} can rate you.",
+  "@markSoldToMsg": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatNotFound": "Chat not found",
+  "cannotOpenChat": "Couldn't open this chat",
+  "checkConnectionRetry": "Please check your connection and try again.",
+  "listingRemoved": "This listing was removed",
+  "markSold": "Mark sold",
+  "postRemoved": "This post was removed",
+  "byName": "by {name}",
+  "@byName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "byYou": "by you",
+  "youBoughtItem": "You bought this item",
+  "rateNameOptional": "Rate {name}? It's optional.",
+  "@rateNameOptional": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notNow": "Not now",
+  "rate": "Rate",
+  "cannotLoadMessages": "Couldn't load messages",
+  "emptyChatListingHint": "Arrange the meet-up or delivery together in this chat.",
+  "emptyChatLostHint": "Share where and when you saw the pet. Tap 📍 to send a spot on the map.",
+  "emptyChatAdoptHint": "Introduce yourself and arrange a visit to meet {name}.",
+  "@emptyChatAdoptHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "them": "them",
+  "sayHiTo": "Say hi to {name}",
+  "@sayHiTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notSentTapRetry": "Not sent · Tap to retry",
+  "tapMapDirectionsShort": "Tap the map for directions",
+  "sysYouSoldTo": "You marked this item as sold to {name}.",
+  "@sysYouSoldTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sysSoldToYou": "{name} marked this item as sold to you.",
+  "@sysSoldToYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sysYouRated": "You rated the seller {stars}",
+  "@sysYouRated": {
+    "placeholders": {
+      "stars": {
+        "type": "String"
+      }
+    }
+  },
+  "sysOtherRated": "{name} rated the seller {stars}",
+  "@sysOtherRated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "stars": {
+        "type": "String"
+      }
+    }
+  },
+  "sysYouReunited": "You marked {name} as reunited. 🎉",
+  "@sysYouReunited": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yourPet": "your pet",
+  "thePet": "The pet",
+  "sysPetHomeThanks": "{pet} is home! {name} thanks you for your help. 🎉",
+  "@sysPetHomeThanks": {
+    "placeholders": {
+      "pet": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sysYouApproved": "You approved {name} to adopt {pet}. 🎉",
+  "@sysYouApproved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "sysApprovedYou": "{name} approved you to adopt {pet}! 🎉",
+  "@sysApprovedYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "messageHint": "Message",
+  "messages": "Messages",
+  "cannotLoadYourMessages": "Couldn't load your messages",
+  "chatNotSetUpConsole": "Chat isn't set up yet. Publish the Firestore rules in the Firebase console.",
+  "noMessagesYet": "No messages yet",
+  "noMessagesHint": "Chats with sellers, buyers and pet sitters show up here.",
+  "deleteConversationTitle": "Delete conversation?",
+  "deleteConversationMsg": "It will be removed from your messages only. {name} will still have the whole conversation.",
+  "@deleteConversationMsg": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "youPrefix": "You: {text}",
+  "@youPrefix": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "pleaseSignIn": "Please sign in",
+  "cannotLoadNotifications": "Couldn't load notifications",
+  "noNotificationsYet": "No notifications yet",
+  "noNotificationsHint": "When someone applies to adopt your animal, you'll see it here.",
+  "readAll": "Read all",
+  "newChat": "New chat",
+  "chatHistory": "Chat history",
+  "conversationRenamed": "Conversation renamed",
+  "thisConversation": "This conversation",
+  "deleteBotConversationMsg": "\"{title}\" and all its messages will be deleted. This cannot be undone.",
+  "@deleteBotConversationMsg": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "conversationDeleted": "Conversation deleted",
+  "couldNotDelete": "Could not delete. Please try again",
+  "noConversationsYet": "No conversations yet.\nAsk PetBot a question to start one.",
+  "renameChat": "Rename chat",
+  "chatName": "Chat name",
+  "importantNotice": "Important Notice: ",
+  "aiDisclaimer": "This AI assistant provides general pet care information and recommendations. It is not a substitute for a veterinarian.",
+  "savedAnswer": "Saved answer",
+  "notSent": "Not sent",
+  "botGreeting": "How can I help your pet today?",
+  "botGreetingSub": "Get tips on feeding, grooming, training and everyday care.",
+  "suggestedQuestions": "Suggested questions",
+  "askAboutPetCare": "Ask about pet care...",
+  "aiQuestionsLeft": "{remaining} of {limit} AI questions left today · suggested questions are free",
+  "@aiQuestionsLeft": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "conversation": "Conversation",
+  "rename": "Rename",
+  "aiUnavailable": "Sorry, the AI assistant is temporarily unavailable. Please try again later.",
+  "cannotConnectCheckRetry": "Could not connect to the server. Please check your connection and try again.",
+  "couldNotRename": "Could not rename. Please try again",
+  "cancelBookingTitle": "Cancel this booking?",
+  "cancelSitterMsg": "The sitter will be told. This can't be undone.",
+  "cancelPlaceMsg": "Its reminder will be removed too. Remember to also call {place} to cancel.",
+  "@cancelPlaceMsg": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonOptional": "Reason (optional)",
+  "cancelBooking": "Cancel booking",
+  "rejectRequestTitle": "Reject this request?",
+  "ownerWillBeTold": "The owner will be told.",
+  "reject": "Reject",
+  "markCompletedTitle": "Mark as completed?",
+  "ownerCanReview": "The owner can then rate and review you.",
+  "complete": "Complete",
+  "rateSitterTitle": "Rate {name}",
+  "@rateSitterTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yourSitter": "your sitter",
+  "howDidItGo": "How did it go? (optional)",
+  "submitReview": "Submit review",
+  "chatUnavailableBooking": "Chat isn't available for this booking",
+  "cannotOpenChatRetry": "Couldn't open the chat. Please try again",
+  "noPhoneNumber": "No phone number",
+  "cannotOpenPhone": "Could not open the phone app",
+  "cannotOpenMapsApp": "Could not open maps",
+  "cannotOpenBrowser": "Could not open the browser",
+  "bookingCancelled": "Booking cancelled",
+  "bookingAccepted": "Booking accepted",
+  "bookingRejected": "Request rejected",
+  "bookingCompleted": "Marked as completed",
+  "reviewSubmitted": "Thanks for your review!",
+  "vets": "Vets",
+  "findAClinic": "Find a clinic",
+  "sitters": "Sitters",
+  "bookASitter": "Book a sitter",
+  "hotels": "Hotels",
+  "petBoarding": "Pet boarding",
+  "sitterMode": "Sitter mode",
+  "yourBookingRequests": "Your booking requests",
+  "newRequestsWaiting": "{count, plural, =1{1 new request waiting} other{{count} new requests waiting}}",
+  "@newRequestsWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "allTypes": "All types",
+  "fromPrice": "from {price}",
+  "@fromPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "verified": "✓ Verified",
+  "noAddress": "No address",
+  "myBookings": "My Bookings",
+  "bookings": "Bookings",
+  "noBookingsInTab": "No {tab} bookings",
+  "@noBookingsInTab": {
+    "placeholders": {
+      "tab": {
+        "type": "String"
+      }
+    }
+  },
+  "noUpcomingBookingsHint": "Find a vet, book a sitter or a pet hotel above.",
+  "theyWillShowHere": "They will show up here.",
+  "didYouBookAppointment": "Did you book an appointment?",
+  "didYouBookStay": "Did you book a stay?",
+  "saveBookingPrompt": "At {place}? Save the date and time here. We'll remind you and keep it in My Bookings.",
+  "@saveBookingPrompt": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "yesSaveIt": "Yes, save it",
+  "vetClinics": "Vet clinics",
+  "petHotels": "Pet hotels",
+  "locationOffKL": "Location is off, so this is around Kuala Lumpur. Drag the map and tap Search this area.",
+  "withinKm": "Within {km} km",
+  "@withinKm": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "searchingMap": "Searching the map...",
+  "searchThisArea": "Search this area",
+  "nothingFoundHere": "Nothing found here. Try a bigger distance or the list.",
+  "searchingMapSlow": "Searching the map... the first search of an area can take up to a minute.",
+  "nothingFoundNearby": "Nothing found nearby",
+  "notEveryPlaceListed": "Not every place may be listed. Try a bigger distance or Google Maps below.",
+  "notOnTheList": "Not on the list?",
+  "chooseService": "Choose a service",
+  "pickStartFuture": "Pick a start time in the future",
+  "endAfterStart": "The end must be after the start",
+  "bookingMax60Days": "A booking can be at most 60 days",
+  "bookingRequestSent": "Booking request sent",
+  "bookName": "Book {name}",
+  "@bookName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sitterLower": "sitter",
+  "service": "Service",
+  "specialInstructionsOptional": "Special instructions (optional)",
+  "specialInstructionsHint": "Feeding amounts, habits, where the leash is...",
+  "emergencyContactOptional": "Emergency contact (optional)",
+  "emergencyContactHint": "Name and phone, e.g. Ali 012-345 6789",
+  "paySitterDirectly": "Pay the sitter directly. The sitter confirms the request first.",
+  "sendBookingRequest": "Send booking request",
+  "addPetFirstShort": "Add a pet first.",
+  "thisSitter": "This sitter",
+  "sitterDoesntTakeCare": "{sitter} doesn't take care of {pets} ({species}).",
+  "@sitterDoesntTakeCare": {
+    "placeholders": {
+      "sitter": {
+        "type": "String"
+      },
+      "pets": {
+        "type": "String"
+      },
+      "species": {
+        "type": "String"
+      }
+    }
+  },
+  "starts": "Starts",
+  "oneVisitADay": "One visit a day at the start time, until the end date.",
+  "purposeCheckup": "Check-up",
+  "purposeSurgery": "Surgery",
+  "purposeDental": "Dental",
+  "enterClinicName": "Enter the clinic name",
+  "enterHotelName": "Enter the hotel name",
+  "checkoutAfterCheckin": "Check-out must be after check-in",
+  "enterValidPrice": "Enter a valid price",
+  "bookingSaved": "Booking saved",
+  "saveAppointment": "Save appointment",
+  "saveHotelStay": "Save hotel stay",
+  "clinic": "Clinic",
+  "clinicName": "Clinic name",
+  "hotelName": "Hotel name",
+  "addressOptional": "Address (optional)",
+  "whatIsItFor": "What is it for?",
+  "purposeOtherHint": "e.g. Skin allergy follow-up",
+  "priceOptional": "Price (optional)",
+  "priceQuotedOptional": "Price quoted (optional)",
+  "priceHint": "e.g. 80",
+  "diet": "Diet",
+  "dietHint": "e.g. 1 cup dry food twice a day",
+  "medicationHint": "e.g. Heartworm pill on Sunday",
+  "careInstructionsOptional": "Care instructions (optional)",
+  "hotelNotesHint": "Vaccination proof, habits, toys...",
+  "remindAppointment": "Remind me of the appointment",
+  "remindCheckin": "Remind me of check-in",
+  "saveBooking": "Save booking",
+  "appointment": "Appointment",
+  "checkIn": "Check-in",
+  "checkOut": "Check-out",
+  "nightsCount": "{count, plural, =1{1 night} other{{count} nights}}",
+  "@nightsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "review": "Review",
+  "status": "Status",
+  "typeBooking": "{type} booking",
+  "@typeBooking": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "bookedBy": "Booked by {name}",
+  "@bookedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonText": "Reason: {reason}",
+  "@reasonText": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "checkInOut": "Check-in → check-out",
+  "pets": "Pets",
+  "priceYouEntered": "Price (you entered)",
+  "specialInstructions": "Special instructions",
+  "emergencyContact": "Emergency contact",
+  "owner": "Owner",
+  "place": "Place",
+  "address": "Address",
+  "contact": "Contact",
+  "directions": "Directions",
+  "accept": "Accept",
+  "markAsCompleted": "Mark as completed",
+  "rateAndReview": "Rate & review",
+  "cannotCancelUnder24h": "Less than 24 hours to go, so it can no longer be cancelled in the app. Chat or call the sitter.",
+  "waitingSitterAccept": "Waiting for the sitter to accept. You'll get a notification.",
+  "canCompleteOnceStarts": "You can mark it as completed once the booking starts.",
+  "sitterNotFound": "Sitter not found",
+  "about": "About",
+  "services": "Services",
+  "reviewsCount": "Reviews ({count})",
+  "@reviewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noReviewsYet": "No reviews yet",
+  "serviceArea": "Service area",
+  "distanceAwayShort": "{distance} away",
+  "@distanceAwayShort": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "experience": "Experience",
+  "yearsCount": "{count, plural, =1{1 year} other{{count} years}}",
+  "@yearsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "takesCareOf": "Takes care of",
+  "thisIsYourProfile": "This is your profile",
+  "noSittersFound": "No sitters found",
+  "tryAnotherArea": "Try another area or fewer filters.",
+  "petSitters": "Pet sitters",
+  "sitterSearchHint": "Area or name, e.g. Bangsar",
+  "clear": "Clear",
+  "animal": "Animal",
+  "priceAnyService": "Price (any service)",
+  "priceForService": "Price ({service})",
+  "@priceForService": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "upToPrice": "Up to {price}",
+  "@upToPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "rating": "Rating",
+  "showSitters": "Show sitters",
+  "requests": "Requests",
+  "past": "Past",
+  "tabWithCount": "{label} ({count})",
+  "@tabWithCount": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noNewRequests": "No new requests",
+  "noPastBookings": "No past bookings",
+  "ownerRequestsShowHere": "Owners' booking requests show up here.",
+  "acceptedShowHere": "Accepted bookings show up here.",
+  "sitterModeTitle": "Sitter Mode",
+  "planPrice": "RM19.90 / month",
+  "bioRequired": "Tell owners a little about yourself",
+  "enterYearsExperience": "Enter your years of experience",
+  "max60Years": "Must be 60 years or less",
+  "enterAreaCover": "Enter the area you cover",
+  "chooseOneAnimal": "Choose at least one animal",
+  "pinYourLocationMap": "Pin your location on the map",
+  "chooseOneService": "Choose at least one service",
+  "enterAPrice": "Enter a price",
+  "whereBased": "Where are you based?",
+  "ownersNearbyFirst": "Owners nearby see you first",
+  "profileSaved": "Profile saved",
+  "cannotOpenPayment": "Couldn't open the payment page",
+  "nowPetSitter": "You're now a pet sitter!",
+  "cancelSubscriptionTitle": "Cancel subscription?",
+  "stayListedPeriod": "You will stay listed until the end of the period you paid for.",
+  "stayListedUntil": "You will stay listed until {date}. After that owners can't find or book you, but you can finish accepted bookings.",
+  "@stayListedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelSubscription": "Cancel subscription",
+  "subscriptionCancelled": "Subscription cancelled",
+  "continueToPayment": "Continue to payment · {price}",
+  "@continueToPayment": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "sitterSubscription": "Sitter subscription",
+  "subCancelledMsg": "You stay listed until {date}. After that owners can't find or book you.",
+  "@subCancelledMsg": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subActive": "Active · {price}",
+  "@subActive": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subActiveMsg": "Owners can find and book you. Renews on {date}.",
+  "@subActiveMsg": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentFailed": "Payment failed",
+  "paymentFailedMsg": "You are hidden from owners. Pay again to get new bookings. You can still finish accepted bookings.",
+  "subscriptionEnded": "Subscription ended",
+  "subscriptionEndedMsg": "You are hidden from owners. Subscribe again to get new bookings. You can still finish accepted bookings.",
+  "subscribeIntro": "Fill in your profile, then pay to start getting bookings straight away. Cancel anytime.",
+  "aboutYou": "About you",
+  "aboutYouHint": "Your experience with pets, your home, how you care for them",
+  "yearsOfExperience": "Years of experience",
+  "yearsHint": "e.g. 3",
+  "animalsYouLookAfter": "Animals you look after",
+  "areaYouCover": "Area you cover",
+  "areaCoverHint": "e.g. Petaling Jaya, Subang",
+  "pinYourLocation": "Pin your location",
+  "locationPinned": "Location pinned",
+  "servicesYouOffer": "Services you offer",
+  "servicePriceLabel": "{service} price (RM per {unit})",
+  "@servicePriceLabel": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "servicePriceHint": "e.g. 30",
+  "subscriptionWillRenew": "Your subscription will keep renewing",
+  "keepSubscription": "Keep my subscription"
 }

@@ -27,7 +27,7 @@ import 'package:smart_pet_care/pages/marketplace/view/widgets/marketplace_widget
 import 'package:smart_pet_care/pages/reminders/view/widgets/reminder_widgets.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-const String _planPrice = "RM19.90 / month";
+String get _planPrice => tr.planPrice;
 
 // what one unit of each service is
 const Map<String, String> _serviceUnits = {
@@ -144,30 +144,30 @@ class _SitterApplicationState extends ConsumerState<SitterApplication>
   // ---- validation : shown in red after the button was pressed ----
 
   String? get _bioError =>
-      _bio.text.trim().isEmpty ? "Tell owners a little about yourself" : null;
+      _bio.text.trim().isEmpty ? tr.bioRequired : null;
 
   String? get _experienceError {
     int? years = int.tryParse(_experience.text.trim());
-    if (years == null || years < 0) return "Enter your years of experience";
-    return years > 60 ? "Must be 60 years or less" : null;
+    if (years == null || years < 0) return tr.enterYearsExperience;
+    return years > 60 ? tr.max60Years : null;
   }
 
   String? get _areaError =>
-      _area.text.trim().isEmpty ? "Enter the area you cover" : null;
+      _area.text.trim().isEmpty ? tr.enterAreaCover : null;
 
   String? get _animalsError =>
-      _animals.isEmpty ? "Choose at least one animal" : null;
+      _animals.isEmpty ? tr.chooseOneAnimal : null;
 
   String? get _pointError =>
-      _point == null ? "Pin your location on the map" : null;
+      _point == null ? tr.pinYourLocationMap : null;
 
   String? get _servicesError =>
-      _services.isEmpty ? "Choose at least one service" : null;
+      _services.isEmpty ? tr.chooseOneService : null;
 
   String? _priceError(String service) {
     double? price = double.tryParse(_prices[service]!.text.trim());
-    if (price == null || price < 0) return "Enter a price";
-    return price > 100000 ? "Price is too high" : null;
+    if (price == null || price < 0) return tr.enterAPrice;
+    return price > 100000 ? tr.priceTooHigh : null;
   }
 
   bool get _formValid =>
@@ -206,9 +206,9 @@ class _SitterApplicationState extends ConsumerState<SitterApplication>
       context,
       LocationPickerArgs(
         initial: _point,
-        title: "Where are you based?",
-        hint: "Owners nearby see you first",
-        confirmText: "Set location",
+        title: tr.whereBased,
+        hint: tr.ownersNearbyFirst,
+        confirmText: tr.setLocation,
         pinColor: AppColors.primaryElement,
       ),
     );
@@ -230,7 +230,7 @@ class _SitterApplicationState extends ConsumerState<SitterApplication>
       if (!mounted) return;
       setState(() => _profile = saved);
       if (saved.active) {
-        toastInfo(msg: "Profile saved");
+        toastInfo(msg: tr.profileSaved);
         return;
       }
       String url = await BookingsRepo.startSitterCheckout();
@@ -244,7 +244,7 @@ class _SitterApplicationState extends ConsumerState<SitterApplication>
       if (opened) {
         _awaitingPayment = true;
       } else {
-        toastInfo(msg: "Couldn't open the payment page");
+        toastInfo(msg: tr.cannotOpenPayment);
       }
     } catch (e) {
       toastInfo(msg: BookingActions.errorMessage(e));
@@ -269,7 +269,7 @@ class _SitterApplicationState extends ConsumerState<SitterApplication>
       setState(() => _profile = profile);
       if (profile?.active ?? false) {
         _awaitingPayment = false;
-        toastInfo(msg: "You're now a pet sitter!");
+        toastInfo(msg: tr.nowPetSitter);
         _refreshBookings();
       }
     } catch (e) {
@@ -283,16 +283,16 @@ class _SitterApplicationState extends ConsumerState<SitterApplication>
     var end = _profile?.subscription?.periodEnd;
     bool ok = await confirmDialog(
       context,
-      title: "Cancel subscription?",
+      title: tr.cancelSubscriptionTitle,
       message: end == null
-          ? "You will stay listed until the end of the period you paid for."
-          : "You will stay listed until ${formatFullDate(end)}. After that owners can't find or book you, but you can finish accepted bookings.",
-      confirmText: "Cancel subscription",
+          ? tr.stayListedPeriod
+          : tr.stayListedUntil(formatFullDate(end)),
+      confirmText: tr.cancelSubscription,
     );
     if (ok) {
       await _changeRenewal(
         BookingsRepo.cancelSitterSubscription,
-        "Subscription cancelled",
+        tr.subscriptionCancelled,
       );
     }
   }
@@ -336,7 +336,7 @@ class _SitterApplicationState extends ConsumerState<SitterApplication>
             child: appButton(
               buttonName: _active
                   ? tr.saveChanges
-                  : "Continue to payment · $_planPrice",
+                  : tr.continueToPayment(_planPrice),
               func: _busy ? null : _submit,
             ),
           ),
@@ -350,7 +350,7 @@ class _SitterApplicationState extends ConsumerState<SitterApplication>
       child: Scaffold(
         backgroundColor: AppColors.primarySecondaryBackground,
         appBar: buildAppBar(
-          title: _active ? "Sitter subscription" : tr.becomeSitter,
+          title: _active ? tr.sitterSubscription : tr.becomeSitter,
         ),
         body: SafeArea(child: body),
       ),
@@ -367,24 +367,23 @@ class _SitterApplicationState extends ConsumerState<SitterApplication>
         : formatFullDate(subscription!.periodEnd!);
 
     if (_active && subscription!.cancelAtPeriodEnd) {
-      title = "Cancelled";
-      message =
-          "You stay listed until $end. After that owners can't find or book you.";
+      title = tr.bkStatusCancelled;
+      message = tr.subCancelledMsg(end ?? "");
       color = AppColors.primaryElementError;
     } else if (_active) {
-      title = "Active · $_planPrice";
-      message = "Owners can find and book you. Renews on $end.";
+      title = tr.subActive(_planPrice);
+      message = tr.subActiveMsg(end ?? "");
     } else if (subscription?.paymentFailed ?? false) {
-      title = "Payment failed";
-      message = "You are hidden from owners. Pay again to get new bookings. You can still finish accepted bookings.";
+      title = tr.paymentFailed;
+      message = tr.paymentFailedMsg;
       color = AppColors.primaryElementError;
     } else if (subscription != null) {
-      title = "Subscription ended";
-      message = "You are hidden from owners. Subscribe again to get new bookings. You can still finish accepted bookings.";
+      title = tr.subscriptionEnded;
+      message = tr.subscriptionEndedMsg;
       color = AppColors.primaryElementError;
     } else {
       title = _planPrice;
-      message = "Fill in your profile, then pay to start getting bookings straight away. Cancel anytime.";
+      message = tr.subscribeIntro;
     }
 
     return infoCard(
@@ -412,26 +411,26 @@ class _SitterApplicationState extends ConsumerState<SitterApplication>
 
   List<Widget> _form() {
     return [
-      formLabel("About you"),
+      formLabel(tr.aboutYou),
       formTextField(
         controller: _bio,
-        hintText: "Your experience with pets, your home, how you care for them",
+        hintText: tr.aboutYouHint,
         maxLines: 4,
         maxLength: 1000,
         onChanged: (_) => setState(() {}),
         errorText: _showErrors ? _bioError : null,
       ),
-      formLabel("Years of experience"),
+      formLabel(tr.yearsOfExperience),
       formTextField(
         controller: _experience,
         icon: Icons.workspace_premium_outlined,
-        hintText: "e.g. 3",
+        hintText: tr.yearsHint,
         maxLength: 2,
         keyboardType: TextInputType.number,
         onChanged: (_) => setState(() {}),
         errorText: _showErrors ? _experienceError : null,
       ),
-      formLabel("Animals you look after"),
+      formLabel(tr.animalsYouLookAfter),
       chipWrap([
         for (var a in animalTypes)
           selectChip(
@@ -443,11 +442,11 @@ class _SitterApplicationState extends ConsumerState<SitterApplication>
           ),
       ]),
       _redText(_animalsError),
-      formLabel("Area you cover"),
+      formLabel(tr.areaYouCover),
       formTextField(
         controller: _area,
         icon: Icons.map_outlined,
-        hintText: "e.g. Petaling Jaya, Subang",
+        hintText: tr.areaCoverHint,
         maxLength: 150,
         onChanged: (_) => setState(() {}),
         errorText: _showErrors ? _areaError : null,
@@ -457,12 +456,12 @@ class _SitterApplicationState extends ConsumerState<SitterApplication>
         padding: EdgeInsets.symmetric(horizontal: 20.w),
         child: pickerField(
           icon: Icons.add_location_alt_outlined,
-          text: _point == null ? "Pin your location" : "Location pinned",
+          text: _point == null ? tr.pinYourLocation : tr.locationPinned,
           onTap: _pickPoint,
         ),
       ),
       _redText(_pointError),
-      formLabel("Services you offer"),
+      formLabel(tr.servicesYouOffer),
       chipWrap([
         for (var s in sitterServices)
           selectChip(
@@ -477,11 +476,11 @@ class _SitterApplicationState extends ConsumerState<SitterApplication>
       _redText(_servicesError),
       for (var s in sitterServices)
         if (_services.contains(s.$1)) ...[
-          formLabel("${s.$2} price (RM per ${_serviceUnits[s.$1]})"),
+          formLabel(tr.servicePriceLabel(s.$2, unitLabel(_serviceUnits[s.$1]!).substring(1))),
           formTextField(
             controller: _prices[s.$1]!,
             icon: Icons.payments_outlined,
-            hintText: "e.g. 30",
+            hintText: tr.servicePriceHint,
             maxLength: 9,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             onChanged: (_) => setState(() {}),
@@ -504,11 +503,11 @@ class _SitterApplicationState extends ConsumerState<SitterApplication>
               : cancelled
               ? () => _changeRenewal(
                   BookingsRepo.resumeSitterSubscription,
-                  "Your subscription will keep renewing",
+                  tr.subscriptionWillRenew,
                 )
               : _cancel,
           child: Text(
-            cancelled ? "Keep my subscription" : "Cancel subscription",
+            cancelled ? tr.keepSubscription : tr.cancelSubscription,
             style: TextStyle(
               fontSize: 15.sp,
               color: cancelled

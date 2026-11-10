@@ -93,12 +93,12 @@ class _ListingFormPageState extends State<ListingFormPage> {
         children: [
           ListTile(
             leading: const Icon(Icons.photo_library_outlined),
-            title: const Text("Choose from gallery"),
+            title: Text(tr.chooseFromGallery),
             onTap: () => Navigator.of(context).pop(ImageSource.gallery),
           ),
           ListTile(
             leading: const Icon(Icons.photo_camera_outlined),
-            title: const Text("Take a photo"),
+            title: Text(tr.takePhoto),
             onTap: () => Navigator.of(context).pop(ImageSource.camera),
           ),
           SizedBox(height: 8.h),
@@ -129,7 +129,7 @@ class _ListingFormPageState extends State<ListingFormPage> {
       if (picked.isEmpty || !mounted) return;
       if (picked.length > remaining) {
         toastInfo(
-          msg: "Only the first $remaining photos were added (max $_maxPhotos)",
+          msg: tr.onlyFirstPhotosAddedMax(remaining, _maxPhotos),
         );
       }
       setState(() {
@@ -141,7 +141,7 @@ class _ListingFormPageState extends State<ListingFormPage> {
       });
     } catch (e) {
       debugPrint("pick photos failed: $e");
-      toastInfo(msg: "Couldn't open photos. Please allow access in Settings.");
+      toastInfo(msg: tr.cannotOpenPhotos);
     }
   }
 
@@ -196,7 +196,7 @@ class _ListingFormPageState extends State<ListingFormPage> {
           ? await MarketplaceRepo.create(input)
           : await MarketplaceRepo.update(_editing!.id, input);
       toastInfo(
-        msg: _editing == null ? "Your listing is live!" : "Listing updated",
+        msg: _editing == null ? tr.listingLive : tr.listingUpdated,
       );
       _dirty = false;
       if (mounted) Navigator.of(context).pop(saved);
@@ -211,9 +211,9 @@ class _ListingFormPageState extends State<ListingFormPage> {
     if (!_dirty || _saving) return !_saving;
     return confirmDialog(
       context,
-      title: "Discard changes?",
-      message: "Your changes to this listing will be lost.",
-      confirmText: "Discard",
+      title: tr.discardChangesTitle,
+      message: tr.discardListingMsg,
+      confirmText: tr.discard,
     );
   }
 
@@ -232,7 +232,7 @@ class _ListingFormPageState extends State<ListingFormPage> {
       },
       child: Scaffold(
         backgroundColor: AppColors.primaryBackground,
-        appBar: buildAppBar(title: isEdit ? "Edit listing" : "Sell an item"),
+        appBar: buildAppBar(title: isEdit ? tr.editListing : tr.sellAnItem),
         body: Form(
           key: _formKey,
           // not a ListView : it drops off-screen fields , so they would skip validation
@@ -241,9 +241,9 @@ class _ListingFormPageState extends State<ListingFormPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _label("Photos", trailing: "${_photos.length}/$_maxPhotos"),
+                _label(tr.photos, trailing: "${_photos.length}/$_maxPhotos"),
                 Text(
-                  "The first photo is the cover. Tap a photo to make it the cover.",
+                  tr.listingPhotosHint,
                   style: TextStyle(
                     fontSize: 12.sp,
                     color: AppColors.primarySecondaryElementText,
@@ -252,20 +252,20 @@ class _ListingFormPageState extends State<ListingFormPage> {
                 SizedBox(height: 10.h),
                 _photoGrid(),
                 if (_showErrors && _photos.isEmpty)
-                  _errorText("Please add at least 1 photo"),
+                  _errorText(tr.addAtLeastOnePhoto),
                 SizedBox(height: 20.h),
-                _label("Title"),
+                _label(tr.title),
                 TextFormField(
                   controller: _title,
                   maxLength: 80,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: _decoration("What are you selling?"),
+                  decoration: _decoration(tr.whatAreYouSelling),
                   validator: (v) => (v ?? "").trim().length < 3
-                      ? "At least 3 characters"
+                      ? tr.atLeast3Chars
                       : null,
                 ),
                 SizedBox(height: 8.h),
-                _label("Price"),
+                _label(tr.price),
                 TextFormField(
                   controller: _price,
                   keyboardType: const TextInputType.numberWithOptions(
@@ -276,11 +276,11 @@ class _ListingFormPageState extends State<ListingFormPage> {
                       RegExp(r'^\d{0,7}\.?\d{0,2}'),
                     ),
                   ],
-                  decoration: _decoration("0 = free", prefix: "RM "),
+                  decoration: _decoration(tr.priceFreeHint, prefix: "RM "),
                   validator: (v) {
                     double? price = double.tryParse((v ?? "").trim());
-                    if (price == null) return "Please enter a price";
-                    if (price > 1000000) return "Price is too high";
+                    if (price == null) return tr.enterPrice;
+                    if (price > 1000000) return tr.priceTooHigh;
                     return null;
                   },
                 ),
@@ -288,7 +288,7 @@ class _ListingFormPageState extends State<ListingFormPage> {
                   Padding(
                     padding: EdgeInsets.only(top: 6.h),
                     child: Text(
-                      "Lower the price and buyers will see the old price crossed out.",
+                      tr.lowerPriceHint,
                       style: TextStyle(
                         fontSize: 12.sp,
                         color: AppColors.primarySecondaryElementText,
@@ -296,7 +296,7 @@ class _ListingFormPageState extends State<ListingFormPage> {
                     ),
                   ),
                 SizedBox(height: 20.h),
-                _label("Category"),
+                _label(tr.category),
                 Wrap(
                   spacing: 8.w,
                   runSpacing: 8.h,
@@ -325,20 +325,20 @@ class _ListingFormPageState extends State<ListingFormPage> {
                   ],
                 ),
                 if (_showErrors && _category == null)
-                  _errorText("Please choose a category"),
+                  _errorText(tr.chooseCategory),
                 SizedBox(height: 20.h),
-                _label("Condition"),
+                _label(tr.condition),
                 SegmentedButton<String>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: "new",
-                      label: Text("New"),
-                      icon: Icon(Icons.auto_awesome_outlined),
+                      label: Text(tr.conditionNew),
+                      icon: const Icon(Icons.auto_awesome_outlined),
                     ),
                     ButtonSegment(
                       value: "used",
-                      label: Text("Used"),
-                      icon: Icon(Icons.inventory_2_outlined),
+                      label: Text(tr.conditionUsed),
+                      icon: const Icon(Icons.inventory_2_outlined),
                     ),
                   ],
                   selected: {_condition},
@@ -353,7 +353,7 @@ class _ListingFormPageState extends State<ListingFormPage> {
                   ),
                 ),
                 SizedBox(height: 20.h),
-                _label("Description", trailing: "Optional"),
+                _label(tr.description, trailing: tr.optional),
                 TextFormField(
                   controller: _description,
                   maxLength: 2000,
@@ -361,21 +361,21 @@ class _ListingFormPageState extends State<ListingFormPage> {
                   maxLines: 8,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: _decoration(
-                    "Size, brand, how long it was used, any flaws...",
+                    tr.listingDescHint,
                   ),
                 ),
                 SizedBox(height: 8.h),
-                _label("Meet-up area"),
+                _label(tr.meetUpArea),
                 TextFormField(
                   controller: _location,
                   maxLength: 120,
                   textCapitalization: TextCapitalization.words,
                   decoration: _decoration(
-                    "e.g. Sunway Pyramid, Subang Jaya",
+                    tr.meetUpHint,
                     icon: Icons.location_on_outlined,
                   ),
                   validator: (v) => (v ?? "").trim().length < 2
-                      ? "Please enter a meet-up area"
+                      ? tr.enterMeetUpArea
                       : null,
                 ),
                 SizedBox(height: 20.h),
@@ -399,7 +399,7 @@ class _ListingFormPageState extends State<ListingFormPage> {
                             ),
                           )
                         : Text(
-                            isEdit ? "Save changes" : "Publish listing",
+                            isEdit ? tr.saveChanges : tr.publishListing,
                             style: TextStyle(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.w600,
@@ -450,7 +450,7 @@ class _ListingFormPageState extends State<ListingFormPage> {
                             color: Colors.black54,
                             padding: EdgeInsets.symmetric(vertical: 2.h),
                             child: Text(
-                              "Cover",
+                              tr.cover,
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: Colors.white,
@@ -504,7 +504,7 @@ class _ListingFormPageState extends State<ListingFormPage> {
                   ),
                   SizedBox(height: 2.h),
                   Text(
-                    "Add",
+                    tr.addShort,
                     style: TextStyle(
                       color: AppColors.primaryElement,
                       fontSize: 12.sp,

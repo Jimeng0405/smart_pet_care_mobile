@@ -12,6 +12,7 @@ import 'package:smart_pet_care/pages/bookings/provider/bookings_state.dart';
 import 'package:smart_pet_care/common/utils/booking_format.dart';
 import 'package:smart_pet_care/pages/bookings/view/widgets/booking_widgets.dart';
 import 'package:smart_pet_care/pages/reminders/view/widgets/reminder_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // the Bookings tab : entry to vets / sitters / hotels , and every booking by status
 class MyBookings extends ConsumerStatefulWidget {
@@ -51,7 +52,7 @@ class _MyBookingsState extends ConsumerState<MyBookings> {
 
     return Scaffold(
       backgroundColor: AppColors.primarySecondaryBackground,
-      appBar: buildAppBar(title: "My Bookings", bold: true),
+      appBar: buildAppBar(title: tr.myBookings, bold: true),
       body: RefreshIndicator(
         color: AppColors.primaryElement,
         onRefresh: _reload,
@@ -75,7 +76,7 @@ class _MyBookingsState extends ConsumerState<MyBookings> {
                 onTap: () => _open(AppRoutesNames.SITTER_REQUESTS),
               ),
             ],
-            sectionTitle("Bookings"),
+            sectionTitle(tr.bookings),
             statusTabs(
               tabs: bookingTabs,
               selected: state.tab,
@@ -101,10 +102,12 @@ class _MyBookingsState extends ConsumerState<MyBookings> {
     if (bookings.isEmpty) {
       return emptyState(
         Icons.event_available_outlined,
-        "No ${state.tab} bookings",
+        tr.noBookingsInTab(
+          bookingTabs.firstWhere((t) => t.$1 == state.tab).$2.toLowerCase(),
+        ),
         state.tab == "upcoming"
-            ? "Find a vet, book a sitter or a pet hotel above."
-            : "They will show up here.",
+            ? tr.noUpcomingBookingsHint
+            : tr.theyWillShowHere,
       );
     }
     return cardList([

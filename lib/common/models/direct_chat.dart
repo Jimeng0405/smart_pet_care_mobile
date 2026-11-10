@@ -1,3 +1,4 @@
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 // One-to-one chat between two users , stored in Firestore :
@@ -122,7 +123,7 @@ class DirectChat {
 
   String otherUid(String me) =>
       members.firstWhere((m) => m != me, orElse: () => me);
-  String otherName(String me) => names[otherUid(me)] ?? "Pet Care User";
+  String otherName(String me) => names[otherUid(me)] ?? tr.defaultUserName;
   String? otherAvatar(String me) => avatars[otherUid(me)];
   int unreadFor(String uid) => unread[uid] ?? 0;
 

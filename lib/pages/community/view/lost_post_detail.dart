@@ -10,6 +10,7 @@ import 'package:smart_pet_care/pages/community/provider/lost_found_notifier.dart
 import 'package:smart_pet_care/pages/community/repo/community_repo.dart';
 import 'package:smart_pet_care/pages/community/view/widgets/community_actions.dart';
 import 'package:smart_pet_care/pages/community/view/widgets/community_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // one lost pet : photos , looks , special features , last seen (map + time) , owner , and
 //   others -> I've seen this pet (pin + chat) , Chat with owner
@@ -47,7 +48,7 @@ class _LostPostDetailPageState extends ConsumerState<LostPostDetailPage> {
     if (_id == null) {
       setState(() {
         _notFound = true;
-        _error = "Post not found";
+        _error = tr.postNotFound;
       });
       return;
     }
@@ -125,7 +126,7 @@ class _LostPostDetailPageState extends ConsumerState<LostPostDetailPage> {
       return detailPlaceholder(
         error: _error,
         notFound: _notFound,
-        notFoundTitle: "Post not found",
+        notFoundTitle: tr.postNotFound,
         onRetry: _load,
       );
     }
@@ -143,9 +144,9 @@ class _LostPostDetailPageState extends ConsumerState<LostPostDetailPage> {
                 if (p.isMine && !p.isReunited)
                   photoMenuButton(
                     items: {
-                      "edit": "Edit post",
-                      "reunited": "Mark as reunited",
-                      "delete": "Delete",
+                      "edit": tr.editPost,
+                      "reunited": tr.markAsReunited,
+                      "delete": tr.delete,
                     },
                     onSelected: (v) {
                       if (v == "edit") _edit();
@@ -173,10 +174,10 @@ class _LostPostDetailPageState extends ConsumerState<LostPostDetailPage> {
             statusBanner(
               icon: Icons.home_rounded,
               color: reunitedColor,
-              title: "REUNITED",
+              title: tr.badgeReunited,
               text: p.isMine
-                  ? "You marked ${p.title} as home. Thank you, community!"
-                  : "${p.title} is back home. Thank you for helping!",
+                  ? tr.youMarkedHome(p.title)
+                  : tr.backHomeThanks(p.title),
             ),
           Row(
             children: [
@@ -216,10 +217,10 @@ class _LostPostDetailPageState extends ConsumerState<LostPostDetailPage> {
             ],
           ),
           sectionDivider(),
-          sectionTitle("Special features"),
-          bodyText(p.specialFeatures, empty: "None given."),
+          sectionTitle(tr.specialFeatures),
+          bodyText(p.specialFeatures, empty: tr.noneGiven),
           sectionDivider(),
-          sectionTitle("Last seen"),
+          sectionTitle(tr.lastSeen),
           iconLine(
             Icons.schedule,
             formatDateAndTime(p.lastSeenAt),
@@ -240,27 +241,27 @@ class _LostPostDetailPageState extends ConsumerState<LostPostDetailPage> {
           staticMap(p.point, onTap: () => openInMaps(p.point)),
           SizedBox(height: 4.h),
           Text(
-            "Tap the map for directions.",
+            tr.tapMapDirections,
             style: TextStyle(
               fontSize: 12.sp,
               color: AppColors.primarySecondaryElementText,
             ),
           ),
           sectionDivider(),
-          sectionTitle("Posted by"),
+          sectionTitle(tr.postedBy),
           if (p.owner != null)
             posterRow(
               p.owner!,
               isMe: p.isMine,
               subtitle: p.isMine
                   ? null
-                  : "Seen this pet? Let ${p.owner!.name} know in the chat.",
+                  : tr.seenPetLetOwnerKnow(p.owner!.name),
             ),
           if (p.isMine && !p.isReunited && p.expiresAt != null) ...[
             SizedBox(height: 14.h),
             iconLine(
               Icons.timer_outlined,
-              "${expiresInText(p.expiresAt!)} if it isn't marked as reunited.",
+              tr.autoDeleteIfNotReunited(expiresInText(p.expiresAt!)),
               size: 12,
               maxLines: 2,
             ),
@@ -276,17 +277,17 @@ class _LostPostDetailPageState extends ConsumerState<LostPostDetailPage> {
         p.isReunited
             ? [
                 secondaryButton(
-                  "Delete post",
+                  tr.deletePost,
                   Icons.delete_outline,
                   _delete,
                   color: AppColors.primaryElementError,
                 ),
               ]
             : [
-                secondaryButton("Edit", Icons.edit_outlined, _edit),
+                secondaryButton(tr.edit, Icons.edit_outlined, _edit),
                 SizedBox(width: 10.w),
                 primaryButton(
-                  "Reunited",
+                  tr.reunited,
                   Icons.home_rounded,
                   _reunited,
                   busy: _busy,
@@ -302,7 +303,7 @@ class _LostPostDetailPageState extends ConsumerState<LostPostDetailPage> {
         height: 48.h,
         child: IconButton.outlined(
           onPressed: _chat,
-          tooltip: "Chat with ${p.owner!.name}",
+          tooltip: tr.chatWithName(p.owner!.name),
           style: IconButton.styleFrom(
             side: BorderSide(color: Colors.grey.withValues(alpha: 0.4)),
             shape: RoundedRectangleBorder(
@@ -313,7 +314,7 @@ class _LostPostDetailPageState extends ConsumerState<LostPostDetailPage> {
         ),
       ),
       SizedBox(width: 10.w),
-      primaryButton("I've seen this pet", Icons.visibility_outlined, _seen),
+      primaryButton(tr.iveSeenThisPet, Icons.visibility_outlined, _seen),
     ]);
   }
 }

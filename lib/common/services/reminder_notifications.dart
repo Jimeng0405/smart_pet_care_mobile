@@ -88,10 +88,10 @@ class ReminderNotifications {
             AndroidFlutterLocalNotificationsPlugin
           >()
           ?.createNotificationChannel(
-            const AndroidNotificationChannel(
+            AndroidNotificationChannel(
               _bookingChannelId,
-              "Bookings",
-              description: "Sitter requests, booking updates and chat messages",
+              tr.tabBookings,
+              description: tr.bookingChannelDesc,
               importance: Importance.high,
             ),
           );
@@ -208,16 +208,15 @@ class ReminderNotifications {
         id: _notificationId("booking-${DateTime.now().microsecondsSinceEpoch}"),
         title: title,
         body: body,
-        notificationDetails: const NotificationDetails(
+        notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             _bookingChannelId,
-            "Bookings",
-            channelDescription:
-                "Sitter requests, booking updates and chat messages",
+            tr.tabBookings,
+            channelDescription: tr.bookingChannelDesc,
             importance: Importance.high,
             priority: Priority.high,
           ),
-          iOS: DarwinNotificationDetails(),
+          iOS: const DarwinNotificationDetails(),
         ),
         payload: jsonEncode(payload),
       );

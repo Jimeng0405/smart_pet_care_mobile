@@ -1,3 +1,5 @@
+import 'package:smart_pet_care/common/utils/app_locale.dart';
+
 // Marketplace models , see the backend's /listings routes
 
 double? _toDouble(dynamic value) {
@@ -14,9 +16,22 @@ DateTime? _toDate(dynamic value) {
 // the fixed categories , slug is what the server stores
 class ListingCategory {
   final String slug;
-  final String name;
+  // the server's (English) name , only used for a category the app doesn't know
+  final String serverName;
 
-  const ListingCategory({required this.slug, required this.name});
+  const ListingCategory({required this.slug, required String name})
+    : serverName = name;
+
+  // in the app's language
+  String get name => switch (slug) {
+    "food_treats" => tr.catFoodTreats,
+    "toys" => tr.catToys,
+    "collars_leashes" => tr.catCollarsLeashes,
+    "beds" => tr.catBeds,
+    "feeding_equipment" => tr.catFeedingEquipment,
+    "others" => tr.catOthers,
+    _ => serverName,
+  };
 
   factory ListingCategory.fromJson(Map<String, dynamic> json) {
     return ListingCategory(slug: json["slug"], name: json["name"]);
@@ -36,7 +51,7 @@ class ListingCategory {
     for (var c in defaults) {
       if (c.slug == slug) return c.name;
     }
-    return "Others";
+    return tr.catOthers;
   }
 }
 
@@ -133,7 +148,7 @@ class ListingSeller {
   factory ListingSeller.fromJson(Map<String, dynamic> json) {
     return ListingSeller(
       uid: json["uid"] ?? "",
-      name: json["name"] ?? "Pet Care User",
+      name: json["name"] ?? tr.defaultUserName,
       avatar: json["avatar"],
       ratingAvg: _toDouble(json["rating_avg"]),
       ratingCount: json["rating_count"] ?? 0,

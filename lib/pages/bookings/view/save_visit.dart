@@ -27,13 +27,14 @@ class SaveVisit extends StatefulWidget {
 }
 
 // vet : what the visit is for
-const _vetPurposes = [
-  "Check-up",
-  "Vaccination",
-  "Surgery",
-  "Dental",
-  "Grooming",
-  "Other",
+// (value , label) , the label is saved as the booking title
+List<(String, String)> get _vetPurposes => [
+  ("checkup", tr.purposeCheckup),
+  ("vaccination", tr.typeVaccination),
+  ("surgery", tr.purposeSurgery),
+  ("dental", tr.purposeDental),
+  ("grooming", tr.typeGrooming),
+  ("other", tr.speciesOther),
 ];
 
 class _SaveVisitState extends State<SaveVisit> {
@@ -50,7 +51,7 @@ class _SaveVisitState extends State<SaveVisit> {
   List<PetItem> _pets = [];
   bool _loadingPets = true;
   Set<int> _petIds = {};
-  String _purpose = "Check-up";
+  String _purpose = "checkup";
   late DateTime _start;
   late DateTime _end;
   bool _reminder = true;
@@ -63,8 +64,8 @@ class _SaveVisitState extends State<SaveVisit> {
   String? get _nameError => _name.text.trim().isNotEmpty
       ? null
       : _isVet
-      ? "Enter the clinic name"
-      : "Enter the hotel name";
+      ? tr.enterClinicName
+      : tr.enterHotelName;
 
   @override
   void didChangeDependencies() {
@@ -117,14 +118,14 @@ class _SaveVisitState extends State<SaveVisit> {
 
   String? _validate() {
     if (_nameError != null) return tr.fillMissingDetails;
-    if (_petIds.isEmpty) return "Choose at least one pet";
-    if (_start.isBefore(DateTime.now())) return "Pick a time in the future";
+    if (_petIds.isEmpty) return tr.chooseOnePet;
+    if (_start.isBefore(DateTime.now())) return tr.pickFutureTime;
     if (!_isVet && !_end.isAfter(_start)) {
-      return "Check-out must be after check-in";
+      return tr.checkoutAfterCheckin;
     }
     if (_price.text.trim().isNotEmpty &&
         double.tryParse(_price.text.trim()) == null) {
-      return "Enter a valid price";
+      return tr.enterValidPrice;
     }
     return null;
   }
@@ -142,7 +143,9 @@ class _SaveVisitState extends State<SaveVisit> {
 
     String? title;
     if (_isVet) {
-      title = _purpose == "Other" ? optional(_title) ?? "Vet visit" : _purpose;
+      title = _purpose == "other"
+          ? optional(_title) ?? tr.typeAppointment
+          : _vetPurposes.firstWhere((p) => p.$1 == _purpose).$2;
     }
 
     setState(() => _saving = true);
@@ -169,7 +172,7 @@ class _SaveVisitState extends State<SaveVisit> {
       if (result.data == null) throw Exception(result.msg);
       // the new appointment reminder on the phone
       ReminderNotifications.sync();
-      toastInfo(msg: result.msg ?? "Booking saved");
+      toastInfo(msg: tr.bookingSaved);
       // back to My Bookings and show it
       navKey.currentState?.popUntil((route) => route.isFirst);
       navKey.currentState?.pushNamed(
@@ -190,17 +193,17 @@ class _SaveVisitState extends State<SaveVisit> {
       child: Scaffold(
         backgroundColor: AppColors.primarySecondaryBackground,
         appBar: buildAppBar(
-          title: _isVet ? "Save appointment" : "Save hotel stay",
+          title: _isVet ? tr.saveAppointment : tr.saveHotelStay,
         ),
         body: SafeArea(
           child: ListView(
             padding: EdgeInsets.only(bottom: 40.h),
             children: [
-              formLabel(_isVet ? "Clinic" : "Hotel"),
+              formLabel(_isVet ? tr.clinic : tr.bkTypeHotel),
               formTextField(
                 controller: _name,
                 icon: bookingTypeIcon(_args.type),
-                hintText: _isVet ? "Clinic name" : "Hotel name",
+                hintText: _isVet ? tr.clinicName : tr.hotelName,
                 maxLength: 200,
                 onChanged: (_) => setState(() {}),
                 errorText: _showErrors ? _nameError : null,
@@ -210,41 +213,41 @@ class _SaveVisitState extends State<SaveVisit> {
                 formTextField(
                   controller: _address,
                   icon: Icons.location_on_outlined,
-                  hintText: "Address (optional)",
+                  hintText: tr.addressOptional,
                   maxLength: 500,
                   onChanged: (_) {},
                 ),
               ],
               if (_isVet) ...[
-                formLabel("What is it for?"),
+                formLabel(tr.whatIsItFor),
                 chipWrap([
-                  for (var p in _vetPurposes)
+                  for (var (value, label) in _vetPurposes)
                     selectChip(
-                      label: p,
-                      selected: _purpose == p,
-                      onTap: () => setState(() => _purpose = p),
+                      label: label,
+                      selected: _purpose == value,
+                      onTap: () => setState(() => _purpose = value),
                     ),
                 ]),
-                if (_purpose == "Other") ...[
+                if (_purpose == "other") ...[
                   SizedBox(height: 10.h),
                   formTextField(
                     controller: _title,
-                    hintText: "e.g. Skin allergy follow-up",
+                    hintText: tr.purposeOtherHint,
                     maxLength: 150,
                     onChanged: (_) {},
                   ),
                 ],
               ],
-              formLabel("For which pets?"),
+              formLabel(tr.forWhichPets),
               _petChips(),
               ..._timeSection(),
               formLabel(
-                _isVet ? "Price (optional)" : "Price quoted (optional)",
+                _isVet ? tr.priceOptional : tr.priceQuotedOptional,
               ),
               formTextField(
                 controller: _price,
                 icon: Icons.payments_outlined,
-                hintText: "e.g. 80",
+                hintText: tr.priceHint,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
@@ -252,33 +255,33 @@ class _SaveVisitState extends State<SaveVisit> {
                 onChanged: (_) {},
               ),
               if (!_isVet) ...[
-                formLabel("Diet"),
+                formLabel(tr.diet),
                 formTextField(
                   controller: _diet,
                   icon: Icons.restaurant_outlined,
-                  hintText: "e.g. 1 cup dry food twice a day",
+                  hintText: tr.dietHint,
                   maxLines: 2,
                   maxLength: 500,
                   onChanged: (_) {},
                 ),
-                formLabel("Medication"),
+                formLabel(tr.typeMedication),
                 formTextField(
                   controller: _medication,
                   icon: Icons.medication_outlined,
-                  hintText: "e.g. Heartworm pill on Sunday",
+                  hintText: tr.medicationHint,
                   maxLines: 2,
                   maxLength: 500,
                   onChanged: (_) {},
                 ),
               ],
               formLabel(
-                _isVet ? "Notes (optional)" : "Care instructions (optional)",
+                _isVet ? tr.notesOptional : tr.careInstructionsOptional,
               ),
               formTextField(
                 controller: _notes,
                 hintText: _isVet
-                    ? "Anything to remember"
-                    : "Vaccination proof, habits, toys...",
+                    ? tr.notesHint
+                    : tr.hotelNotesHint,
                 maxLines: 3,
                 maxLength: 1000,
                 onChanged: (_) {},
@@ -292,8 +295,8 @@ class _SaveVisitState extends State<SaveVisit> {
                   onChanged: (value) => setState(() => _reminder = value),
                   title: Text(
                     _isVet
-                        ? "Remind me of the appointment"
-                        : "Remind me of check-in",
+                        ? tr.remindAppointment
+                        : tr.remindCheckin,
                     style: TextStyle(fontSize: 14.sp),
                   ),
                 ),
@@ -301,7 +304,7 @@ class _SaveVisitState extends State<SaveVisit> {
               SizedBox(height: 20.h),
               Center(
                 child: appButton(
-                  buttonName: "Save booking",
+                  buttonName: tr.saveBooking,
                   func: _saving ? null : _save,
                 ),
               ),
@@ -322,7 +325,7 @@ class _SaveVisitState extends State<SaveVisit> {
     if (_pets.isEmpty) {
       return Padding(
         padding: EdgeInsets.symmetric(horizontal: 20.w),
-        child: text14Normal(text: "Add a pet first."),
+        child: text14Normal(text: tr.addPetFirstShort),
       );
     }
     return chipWrap([
@@ -404,17 +407,17 @@ class _SaveVisitState extends State<SaveVisit> {
 
     if (_isVet) {
       return [
-        formLabel("Appointment"),
-        row("Appointment", _start, (v) => setState(() => _start = v)),
+        formLabel(tr.appointment),
+        row(tr.appointment, _start, (v) => setState(() => _start = v)),
       ];
     }
     int nights = _end.difference(_start).inHours <= 0
         ? 0
         : (_end.difference(_start).inHours / 24).ceil();
     return [
-      formLabel("Check-in"),
+      formLabel(tr.checkIn),
       row(
-        "Check-in",
+        tr.checkIn,
         _start,
         (v) => setState(() {
           _start = v;
@@ -422,14 +425,14 @@ class _SaveVisitState extends State<SaveVisit> {
           if (!_end.isAfter(_start)) _end = _start.add(const Duration(days: 1));
         }),
       ),
-      formLabel("Check-out"),
-      row("Check-out", _end, (v) => setState(() => _end = v)),
+      formLabel(tr.checkOut),
+      row(tr.checkOut, _end, (v) => setState(() => _end = v)),
       Padding(
         padding: EdgeInsets.fromLTRB(20.w, 6.h, 20.w, 0),
         child: text14Normal(
           text: nights == 0
-              ? "Check-out must be after check-in"
-              : "$nights night${nights == 1 ? "" : "s"}",
+              ? tr.checkoutAfterCheckin
+              : tr.nightsCount(nights),
         ),
       ),
     ];

@@ -20,24 +20,25 @@ import 'package:smart_pet_care/pages/marketplace/provider/marketplace_notifier.d
 import 'package:smart_pet_care/pages/marketplace/repo/marketplace_repo.dart';
 import 'package:smart_pet_care/pages/marketplace/view/widgets/listing_actions.dart';
 import 'package:smart_pet_care/pages/marketplace/view/widgets/marketplace_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // first-message suggestions when a chat about a listing is empty
-const _listingQuickReplies = [
-  "Hi, is this still available?",
-  "Is the price negotiable?",
-  "Where can we meet?",
+List<String> get _listingQuickReplies => [
+  tr.qrListing1,
+  tr.qrListing2,
+  tr.qrListing3,
 ];
 
 // first-message suggestions for the person who started a Community chat
-const _lostQuickReplies = [
-  "I think I saw your pet!",
-  "Is your pet still missing?",
-  "Does it come when called?",
+List<String> get _lostQuickReplies => [
+  tr.qrLost1,
+  tr.qrLost2,
+  tr.qrLost3,
 ];
-const _adoptionQuickReplies = [
-  "Hi! I'd love to adopt them.",
-  "Can I visit to meet them?",
-  "Are they good with kids?",
+List<String> get _adoptionQuickReplies => [
+  tr.qrAdopt1,
+  tr.qrAdopt2,
+  tr.qrAdopt3,
 ];
 
 // One chat with another user (pass the chat id).
@@ -194,9 +195,9 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
       context,
       LocationPickerArgs(
         initial: _lostPost?.point,
-        title: "Share a location",
-        hint: "Move the map to put the pin where you saw the pet",
-        confirmText: "Send this spot",
+        title: tr.shareLocation,
+        hint: tr.moveMapWhereSawPet,
+        confirmText: tr.sendThisSpot,
       ),
     );
     if (point == null || !mounted) return;
@@ -240,12 +241,12 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
   static String _describe(Object e) {
     String s = e.toString();
     if (s.contains("permission-denied")) {
-      return "Chat isn't set up on the server yet (Firestore rules not published), so messages can't be sent.";
+      return tr.chatServerNotSetUp;
     }
     if (s.contains("unavailable")) {
-      return "Can't reach the chat server. Check your internet connection.";
+      return tr.chatServerUnreachable;
     }
-    return "Messages couldn't be sent. Please try again.";
+    return tr.messagesNotSent;
   }
 
   // seller shortcut : sold to the person in this chat
@@ -253,9 +254,9 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
     String buyer = chat.otherName(_me);
     bool ok = await confirmDialog(
       context,
-      title: "Mark as sold to $buyer?",
-      message: "The listing will be marked as sold and $buyer can rate you.",
-      confirmText: "Mark as sold",
+      title: tr.markSoldToTitle(buyer),
+      message: tr.markSoldToMsg(buyer),
+      confirmText: tr.markAsSold,
       destructive: false,
     );
     if (!ok) return;
@@ -290,7 +291,7 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
       );
       ChatService.markRated(chat, input.stars);
       if (mounted) setState(() => _listing = updated);
-      toastInfo(msg: "Thanks for rating!");
+      toastInfo(msg: tr.thanksForRating);
     } catch (e) {
       // already rated from the listing page : just hide the card
       if (isConflict(e)) ChatService.markRated(chat, input.stars);
@@ -310,13 +311,13 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
       body: _chatId == null || _chatMissing
           ? marketEmptyState(
               icon: Icons.search_off_rounded,
-              title: "Chat not found",
+              title: tr.chatNotFound,
             )
           : _chatError
           ? marketEmptyState(
               icon: Icons.cloud_off_rounded,
-              title: "Couldn't open this chat",
-              message: "Please check your connection and try again.",
+              title: tr.cannotOpenChat,
+              message: tr.checkConnectionRetry,
             )
           : Center(
               child: CircularProgressIndicator(color: AppColors.primaryElement),
@@ -411,7 +412,7 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
                     SizedBox(height: 2.h),
                     _listingGone
                         ? Text(
-                            "This listing was removed",
+                            tr.listingRemoved,
                             style: TextStyle(
                               fontSize: 13.sp,
                               color: AppColors.primarySecondaryElementText,
@@ -421,7 +422,7 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
                             children: [
                               if (sold) ...[
                                 photoBadge(
-                                  "SOLD",
+                                  tr.badgeSold,
                                   color: AppColors.primaryElementError,
                                   textColor: Colors.white,
                                 ),
@@ -443,7 +444,7 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
               if (iAmSeller && l != null && !sold)
                 TextButton(
                   onPressed: _busy ? null : () => _markSoldToBuyer(chat),
-                  child: const Text("Mark sold"),
+                  child: Text(tr.markSold),
                 )
               else if (!_listingGone)
                 Icon(
@@ -469,7 +470,7 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
     Widget? action;
     if (_postGone) {
       status = Text(
-        "This post was removed",
+        tr.postRemoved,
         style: TextStyle(
           fontSize: 13.sp,
           color: AppColors.primarySecondaryElementText,
@@ -480,8 +481,8 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
       status = Row(
         children: [
           reunited
-              ? communityBadge("REUNITED", color: reunitedColor)
-              : communityBadge("LOST", color: lostColor),
+              ? communityBadge(tr.badgeReunited, color: reunitedColor)
+              : communityBadge(tr.badgeLost, color: lostColor),
           if (lost != null && !reunited) ...[
             SizedBox(width: 6.w),
             Flexible(
@@ -502,7 +503,7 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
         action = TextButton(
           onPressed: _busy ? null : () => _markReunited(chat),
           style: TextButton.styleFrom(foregroundColor: reunitedColor),
-          child: const Text("Reunited"),
+          child: Text(tr.reunited),
         );
       }
     } else {
@@ -511,14 +512,14 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
       status = Row(
         children: [
           adopted
-              ? communityBadge("ADOPTED", color: adoptedColor)
-              : communityBadge("AVAILABLE", color: AppColors.primaryElement),
+              ? communityBadge(tr.badgeAdopted, color: adoptedColor)
+              : communityBadge(tr.badgeAvailable, color: AppColors.primaryElement),
           if (animal != null) ...[
             SizedBox(width: 6.w),
             Flexible(
               child: Text(
                 adoptedByThem
-                    ? (iAmPoster ? "by ${chat.otherName(_me)}" : "by you")
+                    ? (iAmPoster ? tr.byName(chat.otherName(_me)) : tr.byYou)
                     : animal.areaLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -535,7 +536,7 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
         action = TextButton(
           onPressed: _busy ? null : () => _approveAdopter(chat),
           style: TextButton.styleFrom(foregroundColor: adoptedColor),
-          child: const Text("Approve"),
+          child: Text(tr.approve),
         );
       }
     }
@@ -623,14 +624,14 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "You bought this item",
+                  tr.youBoughtItem,
                   style: TextStyle(
                     fontSize: 14.sp,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 Text(
-                  "Rate ${chat.otherName(_me)}? It's optional.",
+                  tr.rateNameOptional(chat.otherName(_me)),
                   style: TextStyle(
                     fontSize: 12.sp,
                     color: AppColors.primarySecondaryElementText,
@@ -641,14 +642,14 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
           ),
           TextButton(
             onPressed: _busy ? null : () => ChatService.dismissRating(chat),
-            child: const Text("Not now"),
+            child: Text(tr.notNow),
           ),
           FilledButton(
             onPressed: _busy ? null : () => _rate(chat),
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.primaryElement,
             ),
-            child: const Text("Rate"),
+            child: Text(tr.rate),
           ),
         ],
       ),
@@ -663,7 +664,7 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
           return snap.hasError
               ? marketEmptyState(
                   icon: Icons.cloud_off_rounded,
-                  title: "Couldn't load messages",
+                  title: tr.cannotLoadMessages,
                 )
               : Center(
                   child: CircularProgressIndicator(
@@ -729,10 +730,10 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
         ? _lostQuickReplies
         : _adoptionQuickReplies;
     String hint = askingAboutListing
-        ? "Arrange the meet-up or delivery together in this chat."
+        ? tr.emptyChatListingHint
         : chat.post?.isLost == true
-        ? "Share where and when you saw the pet. Tap 📍 to send a spot on the map."
-        : "Introduce yourself and arrange a visit to meet ${chat.post?.title ?? "them"}.";
+        ? tr.emptyChatLostHint
+        : tr.emptyChatAdoptHint(chat.post?.title ?? tr.them);
     return ListView(
       padding: EdgeInsets.all(24.w),
       children: [
@@ -744,7 +745,7 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
         ),
         SizedBox(height: 10.h),
         Text(
-          "Say hi to ${chat.otherName(_me)}",
+          tr.sayHiTo(chat.otherName(_me)),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w600),
         ),
@@ -849,7 +850,7 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
                   ),
                   SizedBox(width: 3.w),
                   Text(
-                    "Not sent · Tap to retry",
+                    tr.notSentTapRetry,
                     style: TextStyle(
                       fontSize: 11.sp,
                       color: AppColors.primaryElementError,
@@ -957,7 +958,7 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
               child: Row(
                 children: [
                   Text(
-                    "Tap the map for directions",
+                    tr.tapMapDirectionsShort,
                     style: TextStyle(
                       fontSize: 11.sp,
                       color: mine
@@ -987,22 +988,22 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
   // "marked as sold to you" / "rated the seller" / reunited / adopted , in the middle
   Widget _systemMessage(DirectChat chat, DirectMessage m) {
     bool mine = m.senderUid == _me;
-    String who = mine ? "You" : chat.otherName(_me);
+    String other = chat.otherName(_me);
+    // the stars saved in the message , exp : ★★★★☆
+    String stars = m.text.replaceAll(RegExp(r"[^★☆]"), "");
     String text = switch (m.type) {
       DirectMessageType.sold =>
-        mine
-            ? "You marked this item as sold to ${chat.otherName(_me)}."
-            : "$who marked this item as sold to you.",
+        mine ? tr.sysYouSoldTo(other) : tr.sysSoldToYou(other),
       DirectMessageType.rated =>
-        "$who ${m.text.replaceFirst("Rated", "rated")}",
+        mine ? tr.sysYouRated(stars) : tr.sysOtherRated(other, stars),
       DirectMessageType.reunited =>
         mine
-            ? "You marked ${chat.post?.title ?? "your pet"} as reunited. 🎉"
-            : "${chat.post?.title ?? "The pet"} is home! ${chat.otherName(_me)} thanks you for your help. 🎉",
+            ? tr.sysYouReunited(chat.post?.title ?? tr.yourPet)
+            : tr.sysPetHomeThanks(chat.post?.title ?? tr.thePet, other),
       DirectMessageType.adopted =>
         mine
-            ? "You approved ${chat.otherName(_me)} to adopt ${chat.post?.title ?? "this animal"}. 🎉"
-            : "$who approved you to adopt ${chat.post?.title ?? "this animal"}! 🎉",
+            ? tr.sysYouApproved(other, chat.post?.title ?? tr.thisAnimal)
+            : tr.sysApprovedYou(other, chat.post?.title ?? tr.thisAnimal),
       DirectMessageType.text || DirectMessageType.sighting => m.text,
     };
     var (IconData icon, Color iconColor) = switch (m.type) {
@@ -1050,7 +1051,7 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
               // lost-pet chats : send a spot on the map
               if (chat.post?.isLost == true)
                 IconButton(
-                  tooltip: "Share a location",
+                  tooltip: tr.shareLocation,
                   onPressed: () => _shareSpot(chat),
                   icon: Icon(
                     Icons.add_location_alt_outlined,
@@ -1065,7 +1066,7 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
                   maxLength: 2000,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: InputDecoration(
-                    hintText: "Message",
+                    hintText: tr.messageHint,
                     counterText: "",
                     filled: true,
                     fillColor: AppColors.primarySecondaryBackground,

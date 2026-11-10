@@ -6,6 +6,7 @@ import 'package:smart_pet_care/common/services/location_service.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/widgets/popup_messages.dart';
 import 'package:smart_pet_care/pages/community/view/widgets/community_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // what the location picker is opened with
 class LocationPickerArgs {
@@ -16,13 +17,16 @@ class LocationPickerArgs {
   final String confirmText;
   final Color pinColor;
 
-  const LocationPickerArgs({
+  // the default texts follow the app language , so this can't be const
+  LocationPickerArgs({
     this.initial,
-    this.title = "Choose location",
-    this.hint = "Move the map to put the pin on the spot",
-    this.confirmText = "Use this location",
+    String? title,
+    String? hint,
+    String? confirmText,
     this.pinColor = lostColor,
-  });
+  }) : title = title ?? tr.chooseLocation,
+       hint = hint ?? tr.moveMapPinSpot,
+       confirmText = confirmText ?? tr.useThisLocation;
 }
 
 // opens the picker , returns the chosen point (null = cancelled)
@@ -73,7 +77,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
     });
     if (me == null) {
       if (!quiet) {
-        toastInfo(msg: "Couldn't get your location. Is location turned on?");
+        toastInfo(msg: tr.cannotGetLocation);
       }
       return;
     }
@@ -161,7 +165,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
             bottom: 96.h,
             child: FloatingActionButton.small(
               heroTag: null,
-              tooltip: "My location",
+              tooltip: tr.myLocation,
               backgroundColor: AppColors.primaryBackground,
               onPressed: _locating ? null : () => _goToMe(),
               child: _locating

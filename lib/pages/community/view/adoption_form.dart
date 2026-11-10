@@ -103,9 +103,9 @@ class _AdoptionFormPageState extends State<AdoptionFormPage> {
       context,
       LocationPickerArgs(
         initial: _point,
-        title: "Where is the animal?",
-        hint: "Put the pin near where the animal is. Others only see the area.",
-        confirmText: "Set location",
+        title: tr.whereIsAnimal,
+        hint: tr.whereIsAnimalHint,
+        confirmText: tr.setLocation,
         pinColor: AppColors.primaryElement,
       ),
     );
@@ -153,8 +153,8 @@ class _AdoptionFormPageState extends State<AdoptionFormPage> {
           : await CommunityRepo.updateAdoption(_editing!.id, input);
       toastInfo(
         msg: _editing == null
-            ? "${saved.name} is now listed for adoption"
-            : "Listing updated",
+            ? tr.listedForAdoption(saved.name)
+            : tr.listingUpdated,
       );
       _dirty = false;
       if (mounted) Navigator.of(context).pop(saved);
@@ -170,9 +170,9 @@ class _AdoptionFormPageState extends State<AdoptionFormPage> {
     if (!_dirty) return true;
     return confirmDialog(
       context,
-      title: "Discard changes?",
-      message: "What you entered will be lost.",
-      confirmText: "Discard",
+      title: tr.discardChangesTitle,
+      message: tr.discardChangesMsg,
+      confirmText: tr.discard,
     );
   }
 
@@ -190,7 +190,7 @@ class _AdoptionFormPageState extends State<AdoptionFormPage> {
       child: Scaffold(
         backgroundColor: AppColors.primaryBackground,
         appBar: buildAppBar(
-          title: isEdit ? "Edit listing" : "Post for adoption",
+          title: isEdit ? tr.editListing : tr.postForAdoption,
         ),
         body: Form(
           key: _formKey,
@@ -200,7 +200,7 @@ class _AdoptionFormPageState extends State<AdoptionFormPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                formLabel("Photos", trailing: "${_photos.length}/$_maxPhotos"),
+                formLabel(tr.photos, trailing: "${_photos.length}/$_maxPhotos"),
                 FormPhotoGrid(
                   photos: _photos,
                   max: _maxPhotos,
@@ -213,19 +213,19 @@ class _AdoptionFormPageState extends State<AdoptionFormPage> {
                   },
                 ),
                 if (_showErrors && _photos.isEmpty)
-                  formError("Please add at least 1 photo"),
+                  formError(tr.addAtLeastOnePhoto),
                 SizedBox(height: 20.h),
-                formLabel("Name"),
+                formLabel(tr.name),
                 TextFormField(
                   controller: _name,
                   maxLength: 60,
                   textCapitalization: TextCapitalization.words,
-                  decoration: formDecoration("Give it a name, e.g. Biscuit"),
+                  decoration: formDecoration(tr.adoptNameHint),
                   validator: (v) =>
-                      (v ?? "").trim().isEmpty ? "Please enter a name" : null,
+                      (v ?? "").trim().isEmpty ? tr.enterName : null,
                 ),
                 SizedBox(height: 8.h),
-                formLabel("Species"),
+                formLabel(tr.species),
                 Wrap(
                   spacing: 8.w,
                   runSpacing: 8.h,
@@ -240,17 +240,17 @@ class _AdoptionFormPageState extends State<AdoptionFormPage> {
                   ],
                 ),
                 if (_showErrors && _species == null)
-                  formError("Please choose the species"),
+                  formError(tr.chooseSpecies),
                 SizedBox(height: 20.h),
-                formLabel("Breed", trailing: "Optional"),
+                formLabel(tr.breed, trailing: tr.optional),
                 TextFormField(
                   controller: _breed,
                   maxLength: 80,
                   textCapitalization: TextCapitalization.words,
-                  decoration: formDecoration("e.g. Mixed breed"),
+                  decoration: formDecoration(tr.breedHint),
                 ),
                 SizedBox(height: 8.h),
-                formLabel("Gender"),
+                formLabel(tr.gender),
                 SegmentedButton<String>(
                   showSelectedIcon: false,
                   segments: [
@@ -270,7 +270,7 @@ class _AdoptionFormPageState extends State<AdoptionFormPage> {
                   ),
                 ),
                 SizedBox(height: 20.h),
-                formLabel("Estimated age"),
+                formLabel(tr.estimatedAge),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -282,11 +282,11 @@ class _AdoptionFormPageState extends State<AdoptionFormPage> {
                           FilteringTextInputFormatter.digitsOnly,
                           LengthLimitingTextInputFormatter(3),
                         ],
-                        decoration: formDecoration("e.g. 2"),
+                        decoration: formDecoration(tr.ageNumberHint),
                         validator: (_) {
                           int? months = _ageMonths;
-                          if (months == null) return "Please enter the age";
-                          if (months > 360) return "That's older than 30 years";
+                          if (months == null) return tr.enterAge;
+                          if (months > 360) return tr.ageTooOld;
                           return null;
                         },
                       ),
@@ -296,9 +296,9 @@ class _AdoptionFormPageState extends State<AdoptionFormPage> {
                       padding: EdgeInsets.only(top: 4.h),
                       child: SegmentedButton<bool>(
                         showSelectedIcon: false,
-                        segments: const [
-                          ButtonSegment(value: false, label: Text("Months")),
-                          ButtonSegment(value: true, label: Text("Years")),
+                        segments: [
+                          ButtonSegment(value: false, label: Text(tr.months)),
+                          ButtonSegment(value: true, label: Text(tr.years)),
                         ],
                         selected: {_ageInYears},
                         onSelectionChanged: (s) =>
@@ -315,7 +315,7 @@ class _AdoptionFormPageState extends State<AdoptionFormPage> {
                 Padding(
                   padding: EdgeInsets.only(top: 6.h),
                   child: Text(
-                    "A guess is fine. Strays rarely have a known birthday.",
+                    tr.ageGuessHint,
                     style: TextStyle(
                       fontSize: 12.sp,
                       color: AppColors.primarySecondaryElementText,
@@ -323,15 +323,15 @@ class _AdoptionFormPageState extends State<AdoptionFormPage> {
                   ),
                 ),
                 SizedBox(height: 20.h),
-                formLabel("Health"),
+                formLabel(tr.health),
                 _switchTile(
-                  "Vaccinated",
+                  tr.vaccinated,
                   Icons.vaccines_outlined,
                   _vaccinated,
                   (v) => _change(() => _vaccinated = v),
                 ),
                 _switchTile(
-                  "Neutered / spayed",
+                  tr.neutered,
                   Icons.health_and_safety_outlined,
                   _neutered,
                   (v) => _change(() => _neutered = v),
@@ -344,11 +344,11 @@ class _AdoptionFormPageState extends State<AdoptionFormPage> {
                   maxLines: 5,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: formDecoration(
-                    "Health notes (optional), e.g. dewormed, mild skin allergy",
+                    tr.healthNotesHint,
                   ),
                 ),
                 SizedBox(height: 12.h),
-                formLabel("Temperament", trailing: "Pick any"),
+                formLabel(tr.temperament, trailing: tr.pickAny),
                 Wrap(
                   spacing: 8.w,
                   runSpacing: 8.h,
@@ -364,7 +364,7 @@ class _AdoptionFormPageState extends State<AdoptionFormPage> {
                   ],
                 ),
                 SizedBox(height: 20.h),
-                formLabel("Care needs", trailing: "Optional"),
+                formLabel(tr.careNeeds, trailing: tr.optional),
                 TextFormField(
                   controller: _care,
                   maxLength: 1000,
@@ -372,27 +372,27 @@ class _AdoptionFormPageState extends State<AdoptionFormPage> {
                   maxLines: 5,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: formDecoration(
-                    "e.g. Kitten food 4 times a day, needs to stay indoors",
+                    tr.careNeedsHint,
                   ),
                 ),
                 SizedBox(height: 12.h),
-                formLabel("Location"),
+                formLabel(tr.location),
                 _pointPicker(),
                 if (_showErrors && _point == null)
-                  formError("Please pin the location on the map"),
+                  formError(tr.pinLocationOnMap),
                 SizedBox(height: 10.h),
                 TextFormField(
                   controller: _area,
                   maxLength: 150,
                   textCapitalization: TextCapitalization.words,
                   decoration: formDecoration(
-                    "Area shown to others (optional), e.g. Bangsar, Kuala Lumpur",
+                    tr.areaShownHint,
                     icon: Icons.location_city_outlined,
                   ),
                 ),
                 SizedBox(height: 20.h),
                 formSubmitButton(
-                  text: isEdit ? "Save changes" : "Post",
+                  text: isEdit ? tr.saveChanges : tr.post,
                   busy: _saving,
                   onPressed: _save,
                 ),
@@ -454,7 +454,7 @@ class _AdoptionFormPageState extends State<AdoptionFormPage> {
               ),
               SizedBox(height: 6.h),
               Text(
-                "Pin the location on the map",
+                tr.pinLocationOnMapAction,
                 style: TextStyle(
                   color: AppColors.primaryElement,
                   fontWeight: FontWeight.w600,
@@ -483,7 +483,7 @@ class _AdoptionFormPageState extends State<AdoptionFormPage> {
           child: FilledButton.tonalIcon(
             onPressed: _saving ? null : _pickPoint,
             icon: const Icon(Icons.edit_location_alt_outlined, size: 18),
-            label: const Text("Change"),
+            label: Text(tr.change),
           ),
         ),
       ],

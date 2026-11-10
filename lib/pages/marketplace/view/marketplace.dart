@@ -7,6 +7,7 @@ import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/widgets/app_bar.dart';
 import 'package:smart_pet_care/pages/marketplace/provider/marketplace_notifier.dart';
 import 'package:smart_pet_care/pages/marketplace/view/widgets/marketplace_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // Market tab , like Facebook Marketplace :
 //            Marketplace (centered)     search  ⋯ (My listings , Wishlist)
@@ -69,7 +70,7 @@ class _MarketplaceState extends ConsumerState<Marketplace> {
 
     return Scaffold(
       backgroundColor: AppColors.primaryBackground,
-      appBar: buildAppBar(title: "Marketplace", bold: true, actions: _actions()),
+      appBar: buildAppBar(title: tr.marketplace, bold: true, actions: _actions()),
       body: SafeArea(
         bottom: false,
         child: RefreshIndicator(
@@ -101,13 +102,13 @@ class _MarketplaceState extends ConsumerState<Marketplace> {
   List<Widget> _actions() {
     return [
       IconButton(
-        tooltip: "Search",
+        tooltip: tr.search,
         onPressed: () => _push(AppRoutesNames.MARKET_SEARCH),
         icon: const Icon(Icons.search),
       ),
       // Wishlist is in this menu (no own button , so the title stays centered)
       PopupMenuButton<String>(
-        tooltip: "More",
+        tooltip: tr.more,
         icon: const Icon(Icons.more_horiz),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12.r),
@@ -116,11 +117,11 @@ class _MarketplaceState extends ConsumerState<Marketplace> {
         itemBuilder: (context) => [
           PopupMenuItem(
             value: AppRoutesNames.MARKET_MY_LISTINGS,
-            child: _menuRow(Icons.storefront_outlined, "My listings"),
+            child: _menuRow(Icons.storefront_outlined, tr.myListings),
           ),
           PopupMenuItem(
             value: AppRoutesNames.MARKET_WISHLIST,
-            child: _menuRow(Icons.favorite_border, "Wishlist"),
+            child: _menuRow(Icons.favorite_border, tr.wishlist),
           ),
         ],
       ),
@@ -144,10 +145,10 @@ class _MarketplaceState extends ConsumerState<Marketplace> {
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
         children: [
-          marketChip(label: "Sell", icon: Icons.add, onTap: _sell),
+          marketChip(label: tr.sell, icon: Icons.add, onTap: _sell),
           SizedBox(width: 8.w),
           marketChip(
-            label: "Filter",
+            label: tr.filter,
             icon: Icons.tune,
             selected: filter.sheetCount > 0,
             badge: filter.sheetCount,
@@ -160,7 +161,7 @@ class _MarketplaceState extends ConsumerState<Marketplace> {
             color: AppColors.primaryFourthElementText,
           ),
           marketChip(
-            label: "All",
+            label: tr.all,
             selected: filter.category == null,
             onTap: () => _notifier.setCategory(null),
           ),
@@ -194,9 +195,9 @@ class _MarketplaceState extends ConsumerState<Marketplace> {
           hasScrollBody: false,
           child: marketEmptyState(
             icon: Icons.wifi_off_rounded,
-            title: "Couldn't load the marketplace",
+            title: tr.cannotLoadMarketplace,
             message: state.error,
-            actionText: "Try again",
+            actionText: tr.tryAgain,
             onAction: _notifier.refresh,
           ),
         ),
@@ -211,12 +212,12 @@ class _MarketplaceState extends ConsumerState<Marketplace> {
           child: marketEmptyState(
             icon: Icons.storefront_outlined,
             title: filtered
-                ? "No listings match your filters"
-                : "No listings yet",
+                ? tr.noListingsMatch
+                : tr.noListingsYet,
             message: filtered
-                ? "Try another category or clear the filters."
-                : "Be the first to sell something!",
-            actionText: filtered ? "Clear filters" : "Sell an item",
+                ? tr.tryAnotherCategory
+                : tr.beFirstToSell,
+            actionText: filtered ? tr.clearFilters : tr.sellAnItem,
             onAction: filtered
                 ? () => _notifier.applyFilter(const ListingFilter())
                 : _sell,

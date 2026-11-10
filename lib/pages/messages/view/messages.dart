@@ -12,6 +12,7 @@ import 'package:smart_pet_care/common/widgets/app_bar.dart';
 import 'package:smart_pet_care/pages/marketplace/view/widgets/listing_actions.dart';
 import 'package:smart_pet_care/pages/marketplace/view/widgets/marketplace_widgets.dart';
 import 'package:smart_pet_care/pages/messages/provider/messages_provider.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // Messages (from the message button on Home) : every chat , latest first.
 // A normal chat list , whoever it is with (buyer , seller , pet sitter , ...)
@@ -26,26 +27,26 @@ class MessagesPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.primaryBackground,
-      appBar: buildAppBar(title: "Messages"),
+      appBar: buildAppBar(title: tr.messages),
       body: chats.when(
         loading: () => Center(
           child: CircularProgressIndicator(color: AppColors.primaryElement),
         ),
         error: (e, _) => marketEmptyState(
           icon: Icons.cloud_off_rounded,
-          title: "Couldn't load your messages",
+          title: tr.cannotLoadYourMessages,
           message: e.toString().contains("permission-denied")
-              ? "Chat isn't set up yet. Publish the Firestore rules in the Firebase console."
-              : "Please check your connection and try again.",
-          actionText: "Try again",
+              ? tr.chatNotSetUpConsole
+              : tr.checkConnectionRetry,
+          actionText: tr.tryAgain,
           onAction: () => ref.invalidate(myChatsProvider(uid)),
         ),
         data: (list) => list.isEmpty
             ? marketEmptyState(
                 icon: Icons.chat_bubble_outline,
-                title: "No messages yet",
+                title: tr.noMessagesYet,
                 message:
-                    "Chats with sellers, buyers and pet sitters show up here.",
+                    tr.noMessagesHint,
               )
             : ListView.separated(
                 padding: EdgeInsets.symmetric(vertical: 6.h),
@@ -71,9 +72,9 @@ class _ChatTile extends StatelessWidget {
   Future<void> _delete(BuildContext context) async {
     bool ok = await confirmDialog(
       context,
-      title: "Delete conversation?",
+      title: tr.deleteConversationTitle,
       message:
-          "It will be removed from your messages only. ${chat.otherName(uid)} will still have the whole conversation.",
+          tr.deleteConversationMsg(chat.otherName(uid)),
     );
     if (ok) ChatService.deleteForMe(chat);
   }
@@ -83,7 +84,7 @@ class _ChatTile extends StatelessWidget {
     int unread = chat.unreadFor(uid);
     bool bold = unread > 0;
     String preview = chat.lastMessage ?? "";
-    if (chat.lastSenderUid == uid) preview = "You: $preview";
+    if (chat.lastSenderUid == uid) preview = tr.youPrefix(preview);
     String name = chat.otherName(uid);
     // the listing / Community post the chat is about , shown on the avatar corner and in the title
     String? aboutTitle = chat.listing?.title ?? chat.post?.title;
@@ -101,7 +102,7 @@ class _ChatTile extends StatelessWidget {
             backgroundColor: AppColors.primaryElementError,
             foregroundColor: AppColors.primaryElementText,
             icon: Icons.delete_outline,
-            label: "Delete",
+            label: tr.delete,
           ),
         ],
       ),

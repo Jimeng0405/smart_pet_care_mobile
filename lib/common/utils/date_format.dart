@@ -98,26 +98,24 @@ DateTime dateOnly(DateTime date) => DateTime(date.year, date.month, date.day);
 String formatRelative(DateTime date) {
   DateTime now = DateTime.now();
   Duration diff = now.difference(date);
-  if (diff.inMinutes < 1) return "Just now";
+  if (diff.inMinutes < 1) return tr.justNow;
   if (diff.inMinutes < 60 && isSameDay(date, now)) {
-    return "${diff.inMinutes} min ago";
+    return tr.minutesAgo(diff.inMinutes);
   }
   int days = dateOnly(now).difference(dateOnly(date)).inDays;
   if (days == 0) return formatTime(date);
-  if (days == 1) return "Yesterday";
-  if (days < 7) return "$days days ago";
+  if (days == 1) return tr.yesterday;
+  if (days < 7) return tr.daysAgo(days);
   return date.year == now.year ? formatShortDate(date) : formatFullDate(date);
 }
 
 // marketplace listing age , exp : Just listed , Listed 5 hours ago , Listed 3 days ago , Listed on Thu, 5 Nov
 String listedAgo(DateTime date) {
   Duration diff = DateTime.now().difference(date);
-  if (diff.inHours < 1) return "Just listed";
-  if (diff.inHours < 24) {
-    return "Listed ${diff.inHours} ${diff.inHours == 1 ? 'hour' : 'hours'} ago";
-  }
-  if (diff.inDays < 7) {
-    return "Listed ${diff.inDays} ${diff.inDays == 1 ? 'day' : 'days'} ago";
-  }
-  return "Listed on ${date.year == DateTime.now().year ? formatShortDate(date) : formatFullDate(date)}";
+  if (diff.inHours < 1) return tr.justListed;
+  if (diff.inHours < 24) return tr.listedAgo(tr.hoursAgo(diff.inHours));
+  if (diff.inDays < 7) return tr.listedAgo(tr.daysAgo(diff.inDays));
+  return tr.listedOn(
+    date.year == DateTime.now().year ? formatShortDate(date) : formatFullDate(date),
+  );
 }

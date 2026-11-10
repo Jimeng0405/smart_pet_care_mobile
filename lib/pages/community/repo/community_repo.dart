@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/services/http_util.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // the server's { code , msg , data } message , or a friendly one when it can't be reached
 String communityErrorMessage(Object e) {
@@ -9,10 +10,10 @@ String communityErrorMessage(Object e) {
     var data = e.response?.data;
     if (data is Map && data["msg"] is String) return data["msg"];
     if (e.response == null) {
-      return "Could not connect to the server. Please check your connection.";
+      return tr.cannotConnectCheck;
     }
   }
-  return "Something went wrong. Please try again.";
+  return tr.somethingWentWrongRetry;
 }
 
 bool isCommunityNotFound(Object e) =>

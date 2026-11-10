@@ -10,6 +10,7 @@ import 'package:smart_pet_care/pages/marketplace/provider/marketplace_notifier.d
 import 'package:smart_pet_care/pages/marketplace/repo/marketplace_repo.dart';
 import 'package:smart_pet_care/pages/marketplace/view/widgets/listing_actions.dart';
 import 'package:smart_pet_care/pages/marketplace/view/widgets/marketplace_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // the seller's own listings : Active / Sold , edit , mark as sold , share , delete
 class MyListingsPage extends ConsumerStatefulWidget {
@@ -96,13 +97,13 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
       child: Scaffold(
         backgroundColor: AppColors.primarySecondaryBackground,
         appBar: AppBar(
-          title: const Text("My listings"),
+          title: Text(tr.myListings),
           centerTitle: true,
           backgroundColor: Colors.white,
           surfaceTintColor: Colors.transparent,
           actions: [
             IconButton(
-              tooltip: "Sell an item",
+              tooltip: tr.sellAnItem,
               onPressed: _sell,
               icon: const Icon(Icons.add),
             ),
@@ -112,8 +113,8 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
             indicatorColor: AppColors.primaryElement,
             unselectedLabelColor: AppColors.primarySecondaryElementText,
             tabs: [
-              Tab(text: items == null ? "Active" : "Active (${active.length})"),
-              Tab(text: items == null ? "Sold" : "Sold (${sold.length})"),
+              Tab(text: items == null ? tr.active : tr.activeCount(active.length)),
+              Tab(text: items == null ? tr.sold : tr.soldCount(sold.length)),
             ],
           ),
         ),
@@ -126,9 +127,9 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
                     )
                   : marketEmptyState(
                       icon: Icons.wifi_off_rounded,
-                      title: "Couldn't load your listings",
+                      title: tr.cannotLoadListings,
                       message: _error,
-                      actionText: "Try again",
+                      actionText: tr.tryAgain,
                       onAction: _load,
                     ))
             : TabBarView(
@@ -137,9 +138,9 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
                     active,
                     empty: marketEmptyState(
                       icon: Icons.storefront_outlined,
-                      title: "You're not selling anything",
-                      message: "Pet items you don't need any more can help another pet owner.",
-                      actionText: "Sell an item",
+                      title: tr.notSellingAnything,
+                      message: tr.notSellingHint,
+                      actionText: tr.sellAnItem,
                       onAction: _sell,
                     ),
                   ),
@@ -147,8 +148,8 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
                     sold,
                     empty: marketEmptyState(
                       icon: Icons.sell_outlined,
-                      title: "Nothing sold yet",
-                      message: "Items you mark as sold show up here.",
+                      title: tr.nothingSoldYet,
+                      message: tr.soldShowHere,
                     ),
                   ),
                 ],
@@ -221,7 +222,7 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
                       children: [
                         if (item.isSold) ...[
                           photoBadge(
-                            "SOLD",
+                            tr.badgeSold,
                             color: AppColors.primaryElementError,
                             textColor: Colors.white,
                           ),
@@ -251,17 +252,17 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
                 itemBuilder: (context) => [
                   // sold listings can't be edited anymore
                   if (!item.isSold) ...[
-                    const PopupMenuItem(value: "edit", child: Text("Edit")),
-                    const PopupMenuItem(
+                    PopupMenuItem(value: "edit", child: Text(tr.edit)),
+                    PopupMenuItem(
                       value: "sold",
-                      child: Text("Mark as sold"),
+                      child: Text(tr.markAsSold),
                     ),
                   ],
-                  const PopupMenuItem(value: "share", child: Text("Share")),
+                  PopupMenuItem(value: "share", child: Text(tr.share)),
                   PopupMenuItem(
                     value: "delete",
                     child: Text(
-                      "Delete",
+                      tr.delete,
                       style: TextStyle(color: AppColors.primaryElementError),
                     ),
                   ),

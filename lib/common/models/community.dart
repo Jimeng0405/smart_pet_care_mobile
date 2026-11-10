@@ -1,3 +1,4 @@
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 import 'package:latlong2/latlong.dart';
 
 // Community models , see the backend's /lost-found and /adoptions routes
@@ -25,7 +26,7 @@ class CommunityUser {
     json ??= const {};
     return CommunityUser(
       uid: json["uid"] ?? "",
-      name: json["name"] ?? "Pet Care User",
+      name: json["name"] ?? tr.defaultUserName,
       avatar: json["avatar"],
     );
   }
@@ -89,7 +90,14 @@ class LostPost {
   // the name , or "Lost cat" when the owner left it empty
   String get title {
     String name = petName?.trim() ?? "";
-    return name.isNotEmpty ? name : "Lost ${species == "other" ? "pet" : species}";
+    if (name.isNotEmpty) return name;
+    return switch (species) {
+      "dog" => tr.lostDog,
+      "cat" => tr.lostCat,
+      "rabbit" => tr.lostRabbit,
+      "hamster" => tr.lostHamster,
+      _ => tr.lostPet,
+    };
   }
 
   factory LostPost.fromJson(Map<String, dynamic> json) {
@@ -273,7 +281,7 @@ class AdoptionAnimal {
   bool get isAdopted => status == "adopted";
   LatLng get point => LatLng(lat, lng);
   // the area is optional when posting
-  String get areaLabel => area.isEmpty ? "Area not specified" : area;
+  String get areaLabel => area.isEmpty ? tr.areaNotSpecified : area;
 
   factory AdoptionAnimal.fromJson(Map<String, dynamic> json) {
     var photos = List<String>.from(json["photos"] ?? const []);

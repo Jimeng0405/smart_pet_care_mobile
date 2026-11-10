@@ -8,6 +8,7 @@ import 'package:smart_pet_care/pages/community/repo/community_repo.dart';
 import 'package:smart_pet_care/pages/community/view/widgets/community_actions.dart';
 import 'package:smart_pet_care/pages/community/view/widgets/community_widgets.dart';
 import 'package:smart_pet_care/pages/marketplace/view/widgets/marketplace_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // My posts : [ Lost pets | Adoption ] , every post of mine (open and closed)
 // tap one -> its page (edit , reunited / adopted , delete live there)
@@ -61,7 +62,7 @@ class _MyCommunityPostsPageState extends State<MyCommunityPostsPage> {
           backgroundColor: AppColors.primaryBackground,
           surfaceTintColor: Colors.transparent,
           centerTitle: true,
-          title: const Text("My posts"),
+          title: Text(tr.myPosts),
           bottom: TabBar(
             labelColor: AppColors.primaryElement,
             indicatorColor: AppColors.primaryElement,
@@ -69,13 +70,13 @@ class _MyCommunityPostsPageState extends State<MyCommunityPostsPage> {
             tabs: [
               Tab(
                 text: _lost == null
-                    ? "Lost pets"
-                    : "Lost pets (${_lost!.length})",
+                    ? tr.lostPets
+                    : tr.lostPetsTab(_lost!.length),
               ),
               Tab(
                 text: _adoptions == null
-                    ? "Adoption"
-                    : "Adoption (${_adoptions!.length})",
+                    ? tr.adoption
+                    : tr.adoptionTab(_adoptions!.length),
               ),
             ],
           ),
@@ -97,9 +98,9 @@ class _MyCommunityPostsPageState extends State<MyCommunityPostsPage> {
       return _error != null
           ? marketEmptyState(
               icon: Icons.wifi_off_rounded,
-              title: "Couldn't load your posts",
+              title: tr.cannotLoadYourPosts,
               message: _error,
-              actionText: "Try again",
+              actionText: tr.tryAgain,
               onAction: _load,
             )
           : Center(
@@ -125,8 +126,8 @@ class _MyCommunityPostsPageState extends State<MyCommunityPostsPage> {
     return _state<LostPost>(
       _lost,
       icon: Icons.travel_explore,
-      emptyTitle: "You haven't reported a lost pet",
-      emptyAction: "Report a lost pet",
+      emptyTitle: tr.noLostPetReported,
+      emptyAction: tr.reportLostPet,
       onEmptyAction: () => _push(AppRoutesNames.LOST_FORM),
       builder: (items) => ListView.separated(
         padding: EdgeInsets.symmetric(vertical: 8.h),
@@ -149,8 +150,8 @@ class _MyCommunityPostsPageState extends State<MyCommunityPostsPage> {
     return _state<AdoptionAnimal>(
       _adoptions,
       icon: Icons.volunteer_activism_outlined,
-      emptyTitle: "You haven't posted an animal",
-      emptyAction: "Post an animal",
+      emptyTitle: tr.noAnimalPosted,
+      emptyAction: tr.postAnAnimal,
       onEmptyAction: () => _push(AppRoutesNames.ADOPTION_FORM),
       builder: (items) => ListView.separated(
         padding: EdgeInsets.symmetric(vertical: 8.h),
@@ -214,8 +215,8 @@ class _MyCommunityPostsPageState extends State<MyCommunityPostsPage> {
                   iconLine(
                     Icons.people_outline,
                     a.applicationCount == 0
-                        ? "No applicants yet"
-                        : "${a.applicationCount} ${a.applicationCount == 1 ? 'applicant' : 'applicants'}",
+                        ? tr.noApplicantsYet
+                        : tr.applicantsCount(a.applicationCount),
                     size: 12,
                   ),
                 ],

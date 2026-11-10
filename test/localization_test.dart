@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/utils/app_locale.dart';
+import 'package:smart_pet_care/common/utils/booking_format.dart';
+import 'package:smart_pet_care/common/utils/community_format.dart';
 import 'package:smart_pet_care/common/utils/date_format.dart';
 import 'package:smart_pet_care/common/utils/reminder_format.dart';
 
@@ -42,6 +44,28 @@ void main() {
     expect(formatTime(morning), '8:05 PG');
     expect(tr.today, 'Hari ini');
     expect(tr.ageDays(5), '5 hari');
+  });
+
+  test('booking , community and marketplace labels follow the language', () {
+    DateTime threeHoursAgo = DateTime.now().subtract(const Duration(hours: 3));
+
+    AppLocale.set('en');
+    expect(bookingStatusLabel('accepted', type: 'vet'), 'Booked');
+    expect(estimatedAge(18), '~1.5 years');
+    expect(lastSeenText(threeHoursAgo), 'Last seen 3 hours ago');
+    expect(unitLabel('night'), '/night');
+
+    AppLocale.set('zh');
+    expect(bookingStatusLabel('pending'), '待确认');
+    expect(bookingTabs.first.$2, '即将到来');
+    expect(estimatedAge(4), '约4个月');
+    expect(lastSeenText(threeHoursAgo), '最后出现：3小时前');
+    expect(communitySpeciesLabel('cat'), '猫');
+
+    AppLocale.set('ms');
+    expect(serviceLabel('walking'), 'Bawa berjalan');
+    expect(temperamentLabel('good_with_kids'), 'Mesra kanak-kanak');
+    expect(tr.applicantsCount(2), '2 pemohon');
   });
 
   test('unknown language falls back to English', () {

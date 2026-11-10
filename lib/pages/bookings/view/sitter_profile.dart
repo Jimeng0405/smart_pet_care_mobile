@@ -14,6 +14,7 @@ import 'package:smart_pet_care/pages/bookings/controller/booking_actions.dart';
 import 'package:smart_pet_care/pages/bookings/repo/bookings_repo.dart';
 import 'package:smart_pet_care/pages/bookings/view/widgets/booking_widgets.dart';
 import 'package:smart_pet_care/pages/reminders/view/widgets/reminder_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // one sitter : photo , bio , experience , animals , services + prices , area ,
 // rating , reviews , Book button
@@ -49,7 +50,7 @@ class _SitterProfileState extends State<SitterProfile> {
         lng: me?.longitude,
       );
       if (!mounted) return;
-      if (sitter == null) throw Exception("Sitter not found");
+      if (sitter == null) throw Exception(tr.sitterNotFound);
       setState(() {
         _sitter = sitter;
         _error = null;
@@ -75,10 +76,10 @@ class _SitterProfileState extends State<SitterProfile> {
         children: [
           _header(sitter),
           if (sitter.bio != null) ...[
-            sectionTitle("About"),
+            sectionTitle(tr.about),
             infoCard(children: [text14Normal(text: sitter.bio!)]),
           ],
-          sectionTitle("Services"),
+          sectionTitle(tr.services),
           infoCard(
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
             children: [
@@ -112,9 +113,9 @@ class _SitterProfileState extends State<SitterProfile> {
                 ),
             ],
           ),
-          sectionTitle("Reviews (${sitter.review_count})"),
+          sectionTitle(tr.reviewsCount(sitter.review_count)),
           if (sitter.reviews.isEmpty)
-            reminderMessageBox(child: text14Normal(text: "No reviews yet"))
+            reminderMessageBox(child: text14Normal(text: tr.noReviewsYet))
           else
             cardList([
               for (var r in sitter.reviews)
@@ -144,7 +145,7 @@ class _SitterProfileState extends State<SitterProfile> {
                         ],
                         SizedBox(height: 4.h),
                         Text(
-                          r.user_name ?? "Pet owner",
+                          r.user_name ?? tr.petOwner,
                           style: TextStyle(
                             fontSize: 12.sp,
                             color: AppColors.primarySecondaryElementText,
@@ -161,7 +162,7 @@ class _SitterProfileState extends State<SitterProfile> {
 
     return Scaffold(
       backgroundColor: AppColors.primarySecondaryBackground,
-      appBar: buildAppBar(title: "Sitter"),
+      appBar: buildAppBar(title: tr.bkTypeSitter),
       body: SafeArea(child: body),
       bottomNavigationBar: sitter == null || sitter.is_me
           ? null
@@ -173,7 +174,7 @@ class _SitterProfileState extends State<SitterProfile> {
                   heightFactor: 1,
                   child: appButton(
                     buttonName:
-                        "Book ${sitter.name?.split(" ").first ?? "sitter"}",
+                        tr.bookName(sitter.name?.split(" ").first ?? tr.sitterLower),
                     func: () => navKey.currentState?.pushNamed(
                       AppRoutesNames.SITTER_BOOKING,
                       arguments: sitter,
@@ -200,7 +201,7 @@ class _SitterProfileState extends State<SitterProfile> {
                     children: [
                       Flexible(
                         child: Text(
-                          sitter.name ?? "Sitter",
+                          sitter.name ?? tr.bkTypeSitter,
                           style: TextStyle(
                             fontSize: 18.sp,
                             fontWeight: FontWeight.w600,
@@ -219,26 +220,26 @@ class _SitterProfileState extends State<SitterProfile> {
         SizedBox(height: 10.h),
         infoRow(
           Icons.location_on_outlined,
-          "Service area",
+          tr.serviceArea,
           [
             ?sitter.service_area,
             if (sitter.distance_km != null)
-              "${formatDistance(sitter.distance_km)} away",
+              tr.distanceAwayShort(formatDistance(sitter.distance_km)),
           ].join(" · "),
         ),
         infoRow(
           Icons.workspace_premium_outlined,
-          "Experience",
-          "${sitter.experience_years} year${sitter.experience_years == 1 ? "" : "s"}",
+          tr.experience,
+          tr.yearsCount(sitter.experience_years),
         ),
         infoRow(
           Icons.pets,
-          "Takes care of",
+          tr.takesCareOf,
           sitter.animal_types.map(animalLabel).join(", "),
         ),
         if (sitter.is_me) ...[
           SizedBox(height: 6.h),
-          statusBadge("This is your profile", AppColors.primaryElement),
+          statusBadge(tr.thisIsYourProfile, AppColors.primaryElement),
         ],
       ],
     );

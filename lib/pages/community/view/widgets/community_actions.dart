@@ -12,13 +12,14 @@ import 'package:smart_pet_care/pages/community/view/widgets/community_widgets.da
 import 'package:smart_pet_care/pages/marketplace/view/widgets/listing_actions.dart';
 import 'package:smart_pet_care/pages/marketplace/view/widgets/marketplace_widgets.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // actions used by the Community detail pages , My posts and the chat room
 
 void _chatError(Object e) => toastInfo(
   msg: e.toString().contains("permission-denied")
-      ? "Chat isn't set up yet (Firestore rules not published)."
-      : "Couldn't start the chat. Please try again.",
+      ? tr.chatNotSetUp
+      : tr.cannotStartChat,
 );
 
 // opens the chat page , or just goes back when we came from that same chat.
@@ -42,7 +43,7 @@ Future<void> openInMaps(LatLng point) async {
     "https://www.google.com/maps/search/?api=1&query=${point.latitude},${point.longitude}",
   );
   if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
-    toastInfo(msg: "Couldn't open Maps");
+    toastInfo(msg: tr.cannotOpenMaps);
   }
 }
 
@@ -74,12 +75,12 @@ Future<void> reportSighting(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "You've seen ${post.title}?",
+            tr.youveSeenPet(post.title),
             style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w700),
           ),
           SizedBox(height: 6.h),
           Text(
-            "Thank you for helping! Show ${owner.name} where you saw it, then chat to share any details.",
+            tr.sightingThanks(owner.name),
             style: TextStyle(
               fontSize: 13.sp,
               color: AppColors.primarySecondaryElementText,
@@ -92,7 +93,7 @@ Future<void> reportSighting(
             child: FilledButton.icon(
               onPressed: () => Navigator.of(context).pop("share"),
               icon: const Icon(Icons.add_location_alt_outlined),
-              label: const Text("Pin where I saw it"),
+              label: Text(tr.pinWhereISawIt),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primaryElement,
                 shape: RoundedRectangleBorder(
@@ -108,7 +109,7 @@ Future<void> reportSighting(
             child: OutlinedButton.icon(
               onPressed: () => Navigator.of(context).pop("chat"),
               icon: const Icon(Icons.chat_bubble_outline),
-              label: Text("Chat with ${owner.name}"),
+              label: Text(tr.chatWithName(owner.name)),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primaryElement,
                 side: BorderSide(color: AppColors.primaryElement),
@@ -128,10 +129,10 @@ Future<void> reportSighting(
   if (choice == "share") {
     seenAt = await pickLocation(
       context,
-      const LocationPickerArgs(
-        title: "Where did you see it?",
-        hint: "Move the map to put the pin where you saw the pet",
-        confirmText: "Share this spot",
+      LocationPickerArgs(
+        title: tr.whereDidYouSeeIt,
+        hint: tr.moveMapWhereSawPet,
+        confirmText: tr.shareThisSpot,
       ),
     );
     // backed out of the map : no chat either
@@ -172,18 +173,18 @@ Future<LostPost?> markLostReunited(
 }) async {
   bool ok = await confirmDialog(
     context,
-    title: "Is ${post.title} home?",
+    title: tr.isPetHome(post.title),
     message: chat == null
-        ? "The post will be marked as Reunited and removed from the feed and map."
-        : "The post will be marked as Reunited and ${chat.otherName(ChatService.myUid ?? "")} will get a thank-you message.",
-    confirmText: "Reunited",
+        ? tr.reunitedConfirmMsg
+        : tr.reunitedConfirmMsgChat(chat.otherName(ChatService.myUid ?? "")),
+    confirmText: tr.reunited,
     destructive: false,
   );
   if (!ok) return null;
   try {
     var updated = await CommunityRepo.markReunited(post.id);
     if (chat != null) ChatService.sendReunited(chat);
-    toastInfo(msg: "So glad ${post.title} is home! 🎉");
+    toastInfo(msg: tr.gladPetHome(post.title));
     return updated;
   } catch (e) {
     toastInfo(msg: communityErrorMessage(e));
@@ -194,13 +195,13 @@ Future<LostPost?> markLostReunited(
 Future<bool> deleteLostConfirmed(BuildContext context, int postId) async {
   bool ok = await confirmDialog(
     context,
-    title: "Delete post?",
-    message: "This removes the post and its photos. This can't be undone.",
+    title: tr.deletePostTitle,
+    message: tr.deletePostMsg,
   );
   if (!ok) return false;
   try {
     await CommunityRepo.deleteLost(postId);
-    toastInfo(msg: "Post deleted");
+    toastInfo(msg: tr.postDeleted);
     return true;
   } catch (e) {
     toastInfo(msg: communityErrorMessage(e));
@@ -228,10 +229,9 @@ Future<AdoptionAnimal?> applyToAdopt(
   if (!alreadyApplied) {
     bool ok = await confirmDialog(
       context,
-      title: "Apply to adopt ${animal.name}?",
-      message:
-          "${poster.name} will see your application and a chat will open so you can introduce yourself and arrange a visit.",
-      confirmText: "Apply",
+      title: tr.applyToAdoptName(animal.name),
+      message: tr.applyToAdoptMsg(poster.name),
+      confirmText: tr.apply,
       destructive: false,
     );
     if (!ok || !context.mounted) return null;
@@ -251,7 +251,7 @@ Future<AdoptionAnimal?> applyToAdopt(
     poster: poster,
     onError: _chatError,
   );
-  if (!alreadyApplied) toastInfo(msg: "Application sent");
+  if (!alreadyApplied) toastInfo(msg: tr.applicationSent);
   await _goToChat(context, chatId, fromChatId);
   return updated;
 }
@@ -269,10 +269,9 @@ Future<AdoptionAnimal?> markAnimalAdopted(
     String name = chat.otherName(ChatService.myUid ?? "");
     bool ok = await confirmDialog(
       context,
-      title: "Approve $name?",
-      message:
-          "${animal.name} will be marked as Adopted by $name. Other applicants will be declined.",
-      confirmText: "Approve",
+      title: tr.approveName(name),
+      message: tr.approveAdopterMsg(animal.name, name),
+      confirmText: tr.approve,
       destructive: false,
     );
     if (!ok) return null;
@@ -316,7 +315,7 @@ Future<AdoptionAnimal?> markAnimalAdopted(
       );
       if (adopterChat != null) ChatService.sendAdopted(adopterChat);
     }
-    toastInfo(msg: "${animal.name} has a new home! 🎉");
+    toastInfo(msg: tr.animalNewHome(animal.name));
     return updated;
   } catch (e) {
     toastInfo(msg: communityErrorMessage(e));
@@ -342,14 +341,14 @@ class _AdopterPicker extends StatelessWidget {
           Padding(
             padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 4.h),
             child: Text(
-              "Who is adopting $name?",
+              tr.whoIsAdopting(name),
               style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w700),
             ),
           ),
           Padding(
             padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 8.h),
             child: Text(
-              applications.isEmpty ? "No one has applied in the app yet." : "The person you pick is approved and everyone else is declined.",
+              applications.isEmpty ? tr.noApplicantsInApp : tr.adopterPickHint,
               style: TextStyle(
                 fontSize: 13.sp,
                 color: AppColors.primarySecondaryElementText,
@@ -369,7 +368,7 @@ class _AdopterPicker extends StatelessWidget {
                     ),
                     subtitle: a.createdAt == null
                         ? null
-                        : Text("Applied ${_ago(a.createdAt!)}"),
+                        : Text(tr.appliedAgo(_ago(a.createdAt!))),
                     onTap: () => Navigator.of(context).pop(a.applicant.uid),
                   ),
                 ListTile(
@@ -380,8 +379,8 @@ class _AdopterPicker extends StatelessWidget {
                       color: AppColors.primarySecondaryElementText,
                     ),
                   ),
-                  title: const Text("Someone else"),
-                  subtitle: const Text("Adopted outside the app"),
+                  title: Text(tr.someoneElse),
+                  subtitle: Text(tr.adoptedOutsideApp),
                   onTap: () => Navigator.of(context).pop(''),
                 ),
               ],
@@ -395,22 +394,22 @@ class _AdopterPicker extends StatelessWidget {
 
   static String _ago(DateTime date) {
     var diff = DateTime.now().difference(date);
-    if (diff.inHours < 1) return "just now";
-    if (diff.inHours < 24) return "${diff.inHours}h ago";
-    return "${diff.inDays}d ago";
+    if (diff.inHours < 1) return tr.justNowLower;
+    if (diff.inHours < 24) return tr.hoursAgo(diff.inHours);
+    return tr.daysAgo(diff.inDays);
   }
 }
 
 Future<bool> deleteAdoptionConfirmed(BuildContext context, int animalId) async {
   bool ok = await confirmDialog(
     context,
-    title: "Delete listing?",
-    message: "This removes the listing, its photos and applications. This can't be undone.",
+    title: tr.deleteListingTitle,
+    message: tr.deleteAdoptionMsg,
   );
   if (!ok) return false;
   try {
     await CommunityRepo.deleteAdoption(animalId);
-    toastInfo(msg: "Listing deleted");
+    toastInfo(msg: tr.listingDeleted);
     return true;
   } catch (e) {
     toastInfo(msg: communityErrorMessage(e));
@@ -420,13 +419,13 @@ Future<bool> deleteAdoptionConfirmed(BuildContext context, int animalId) async {
 
 // the status pill on detail pages / my posts
 Widget lostStatusBadge(LostPost post) => post.isReunited
-    ? communityBadge("REUNITED", color: reunitedColor, icon: Icons.home_rounded)
-    : communityBadge("LOST", color: lostColor, icon: Icons.search);
+    ? communityBadge(tr.badgeReunited, color: reunitedColor, icon: Icons.home_rounded)
+    : communityBadge(tr.badgeLost, color: lostColor, icon: Icons.search);
 
 Widget adoptionStatusBadge(AdoptionAnimal animal) => animal.isAdopted
-    ? communityBadge("ADOPTED", color: adoptedColor, icon: Icons.favorite)
+    ? communityBadge(tr.badgeAdopted, color: adoptedColor, icon: Icons.favorite)
     : communityBadge(
-        "AVAILABLE",
+        tr.badgeAvailable,
         color: AppColors.primaryElement,
         icon: Icons.volunteer_activism_outlined,
       );

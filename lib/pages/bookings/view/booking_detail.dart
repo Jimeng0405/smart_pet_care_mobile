@@ -11,6 +11,7 @@ import 'package:smart_pet_care/pages/bookings/controller/booking_actions.dart';
 import 'package:smart_pet_care/pages/bookings/repo/bookings_repo.dart';
 import 'package:smart_pet_care/pages/bookings/view/widgets/booking_widgets.dart';
 import 'package:smart_pet_care/pages/reminders/view/widgets/reminder_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // one booking : status timeline , pets , date , price , contact , and what can be done now
 // (owner : call , directions , chat , cancel , review / sitter : accept , reject , start , complete)
@@ -94,12 +95,12 @@ class _BookingDetailState extends State<BookingDetail> {
           padding: EdgeInsets.only(top: 16.h, bottom: 40.h),
           children: [
             _header(booking),
-            sectionTitle("Details"),
+            sectionTitle(tr.details),
             _details(booking),
             ..._contact(booking),
             ..._actions(booking),
             if (booking.review_rating != null) ...[
-              sectionTitle("Review"),
+              sectionTitle(tr.review),
               infoCard(
                 children: [
                   starRow(booking.review_rating!, size: 22),
@@ -110,7 +111,7 @@ class _BookingDetailState extends State<BookingDetail> {
                 ],
               ),
             ],
-            sectionTitle("Status"),
+            sectionTitle(tr.status),
             infoCard(
               children: [statusTimeline(booking.timeline, type: booking.type)],
             ),
@@ -124,7 +125,7 @@ class _BookingDetailState extends State<BookingDetail> {
       child: Scaffold(
         backgroundColor: AppColors.primarySecondaryBackground,
         appBar: buildAppBar(
-          title: "${bookingTypeLabel(booking?.type)} booking",
+          title: tr.typeBooking(bookingTypeLabel(booking?.type)),
         ),
         body: SafeArea(child: body),
       ),
@@ -160,7 +161,7 @@ class _BookingDetailState extends State<BookingDetail> {
                   SizedBox(height: 2.h),
                   Text(
                     booking.isSitterView
-                        ? "Booked by ${bookingCounterpart(booking)}"
+                        ? tr.bookedBy(bookingCounterpart(booking))
                         : bookingCounterpart(booking),
                     style: TextStyle(
                       fontSize: 14.sp,
@@ -189,7 +190,7 @@ class _BookingDetailState extends State<BookingDetail> {
         ),
         if (booking.cancel_reason != null) ...[
           SizedBox(height: 4.h),
-          text14Normal(text: "Reason: ${booking.cancel_reason}"),
+          text14Normal(text: tr.reasonText(booking.cancel_reason ?? "")),
         ],
       ],
     );
@@ -202,29 +203,29 @@ class _BookingDetailState extends State<BookingDetail> {
       children: [
         infoRow(
           Icons.schedule,
-          hotel ? "Check-in → check-out" : "When",
+          hotel ? tr.checkInOut : tr.when,
           bookingWhen(booking),
         ),
         infoRow(
           Icons.pets,
-          booking.pets.length > 1 ? "Pets" : "Pet",
+          booking.pets.length > 1 ? tr.pets : tr.pet,
           booking.petNames,
         ),
         infoRow(
           Icons.payments_outlined,
-          booking.type == "sitter" ? "Price" : "Price (you entered)",
+          booking.type == "sitter" ? tr.price : tr.priceYouEntered,
           booking.price == null ? null : formatPrice(booking.price),
         ),
-        infoRow(Icons.restaurant_outlined, "Diet", booking.diet),
-        infoRow(Icons.medication_outlined, "Medication", booking.medication),
+        infoRow(Icons.restaurant_outlined, tr.diet, booking.diet),
+        infoRow(Icons.medication_outlined, tr.typeMedication, booking.medication),
         infoRow(
           Icons.notes,
-          booking.type == "sitter" ? "Special instructions" : "Notes",
+          booking.type == "sitter" ? tr.specialInstructions : tr.notes,
           booking.notes,
         ),
         infoRow(
           Icons.contact_phone_outlined,
-          "Emergency contact",
+          tr.emergencyContact,
           booking.emergency_contact,
         ),
       ],
@@ -239,28 +240,28 @@ class _BookingDetailState extends State<BookingDetail> {
       name = booking.place_name ?? "";
     } else if (booking.isSitterView) {
       phone = booking.owner_phone;
-      name = booking.owner_name ?? "Pet owner";
+      name = booking.owner_name ?? tr.petOwner;
     } else {
       phone = booking.sitter_phone;
-      name = booking.sitter_name ?? "Sitter";
+      name = booking.sitter_name ?? tr.bkTypeSitter;
     }
     bool hasPlace = booking.type != "sitter";
 
     return [
       sectionTitle(
         booking.type == "sitter"
-            ? (booking.isSitterView ? "Owner" : "Sitter")
-            : "Place",
+            ? (booking.isSitterView ? tr.owner : tr.bkTypeSitter)
+            : tr.place,
       ),
       infoCard(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
         children: [
-          infoRow(Icons.person_outline, "Name", name),
-          if (!hasPlace) infoRow(Icons.phone_outlined, "Phone", phone),
+          infoRow(Icons.person_outline, tr.name, name),
+          if (!hasPlace) infoRow(Icons.phone_outlined, tr.phone, phone),
           if (hasPlace)
             infoRow(
               Icons.location_on_outlined,
-              "Address",
+              tr.address,
               booking.place_address,
             ),
           SizedBox(height: 8.h),
@@ -269,7 +270,7 @@ class _BookingDetailState extends State<BookingDetail> {
               if (phone != null)
                 Expanded(
                   child: smallButton(
-                    label: "Call",
+                    label: tr.channelCall,
                     icon: Icons.call_outlined,
                     onTap: () => BookingActions.call(phone),
                   ),
@@ -277,7 +278,7 @@ class _BookingDetailState extends State<BookingDetail> {
               if (hasPlace)
                 Expanded(
                   child: smallButton(
-                    label: "Contact",
+                    label: tr.contact,
                     icon: Icons.travel_explore,
                     onTap: () => BookingActions.searchOnWeb(
                       name,
@@ -290,7 +291,7 @@ class _BookingDetailState extends State<BookingDetail> {
               if (hasPlace)
                 Expanded(
                   child: smallButton(
-                    label: "Directions",
+                    label: tr.directions,
                     icon: Icons.directions_outlined,
                     onTap: () => BookingActions.directions(
                       booking.place_lat,
@@ -302,7 +303,7 @@ class _BookingDetailState extends State<BookingDetail> {
               if (booking.has_chat)
                 Expanded(
                   child: smallButton(
-                    label: "Chat",
+                    label: tr.chat,
                     icon: Icons.chat_bubble_outline,
                     onTap: () => BookingActions.openChat(booking),
                   ),
@@ -322,13 +323,13 @@ class _BookingDetailState extends State<BookingDetail> {
         case "pending":
           buttons = [
             smallButton(
-              label: "Reject",
+              label: tr.reject,
               color: AppColors.primaryElementError,
               onTap: () =>
                   _act(() => BookingActions.sitterAction(booking, "reject")),
             ),
             smallButton(
-              label: "Accept",
+              label: tr.accept,
               filled: true,
               onTap: () =>
                   _act(() => BookingActions.sitterAction(booking, "accept")),
@@ -339,7 +340,7 @@ class _BookingDetailState extends State<BookingDetail> {
           if (booking.canCompleteAt(DateTime.now())) {
             buttons = [
               smallButton(
-                label: "Mark as completed",
+                label: tr.markAsCompleted,
                 icon: Icons.task_alt,
                 filled: true,
                 onTap: () => _act(
@@ -353,7 +354,7 @@ class _BookingDetailState extends State<BookingDetail> {
       if (booking.can_review) {
         buttons.add(
           smallButton(
-            label: "Rate & review",
+            label: tr.rateAndReview,
             icon: Icons.star_outline_rounded,
             filled: true,
             onTap: () => _act(() => BookingActions.review(booking)),
@@ -363,7 +364,7 @@ class _BookingDetailState extends State<BookingDetail> {
       if (booking.can_cancel) {
         buttons.add(
           smallButton(
-            label: "Cancel booking",
+            label: tr.cancelBooking,
             color: AppColors.primaryElementError,
             onTap: () => _act(() => BookingActions.cancel(booking)),
           ),
@@ -376,13 +377,13 @@ class _BookingDetailState extends State<BookingDetail> {
         booking.type == "sitter" &&
         booking.status == "accepted" &&
         !booking.can_cancel) {
-      hint = "Less than 24 hours to go, so it can no longer be cancelled in the app. Chat or call the sitter.";
+      hint = tr.cannotCancelUnder24h;
     } else if (!booking.isSitterView && booking.status == "pending") {
-      hint = "Waiting for the sitter to accept. You'll get a notification.";
+      hint = tr.waitingSitterAccept;
     } else if (booking.isSitterView &&
         booking.status == "accepted" &&
         !booking.canCompleteAt(DateTime.now())) {
-      hint = "You can mark it as completed once the booking starts.";
+      hint = tr.canCompleteOnceStarts;
     }
 
     if (buttons.isEmpty && hint == null) return [];

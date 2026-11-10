@@ -1,3 +1,4 @@
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -109,7 +110,7 @@ class PushNotifications {
       return;
     }
     ReminderNotifications.showBooking(
-      title: message.notification!.title ?? "Booking update",
+      title: message.notification!.title ?? tr.bookingUpdate,
       body: message.notification!.body ?? "",
       payload: Map<String, dynamic>.from(data),
     );

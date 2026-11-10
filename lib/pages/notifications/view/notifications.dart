@@ -41,14 +41,14 @@ class NotificationsPage extends ConsumerWidget {
     if (uid == null) {
       body = marketEmptyState(
         icon: Icons.lock_outline,
-        title: "Please sign in",
+        title: tr.pleaseSignIn,
       );
     } else if (list == null) {
       body = async!.hasError
           ? marketEmptyState(
               icon: Icons.cloud_off_rounded,
-              title: "Couldn't load notifications",
-              message: "Please check your connection and try again.",
+              title: tr.cannotLoadNotifications,
+              message: tr.checkConnectionRetry,
             )
           : Center(
               child: CircularProgressIndicator(color: AppColors.primaryElement),
@@ -56,9 +56,9 @@ class NotificationsPage extends ConsumerWidget {
     } else if (list.isEmpty) {
       body = marketEmptyState(
         icon: Icons.notifications_none,
-        title: "No notifications yet",
+        title: tr.noNotificationsYet,
         message:
-            "When someone applies to adopt your animal, you'll see it here.",
+            tr.noNotificationsHint,
       );
     } else {
       body = ListView.separated(
@@ -87,7 +87,7 @@ class NotificationsPage extends ConsumerWidget {
           if (hasUnread)
             TextButton(
               onPressed: () => NotificationService.markAllRead(list!),
-              child: const Text("Read all"),
+              child: Text(tr.readAll),
             ),
         ],
       ),
@@ -104,7 +104,7 @@ class _NotificationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     bool unread = !item.read;
-    String name = item.actorName ?? "Pet Care User";
+    String name = item.actorName ?? tr.defaultUserName;
     return Slidable(
       key: ValueKey(item.id),
       endActionPane: ActionPane(
@@ -116,7 +116,7 @@ class _NotificationTile extends StatelessWidget {
             backgroundColor: AppColors.primaryElementError,
             foregroundColor: AppColors.primaryElementText,
             icon: Icons.delete_outline,
-            label: "Delete",
+            label: tr.delete,
           ),
         ],
       ),

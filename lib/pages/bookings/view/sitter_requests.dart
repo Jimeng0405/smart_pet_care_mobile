@@ -8,6 +8,7 @@ import 'package:smart_pet_care/pages/bookings/controller/booking_actions.dart';
 import 'package:smart_pet_care/pages/bookings/repo/bookings_repo.dart';
 import 'package:smart_pet_care/pages/bookings/view/widgets/booking_widgets.dart';
 import 'package:smart_pet_care/pages/reminders/view/widgets/reminder_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // sitter mode : bookings made with me
 // Requests (pending , accept / reject right here) | Upcoming (accepted , in progress) | Past
@@ -18,10 +19,10 @@ class SitterRequests extends StatefulWidget {
   State<SitterRequests> createState() => _SitterRequestsState();
 }
 
-const _tabs = [
-  ("Requests", Icons.inbox_outlined),
-  ("Upcoming", Icons.event_outlined),
-  ("Past", Icons.history),
+List<(String, IconData)> get _tabs => [
+  (tr.requests, Icons.inbox_outlined),
+  (tr.bkTabUpcoming, Icons.event_outlined),
+  (tr.past, Icons.history),
 ];
 
 class _SitterRequestsState extends State<SitterRequests> {
@@ -96,13 +97,13 @@ class _SitterRequestsState extends State<SitterRequests> {
       content = emptyState(
         _tabs[_tab].$2,
         _tab == 0
-            ? "No new requests"
+            ? tr.noNewRequests
             : _tab == 1
-            ? "Nothing coming up"
-            : "No past bookings",
+            ? tr.nothingComingUp
+            : tr.noPastBookings,
         _tab == 0
-            ? "Owners' booking requests show up here."
-            : "Accepted bookings show up here.",
+            ? tr.ownerRequestsShowHere
+            : tr.acceptedShowHere,
       );
     } else {
       content = cardList([
@@ -119,7 +120,7 @@ class _SitterRequestsState extends State<SitterRequests> {
                     children: [
                       Expanded(
                         child: smallButton(
-                          label: "Reject",
+                          label: tr.reject,
                           color: AppColors.primaryElementError,
                           onTap: _busy.contains(booking.id)
                               ? null
@@ -129,7 +130,7 @@ class _SitterRequestsState extends State<SitterRequests> {
                       SizedBox(width: 10.w),
                       Expanded(
                         child: smallButton(
-                          label: "Accept",
+                          label: tr.accept,
                           filled: true,
                           onTap: _busy.contains(booking.id)
                               ? null
@@ -146,7 +147,7 @@ class _SitterRequestsState extends State<SitterRequests> {
     return Scaffold(
       backgroundColor: AppColors.primarySecondaryBackground,
       appBar: buildAppBar(
-        title: "Sitter Mode",
+        title: tr.sitterModeTitle,
       ),
       body: SafeArea(
         child: RefreshIndicator(
@@ -161,7 +162,7 @@ class _SitterRequestsState extends State<SitterRequests> {
                   for (int i = 0; i < _tabs.length; i++)
                     (
                       i == 0 && _inTab(0).isNotEmpty
-                          ? "${_tabs[i].$1} (${_inTab(0).length})"
+                          ? tr.tabWithCount(_tabs[i].$1, _inTab(0).length)
                           : _tabs[i].$1,
                       _tabs[i].$2,
                     ),

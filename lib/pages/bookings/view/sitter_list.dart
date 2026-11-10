@@ -11,6 +11,7 @@ import 'package:smart_pet_care/pages/bookings/provider/sitters_notifier.dart';
 import 'package:smart_pet_care/pages/bookings/provider/sitters_state.dart';
 import 'package:smart_pet_care/pages/bookings/view/widgets/booking_widgets.dart';
 import 'package:smart_pet_care/pages/reminders/view/widgets/reminder_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // subscribed sitters : search by area / name , filter by service , animal , price , rating
 class SitterList extends ConsumerStatefulWidget {
@@ -53,8 +54,8 @@ class _SitterListState extends ConsumerState<SitterList> {
     } else if (state.sitters.isEmpty) {
       content = emptyState(
         Icons.person_search_outlined,
-        "No sitters found",
-        "Try another area or fewer filters.",
+        tr.noSittersFound,
+        tr.tryAnotherArea,
       );
     } else {
       content = cardList([
@@ -71,7 +72,7 @@ class _SitterListState extends ConsumerState<SitterList> {
 
     return Scaffold(
       backgroundColor: AppColors.primarySecondaryBackground,
-      appBar: buildAppBar(title: "Pet sitters"),
+      appBar: buildAppBar(title: tr.petSitters),
       body: SafeArea(
         child: RefreshIndicator(
           color: AppColors.primaryElement,
@@ -94,7 +95,7 @@ class _SitterListState extends ConsumerState<SitterList> {
                           onChanged: notifier.onQueryChange,
                           textInputAction: TextInputAction.search,
                           decoration: InputDecoration(
-                            hintText: "Area or name, e.g. Bangsar",
+                            hintText: tr.sitterSearchHint,
                             prefixIcon: Icon(Icons.search, size: 20.sp),
                             border: InputBorder.none,
                             contentPadding: EdgeInsets.symmetric(
@@ -113,7 +114,7 @@ class _SitterListState extends ConsumerState<SitterList> {
                         color: AppColors.primaryBackground,
                         borderRadius: BorderRadius.circular(15.r),
                         child: IconButton(
-                          tooltip: "Filters",
+                          tooltip: tr.filters,
                           icon: const Icon(Icons.tune),
                           onPressed: () => _openFilters(state),
                         ),
@@ -183,7 +184,7 @@ class _SitterListState extends ConsumerState<SitterList> {
                     children: [
                       Expanded(
                         child: Text(
-                          "Filters",
+                          tr.filters,
                           style: TextStyle(
                             fontSize: 18.sp,
                             fontWeight: FontWeight.w600,
@@ -195,12 +196,12 @@ class _SitterListState extends ConsumerState<SitterList> {
                           service = animal = null;
                           maxPrice = minRating = null;
                         }),
-                        child: const Text("Clear"),
+                        child: Text(tr.clear),
                       ),
                     ],
                   ),
                 ),
-                formLabel("Service"),
+                formLabel(tr.service),
                 chipWrap([
                   for (var (value, label, _) in sitterServices)
                     selectChip(
@@ -211,7 +212,7 @@ class _SitterListState extends ConsumerState<SitterList> {
                       ),
                     ),
                 ]),
-                formLabel("Animal"),
+                formLabel(tr.animal),
                 chipWrap([
                   for (var (value, label) in animalTypes)
                     selectChip(
@@ -224,19 +225,19 @@ class _SitterListState extends ConsumerState<SitterList> {
                 ]),
                 formLabel(
                   service == null
-                      ? "Price (any service)"
-                      : "Price (${serviceLabel(service)})",
+                      ? tr.priceAnyService
+                      : tr.priceForService(serviceLabel(service)),
                 ),
                 chipWrap([
                   for (var p in _priceOptions)
                     selectChip(
-                      label: "Up to ${formatPrice(p)}",
+                      label: tr.upToPrice(formatPrice(p)),
                       selected: maxPrice == p,
                       onTap: () =>
                           setSheet(() => maxPrice = maxPrice == p ? null : p),
                     ),
                 ]),
-                formLabel("Rating"),
+                formLabel(tr.rating),
                 chipWrap([
                   for (var r in _ratingOptions)
                     selectChip(
@@ -253,7 +254,7 @@ class _SitterListState extends ConsumerState<SitterList> {
                   child: SizedBox(
                     width: double.infinity,
                     child: smallButton(
-                      label: "Show sitters",
+                      label: tr.showSitters,
                       filled: true,
                       onTap: () => Navigator.of(sheetContext).pop(true),
                     ),

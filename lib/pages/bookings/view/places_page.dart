@@ -15,6 +15,7 @@ import 'package:smart_pet_care/pages/bookings/provider/places_notifier.dart';
 import 'package:smart_pet_care/pages/bookings/provider/places_state.dart';
 import 'package:smart_pet_care/pages/bookings/view/widgets/booking_widgets.dart';
 import 'package:smart_pet_care/pages/reminders/view/widgets/reminder_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // vet clinics or pet hotels near me , on a map or as a list (TomTom data , OpenStreetMap map)
 // tap a place -> its Google search in the browser (phone , hours , reviews) ,
@@ -99,19 +100,19 @@ class _PlacesPageState extends ConsumerState<PlacesPage>
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.primaryBackground,
         title: Text(
-          _isVet ? "Did you book an appointment?" : "Did you book a stay?",
+          _isVet ? tr.didYouBookAppointment : tr.didYouBookStay,
         ),
         content: Text(
-          "At ${place.name}? Save the date and time here. We'll remind you and keep it in My Bookings.",
+          tr.saveBookingPrompt(place.name),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text("No"),
+            child: Text(tr.no),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text("Yes, save it"),
+            child: Text(tr.yesSaveIt),
           ),
         ],
       ),
@@ -130,15 +131,15 @@ class _PlacesPageState extends ConsumerState<PlacesPage>
 
     return Scaffold(
       backgroundColor: AppColors.primarySecondaryBackground,
-      appBar: buildAppBar(title: _isVet ? "Vet clinics" : "Pet hotels"),
+      appBar: buildAppBar(title: _isVet ? tr.vetClinics : tr.petHotels),
       body: SafeArea(
         child: Column(
           children: [
             SizedBox(height: 12.h),
             segmentedToggle(
-              options: const [
-                ("Map", Icons.map_outlined),
-                ("List", Icons.view_list_outlined),
+              options: [
+                (tr.map, Icons.map_outlined),
+                (tr.list, Icons.view_list_outlined),
               ],
               selected: state.showMap ? 0 : 1,
               onChange: (index) => notifier.showMap(index == 0),
@@ -147,7 +148,7 @@ class _PlacesPageState extends ConsumerState<PlacesPage>
             _filters(state, notifier),
             if (state.myLocation == null && !state.isLoading)
               _banner(
-                "Location is off, so this is around Kuala Lumpur. Drag the map and tap Search this area.",
+                tr.locationOffKL,
               ),
             SizedBox(height: 8.h),
             Expanded(
@@ -174,11 +175,11 @@ class _PlacesPageState extends ConsumerState<PlacesPage>
             onSelected: notifier.setRadius,
             itemBuilder: (context) => [
               for (var r in PlacesService.radii)
-                PopupMenuItem(value: r, child: Text("Within ${r ~/ 1000} km")),
+                PopupMenuItem(value: r, child: Text(tr.withinKm(r ~/ 1000))),
             ],
             child: IgnorePointer(
               child: selectChip(
-                label: "Within ${state.radius ~/ 1000} km",
+                label: tr.withinKm(state.radius ~/ 1000),
                 icon: Icons.near_me_outlined,
                 selected: true,
                 onTap: () {},
@@ -292,7 +293,7 @@ class _PlacesPageState extends ConsumerState<PlacesPage>
                         ),
                         SizedBox(width: 8.w),
                         Text(
-                          "Searching the map...",
+                          tr.searchingMap,
                           style: TextStyle(fontSize: 13.sp),
                         ),
                       ],
@@ -315,7 +316,7 @@ class _PlacesPageState extends ConsumerState<PlacesPage>
                           ),
                           SizedBox(width: 6.w),
                           Text(
-                            "Search this area",
+                            tr.searchThisArea,
                             style: TextStyle(
                               fontSize: 13.sp,
                               fontWeight: FontWeight.w600,
@@ -329,7 +330,7 @@ class _PlacesPageState extends ConsumerState<PlacesPage>
                 : state.errorMsg != null || places.isEmpty
                 ? _pill(
                     child: Text(
-                      state.errorMsg ?? "Nothing found here. Try a bigger distance or the list.",
+                      state.errorMsg ?? tr.nothingFoundHere,
                       style: TextStyle(fontSize: 12.sp),
                     ),
                   )
@@ -420,7 +421,7 @@ class _PlacesPageState extends ConsumerState<PlacesPage>
             CircularProgressIndicator(color: AppColors.primaryElement),
             SizedBox(height: 12.h),
             text14Normal(
-              text: "Searching the map... the first search of an area can take up to a minute.",
+              text: tr.searchingMapSlow,
             ),
           ],
         ),
@@ -430,8 +431,8 @@ class _PlacesPageState extends ConsumerState<PlacesPage>
     } else if (places.isEmpty) {
       content = emptyState(
         _isVet ? Icons.local_hospital_outlined : Icons.hotel_outlined,
-        "Nothing found nearby",
-        "Not every place may be listed. Try a bigger distance or Google Maps below.",
+        tr.nothingFoundNearby,
+        tr.notEveryPlaceListed,
       );
     } else {
       content = cardList([
@@ -460,7 +461,7 @@ class _PlacesPageState extends ConsumerState<PlacesPage>
     String what = _isVet ? "vet clinic" : "pet hotel";
     return Column(
       children: [
-        text14Normal(text: "Not on the list?"),
+        text14Normal(text: tr.notOnTheList),
         SizedBox(height: 8.h),
         buttonRow([
           smallButton(

@@ -11,6 +11,7 @@ import 'package:smart_pet_care/pages/chatbot/provider/chatbot_notifier.dart';
 import 'package:smart_pet_care/pages/chatbot/provider/chatbot_state.dart';
 import 'package:smart_pet_care/pages/chatbot/view/widgets/chatbot_widgets.dart';
 import 'package:smart_pet_care/pages/reminders/view/widgets/reminder_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // PetBot tab : AI pet care assistant
 class Chatbot extends ConsumerStatefulWidget {
@@ -75,11 +76,11 @@ class _ChatbotState extends ConsumerState<Chatbot> {
     return Scaffold(
       backgroundColor: AppColors.primarySecondaryBackground,
       appBar: buildAppBar(
-        title: "PetBot",
+        title: tr.tabPetBot,
         bold: true,
         actions: [
           IconButton(
-            tooltip: "New chat",
+            tooltip: tr.newChat,
             onPressed: state.isSending
                 ? null
                 : () {
@@ -89,7 +90,7 @@ class _ChatbotState extends ConsumerState<Chatbot> {
             icon: const Icon(Icons.add_comment_outlined),
           ),
           IconButton(
-            tooltip: "Chat history",
+            tooltip: tr.chatHistory,
             // wait for the answer , it belongs to the conversation open now
             onPressed: state.isSending ? null : _openHistory,
             icon: const Icon(Icons.history),
@@ -232,28 +233,28 @@ class _ChatHistoryState extends ConsumerState<ChatHistory> {
         .read(chatHistoryProvider.notifier)
         .rename(conversation, name);
     if (!mounted) return;
-    toastInfo(msg: error ?? "Conversation renamed");
+    toastInfo(msg: error ?? tr.conversationRenamed);
   }
 
   Future<void> _delete(ChatConversation conversation) async {
     bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text("Delete conversation?"),
+        title: Text(tr.deleteConversationTitle),
         content: Text(
-          "\"${conversation.title ?? "This conversation"}\" and all its messages will be deleted. This cannot be undone.",
+          tr.deleteBotConversationMsg(conversation.title ?? tr.thisConversation),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text("Cancel"),
+            child: Text(tr.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: TextButton.styleFrom(
               foregroundColor: AppColors.primaryElementError,
             ),
-            child: const Text("Delete"),
+            child: Text(tr.delete),
           ),
         ],
       ),
@@ -265,9 +266,9 @@ class _ChatHistoryState extends ConsumerState<ChatHistory> {
     if (ok) {
       // it may be the one open on the PetBot tab
       ref.read(chatbotProvider.notifier).conversationDeleted(conversation.id!);
-      toastInfo(msg: "Conversation deleted");
+      toastInfo(msg: tr.conversationDeleted);
     } else {
-      toastInfo(msg: "Could not delete. Please try again");
+      toastInfo(msg: tr.couldNotDelete);
     }
   }
 
@@ -277,7 +278,7 @@ class _ChatHistoryState extends ConsumerState<ChatHistory> {
 
     return Scaffold(
       backgroundColor: AppColors.primarySecondaryBackground,
-      appBar: buildAppBar(title: "Chat History"),
+      appBar: buildAppBar(title: tr.chatHistory),
       body: SafeArea(
         child: RefreshIndicator(
           color: AppColors.primaryElement,
@@ -311,7 +312,7 @@ class _ChatHistoryState extends ConsumerState<ChatHistory> {
             ),
             SizedBox(height: 8.h),
             Text(
-              "No conversations yet.\nAsk PetBot a question to start one.",
+              tr.noConversationsYet,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14.sp,
@@ -365,7 +366,7 @@ class _RenameDialogState extends State<_RenameDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text("Rename chat"),
+      title: Text(tr.renameChat),
       content: TextField(
         controller: _controller,
         autofocus: true,
@@ -373,18 +374,18 @@ class _RenameDialogState extends State<_RenameDialog> {
         textCapitalization: TextCapitalization.sentences,
         textInputAction: TextInputAction.done,
         onSubmitted: (_) => _save(),
-        decoration: const InputDecoration(hintText: "Chat name"),
+        decoration: InputDecoration(hintText: tr.chatName),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text("Cancel"),
+          child: Text(tr.cancel),
         ),
         ValueListenableBuilder<TextEditingValue>(
           valueListenable: _controller,
           builder: (context, value, child) => TextButton(
             onPressed: value.text.trim().isEmpty ? null : _save,
-            child: const Text("Save"),
+            child: Text(tr.save),
           ),
         ),
       ],

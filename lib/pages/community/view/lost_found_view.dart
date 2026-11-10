@@ -12,6 +12,7 @@ import 'package:smart_pet_care/common/widgets/popup_messages.dart';
 import 'package:smart_pet_care/pages/community/provider/lost_found_notifier.dart';
 import 'package:smart_pet_care/pages/community/view/widgets/community_widgets.dart';
 import 'package:smart_pet_care/pages/marketplace/view/widgets/marketplace_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // Community > Lost & Found : lost pets as a list or as pins on a map
 //   [+ Report lost] [Filter] | All  Dog  Cat ...
@@ -72,7 +73,7 @@ class _LostFoundViewState extends ConsumerState<LostFoundView> {
   Future<void> _retryLocation() async {
     bool ok = await _notifier.retryLocation();
     if (!ok) {
-      toastInfo(msg: "Couldn't get your location. Is location turned on?");
+      toastInfo(msg: tr.cannotGetLocation);
     }
   }
 
@@ -97,10 +98,10 @@ class _LostFoundViewState extends ConsumerState<LostFoundView> {
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
         children: [
-          marketChip(label: "Report lost", icon: Icons.add, onTap: _report),
+          marketChip(label: tr.reportLost, icon: Icons.add, onTap: _report),
           SizedBox(width: 8.w),
           marketChip(
-            label: "Filter",
+            label: tr.filter,
             icon: Icons.tune,
             selected: state.filter.sheetCount > 0,
             badge: state.filter.sheetCount,
@@ -124,11 +125,11 @@ class _LostFoundViewState extends ConsumerState<LostFoundView> {
     var f = state.filter;
     var parts = [
       if (!state.isLoading)
-        "${state.items.length}${state.hasMore ? '+' : ''} lost ${state.items.length == 1 ? 'pet' : 'pets'}",
+        tr.lostPetsCount(state.items.length, state.hasMore ? '+' : ''),
       if (f.withinKm != null && state.myLocation != null)
-        "within ${kmChoiceLabel(f.withinKm!)}",
+        tr.withinDistance(kmChoiceLabel(f.withinKm!)),
       if (f.lastSeenDays != null)
-        "seen in ${lastSeenChoiceLabel(f.lastSeenDays!)}",
+        tr.seenInPeriod(lastSeenChoiceLabel(f.lastSeenDays!)),
     ];
     return Padding(
       padding: EdgeInsets.fromLTRB(16.w, 0, 12.w, 6.h),
@@ -157,12 +158,12 @@ class _LostFoundViewState extends ConsumerState<LostFoundView> {
             segments: [
               ButtonSegment(
                 value: false,
-                tooltip: "List",
+                tooltip: tr.list,
                 icon: Icon(Icons.view_list_rounded, size: 18.sp),
               ),
               ButtonSegment(
                 value: true,
-                tooltip: "Map",
+                tooltip: tr.map,
                 icon: Icon(Icons.map_outlined, size: 18.sp),
               ),
             ],
@@ -195,11 +196,11 @@ class _LostFoundViewState extends ConsumerState<LostFoundView> {
           SizedBox(width: 8.w),
           Expanded(
             child: Text(
-              "Location is off, so distances aren't shown.",
+              tr.locationOffNoDistance,
               style: TextStyle(fontSize: 12.sp),
             ),
           ),
-          TextButton(onPressed: _retryLocation, child: const Text("Turn on")),
+          TextButton(onPressed: _retryLocation, child: Text(tr.turnOn)),
         ],
       ),
     );
@@ -224,9 +225,9 @@ class _LostFoundViewState extends ConsumerState<LostFoundView> {
         children: [
           marketEmptyState(
             icon: Icons.wifi_off_rounded,
-            title: "Couldn't load lost pets",
+            title: tr.cannotLoadLostPets,
             message: state.error,
-            actionText: "Try again",
+            actionText: tr.tryAgain,
             onAction: _notifier.refresh,
           ),
         ],
@@ -238,10 +239,10 @@ class _LostFoundViewState extends ConsumerState<LostFoundView> {
           marketEmptyState(
             icon: Icons.travel_explore,
             title: filtered
-                ? "No lost pets match your filters"
-                : "No lost pets right now",
-            message: filtered ? "Try another species or a wider distance." : "Good news! If your pet is missing, report it so neighbours can help.",
-            actionText: filtered ? "Clear filters" : "Report a lost pet",
+                ? tr.noLostPetsMatch
+                : tr.noLostPetsNow,
+            message: filtered ? tr.tryAnotherSpeciesDistance : tr.noLostPetsGoodNews,
+            actionText: filtered ? tr.clearFilters : tr.reportLostPet,
             onAction: filtered
                 ? () => _notifier.applyFilter(const LostFilter())
                 : _report,
@@ -383,8 +384,8 @@ class _LostFoundViewState extends ConsumerState<LostFoundView> {
             right: 40.w,
             child: _mapNote(
               state.filter.isEmpty
-                  ? "No lost pets right now"
-                  : "No lost pets match your filters",
+                  ? tr.noLostPetsNow
+                  : tr.noLostPetsMatch,
             ),
           ),
         Positioned(
@@ -392,7 +393,7 @@ class _LostFoundViewState extends ConsumerState<LostFoundView> {
           bottom: navBarSpace + (selected != null ? 140.h : 16.h),
           child: FloatingActionButton.small(
             heroTag: null,
-            tooltip: "My location",
+            tooltip: tr.myLocation,
             backgroundColor: AppColors.primaryBackground,
             onPressed: () {
               if (state.myLocation == null) {

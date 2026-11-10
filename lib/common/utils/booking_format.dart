@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/utils/date_format.dart';
 
@@ -15,11 +16,12 @@ String formatPrice(double? price) {
 }
 
 // My Bookings tabs
-const List<(String value, String label)> bookingTabs = [
-  ("upcoming", "Upcoming"),
-  ("pending", "Pending"),
-  ("completed", "Completed"),
-  ("cancelled", "Cancelled"),
+// getters , so the labels follow the app language
+List<(String value, String label)> get bookingTabs => [
+  ("upcoming", tr.bkTabUpcoming),
+  ("pending", tr.bkStatusPending),
+  ("completed", tr.completed),
+  ("cancelled", tr.bkStatusCancelled),
 ];
 
 // which tab a booking is shown under
@@ -39,10 +41,10 @@ String bookingTab(String? status) {
 }
 
 // type filter on My Bookings
-const List<(String value, String label, IconData icon)> bookingTypes = [
-  ("vet", "Vet", Icons.local_hospital_outlined),
-  ("sitter", "Sitter", Icons.person_outline),
-  ("hotel", "Hotel", Icons.hotel_outlined),
+List<(String value, String label, IconData icon)> get bookingTypes => [
+  ("vet", tr.bkTypeVet, Icons.local_hospital_outlined),
+  ("sitter", tr.bkTypeSitter, Icons.person_outline),
+  ("hotel", tr.bkTypeHotel, Icons.hotel_outlined),
 ];
 
 IconData bookingTypeIcon(String? type) {
@@ -56,24 +58,24 @@ String bookingTypeLabel(String? type) {
   for (var t in bookingTypes) {
     if (t.$1 == type) return t.$2;
   }
-  return "Booking";
+  return tr.bkTypeBooking;
 }
 
 // vet / hotel are booked by phone , so accepted reads "Booked"
 String bookingStatusLabel(String? status, {String? type}) {
   switch (status) {
     case "pending":
-      return "Pending";
+      return tr.bkStatusPending;
     case "accepted":
-      return type == "sitter" ? "Accepted" : "Booked";
+      return type == "sitter" ? tr.bkStatusAccepted : tr.bkStatusBooked;
     case "rejected":
-      return "Rejected";
+      return tr.bkStatusRejected;
     case "in_progress":
-      return "In progress";
+      return tr.bkStatusInProgress;
     case "completed":
-      return "Completed";
+      return tr.completed;
     case "cancelled":
-      return "Cancelled";
+      return tr.bkStatusCancelled;
     default:
       return status ?? "";
   }
@@ -111,12 +113,12 @@ IconData bookingStatusIcon(String? status) {
 }
 
 // sitter services
-const List<(String value, String label, IconData icon)> sitterServices = [
-  ("home_visit", "Home visit", Icons.home_outlined),
-  ("feeding", "Feeding", Icons.restaurant_outlined),
-  ("walking", "Walking", Icons.directions_walk),
-  ("overnight", "Overnight", Icons.nightlight_outlined),
-  ("sitter_place", "Sitter's place", Icons.cottage_outlined),
+List<(String value, String label, IconData icon)> get sitterServices => [
+  ("home_visit", tr.svcHomeVisit, Icons.home_outlined),
+  ("feeding", tr.typeFeeding, Icons.restaurant_outlined),
+  ("walking", tr.svcWalking, Icons.directions_walk),
+  ("overnight", tr.svcOvernight, Icons.nightlight_outlined),
+  ("sitter_place", tr.svcSitterPlace, Icons.cottage_outlined),
 ];
 
 String serviceLabel(String? service) {
@@ -134,15 +136,21 @@ IconData serviceIcon(String? service) {
 }
 
 // /hour , /night , /visit
-String unitLabel(String unit) => "/$unit";
+String unitLabel(String unit) => "/${switch (unit) {
+  "hour" => tr.unitHour,
+  "night" => tr.unitNight,
+  "visit" => tr.unitVisit,
+  "day" => tr.unitDay,
+  _ => unit,
+}}";
 
 // animal types for the sitter filter
-const List<(String value, String label)> animalTypes = [
-  ("dog", "Dogs"),
-  ("cat", "Cats"),
-  ("rabbit", "Rabbits"),
-  ("bird", "Birds"),
-  ("hamster", "Hamsters"),
+List<(String value, String label)> get animalTypes => [
+  ("dog", tr.animalDogs),
+  ("cat", tr.animalCats),
+  ("rabbit", tr.animalRabbits),
+  ("bird", tr.animalBirds),
+  ("hamster", tr.animalHamsters),
 ];
 
 String animalLabel(String animal) {
@@ -169,20 +177,20 @@ String bookingWhen(BookingItem booking) {
 // the name shown on a booking card : the place , the sitter , or the owner (sitter view)
 String bookingCounterpart(BookingItem booking) {
   if (booking.type != "sitter") return booking.place_name ?? "";
-  if (booking.isSitterView) return booking.owner_name ?? "Pet owner";
-  return booking.sitter_name ?? "Sitter";
+  if (booking.isSitterView) return booking.owner_name ?? tr.petOwner;
+  return booking.sitter_name ?? tr.bkTypeSitter;
 }
 
 // main line of a booking card
 String bookingTitle(BookingItem booking) {
   if (booking.type == "sitter") return serviceLabel(booking.service);
   if (booking.title != null && booking.title!.isNotEmpty) return booking.title!;
-  return booking.type == "vet" ? "Vet visit" : "Hotel stay";
+  return booking.type == "vet" ? tr.typeAppointment : tr.hotelStay;
 }
 
 // 4.7 ★ (12)
 String ratingText(double rating, int count) {
-  if (count == 0) return "New";
+  if (count == 0) return tr.ratingNew;
   return "${rating.toStringAsFixed(1)} ($count)";
 }
 

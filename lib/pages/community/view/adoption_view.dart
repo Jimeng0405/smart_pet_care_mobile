@@ -9,6 +9,7 @@ import 'package:smart_pet_care/common/widgets/popup_messages.dart';
 import 'package:smart_pet_care/pages/community/provider/adoption_notifier.dart';
 import 'package:smart_pet_care/pages/community/view/widgets/community_widgets.dart';
 import 'package:smart_pet_care/pages/marketplace/view/widgets/marketplace_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // Community > Adoption : animals that need a home , 2-column grid
 //   [+ Post animal] [Filter] | All  Dog  Cat ...
@@ -63,7 +64,7 @@ class _AdoptionViewState extends ConsumerState<AdoptionView> {
   Future<void> _retryLocation() async {
     bool ok = await _notifier.retryLocation();
     if (!ok) {
-      toastInfo(msg: "Couldn't get your location. Is location turned on?");
+      toastInfo(msg: tr.cannotGetLocation);
     }
   }
 
@@ -80,10 +81,10 @@ class _AdoptionViewState extends ConsumerState<AdoptionView> {
             scrollDirection: Axis.horizontal,
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
             children: [
-              marketChip(label: "Post animal", icon: Icons.add, onTap: _post),
+              marketChip(label: tr.postAnimal, icon: Icons.add, onTap: _post),
               SizedBox(width: 8.w),
               marketChip(
-                label: "Filter",
+                label: tr.filter,
                 icon: Icons.tune,
                 selected: state.filter.sheetCount > 0,
                 badge: state.filter.sheetCount,
@@ -119,13 +120,13 @@ class _AdoptionViewState extends ConsumerState<AdoptionView> {
                 SizedBox(width: 8.w),
                 Expanded(
                   child: Text(
-                    "Location is off, so distances aren't shown.",
+                    tr.locationOffNoDistance,
                     style: TextStyle(fontSize: 12.sp),
                   ),
                 ),
                 TextButton(
                   onPressed: _retryLocation,
-                  child: const Text("Turn on"),
+                  child: Text(tr.turnOn),
                 ),
               ],
             ),
@@ -165,9 +166,9 @@ class _AdoptionViewState extends ConsumerState<AdoptionView> {
           hasScrollBody: false,
           child: marketEmptyState(
             icon: Icons.wifi_off_rounded,
-            title: "Couldn't load animals",
+            title: tr.cannotLoadAnimals,
             message: state.error,
-            actionText: "Try again",
+            actionText: tr.tryAgain,
             onAction: _notifier.refresh,
           ),
         ),
@@ -181,12 +182,12 @@ class _AdoptionViewState extends ConsumerState<AdoptionView> {
           child: marketEmptyState(
             icon: Icons.volunteer_activism_outlined,
             title: filtered
-                ? "No animals match your filters"
-                : "No animals waiting for a home",
+                ? tr.noAnimalsMatch
+                : tr.noAnimalsWaiting,
             message: filtered
-                ? "Try another age, gender or a wider distance."
-                : "Found a stray that needs a home? Post it here.",
-            actionText: filtered ? "Clear filters" : "Post an animal",
+                ? tr.tryAnotherAgeGender
+                : tr.foundStrayPostHere,
+            actionText: filtered ? tr.clearFilters : tr.postAnAnimal,
             onAction: filtered
                 ? () => _notifier.applyFilter(const AdoptionFilter())
                 : _post,
@@ -196,9 +197,9 @@ class _AdoptionViewState extends ConsumerState<AdoptionView> {
     }
     var f = state.filter;
     var summary = [
-      "${state.items.length}${state.hasMore ? '+' : ''} ${state.items.length == 1 ? 'animal' : 'animals'} looking for a home",
+      tr.animalsLookingForHome(state.items.length, state.hasMore ? '+' : ''),
       if (f.withinKm != null && state.myLocation != null)
-        "within ${kmChoiceLabel(f.withinKm!)}",
+        tr.withinDistance(kmChoiceLabel(f.withinKm!)),
     ].join(" · ");
     return [
       SliverToBoxAdapter(

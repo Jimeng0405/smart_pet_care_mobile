@@ -10,6 +10,7 @@ import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/utils/community_format.dart';
 import 'package:smart_pet_care/common/widgets/popup_messages.dart';
 import 'package:smart_pet_care/pages/marketplace/view/widgets/marketplace_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // shared by the Community pages (Lost & Found , Stray Adoption)
 
@@ -132,7 +133,7 @@ List<Widget> speciesChips({
 }) {
   return [
     marketChip(
-      label: "All",
+      label: tr.all,
       selected: selected == null,
       onTap: () => onSelect(null),
     ),
@@ -333,8 +334,8 @@ class LostPostTile extends StatelessWidget {
                       left: 6.w,
                       top: 6.w,
                       child: post.isReunited
-                          ? communityBadge("REUNITED", color: reunitedColor)
-                          : communityBadge("LOST", color: lostColor),
+                          ? communityBadge(tr.badgeReunited, color: reunitedColor)
+                          : communityBadge(tr.badgeLost, color: lostColor),
                     ),
                   ],
                 ),
@@ -383,7 +384,7 @@ class LostPostTile extends StatelessWidget {
                     Icons.location_on_outlined,
                     post.lastSeenPlace?.isNotEmpty == true
                         ? post.lastSeenPlace!
-                        : "Pinned on the map",
+                        : tr.pinnedOnMap,
                   ),
                   SizedBox(height: 3.h),
                   iconLine(Icons.schedule, lastSeenText(post.lastSeenAt)),
@@ -432,7 +433,7 @@ class AdoptionCard extends StatelessWidget {
                     Positioned(
                       left: 6.w,
                       top: 6.w,
-                      child: communityBadge("ADOPTED", color: adoptedColor),
+                      child: communityBadge(tr.badgeAdopted, color: adoptedColor),
                     ),
                   if (animal.distanceKm != null)
                     Positioned(
@@ -558,7 +559,7 @@ class _ChoiceGroup<T> extends StatelessWidget {
           spacing: 8.w,
           runSpacing: 8.h,
           children: [
-            chip("Any", selected == null, () => onChanged(null)),
+            chip(tr.any, selected == null, () => onChanged(null)),
             for (var v in values)
               chip(label(v), selected == v, () => onChanged(v)),
           ],
@@ -589,7 +590,7 @@ Widget _sheetFrame({
               style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w700),
             ),
             const Spacer(),
-            TextButton(onPressed: onReset, child: const Text("Reset")),
+            TextButton(onPressed: onReset, child: Text(tr.reset)),
           ],
         ),
         SizedBox(height: 8.h),
@@ -605,7 +606,7 @@ Widget _sheetFrame({
                 borderRadius: BorderRadius.circular(12.r),
               ),
             ),
-            child: const Text("Show results"),
+            child: Text(tr.showResults),
           ),
         ),
       ],
@@ -626,27 +627,27 @@ Future<LostFilter?> showLostFilterSheet(
         var f = current;
         return _sheetFrame(
           context: context,
-          title: "Filters",
+          title: tr.filters,
           onReset: () =>
               Navigator.of(context).pop(LostFilter(species: current.species)),
           onApply: () => Navigator.of(context).pop(f),
           children: [
             _ChoiceGroup<double>(
-              title: "Distance from me",
+              title: tr.distanceFromMe,
               values: distanceChoices,
               selected: f.withinKm,
               label: kmChoiceLabel,
               enabled: hasLocation,
               note: hasLocation
                   ? null
-                  : "Turn on location to filter by distance",
+                  : tr.turnOnLocationToFilter,
               onChanged: (v) => setState(
                 () =>
                     current = f.copyWith(withinKm: v, clearWithinKm: v == null),
               ),
             ),
             _ChoiceGroup<int>(
-              title: "Last seen within",
+              title: tr.lastSeenWithin,
               values: lastSeenChoices,
               selected: f.lastSeenDays,
               label: lastSeenChoiceLabel,
@@ -677,14 +678,14 @@ Future<AdoptionFilter?> showAdoptionFilterSheet(
         var f = current;
         return _sheetFrame(
           context: context,
-          title: "Filters",
+          title: tr.filters,
           onReset: () =>
               Navigator.of(context)
                   .pop(AdoptionFilter(species: current.species)),
           onApply: () => Navigator.of(context).pop(f),
           children: [
             _ChoiceGroup<String>(
-              title: "Age (estimated)",
+              title: tr.ageEstimated,
               values: adoptionAgeGroups,
               selected: f.age,
               label: ageGroupLabel,
@@ -693,7 +694,7 @@ Future<AdoptionFilter?> showAdoptionFilterSheet(
               ),
             ),
             _ChoiceGroup<String>(
-              title: "Gender",
+              title: tr.gender,
               values: const ["male", "female"],
               selected: f.gender,
               label: communityGenderLabel,
@@ -702,14 +703,14 @@ Future<AdoptionFilter?> showAdoptionFilterSheet(
               ),
             ),
             _ChoiceGroup<double>(
-              title: "Distance from me",
+              title: tr.distanceFromMe,
               values: distanceChoices,
               selected: f.withinKm,
               label: kmChoiceLabel,
               enabled: hasLocation,
               note: hasLocation
                   ? null
-                  : "Turn on location to filter by distance",
+                  : tr.turnOnLocationToFilter,
               onChanged: (v) => setState(
                 () =>
                     current = f.copyWith(withinKm: v, clearWithinKm: v == null),
@@ -748,12 +749,12 @@ Future<List<FormPhoto>> pickFormPhotos(
       children: [
         ListTile(
           leading: const Icon(Icons.photo_library_outlined),
-          title: const Text("Choose from gallery"),
+          title: Text(tr.chooseFromGallery),
           onTap: () => Navigator.of(context).pop(ImageSource.gallery),
         ),
         ListTile(
           leading: const Icon(Icons.photo_camera_outlined),
-          title: const Text("Take a photo"),
+          title: Text(tr.takePhoto),
           onTap: () => Navigator.of(context).pop(ImageSource.camera),
         ),
         SizedBox(height: 8.h),
@@ -781,12 +782,12 @@ Future<List<FormPhoto>> pickFormPhotos(
       );
     }
     if (picked.length > remaining) {
-      toastInfo(msg: "Only the first $remaining photos were added");
+      toastInfo(msg: tr.onlyFirstPhotosAdded(remaining));
     }
     return picked.take(remaining).map((f) => FormPhoto.local(f.path)).toList();
   } catch (e) {
     debugPrint("pick photos failed: $e");
-    toastInfo(msg: "Couldn't open photos. Please allow access in Settings.");
+    toastInfo(msg: tr.cannotOpenPhotos);
     return [];
   }
 }
@@ -846,7 +847,7 @@ class FormPhotoGrid extends StatelessWidget {
                             color: Colors.black54,
                             padding: EdgeInsets.symmetric(vertical: 2.h),
                             child: Text(
-                              "Cover",
+                              tr.cover,
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: Colors.white,
@@ -899,7 +900,7 @@ class FormPhotoGrid extends StatelessWidget {
                   ),
                   SizedBox(height: 2.h),
                   Text(
-                    "Add",
+                    tr.addShort,
                     style: TextStyle(
                       color: AppColors.primaryElement,
                       fontSize: 12.sp,
@@ -1095,7 +1096,7 @@ class _PhotoHeaderState extends State<PhotoHeader> {
       automaticallyImplyLeading: false,
       leading: photoCircleButton(
         child: IconButton(
-          tooltip: "Back",
+          tooltip: tr.back,
           onPressed: () => Navigator.of(context).maybePop(),
           icon: Icon(Icons.arrow_back, color: Colors.white, size: 21.sp),
         ),
@@ -1204,13 +1205,13 @@ Widget detailPlaceholder({
         ? marketEmptyState(
             icon: Icons.search_off_rounded,
             title: notFoundTitle,
-            message: "It may have been removed.",
+            message: tr.mayHaveBeenRemoved,
           )
         : marketEmptyState(
             icon: Icons.wifi_off_rounded,
-            title: "Couldn't load this page",
+            title: tr.cannotLoadPage,
             message: error,
-            actionText: "Try again",
+            actionText: tr.tryAgain,
             onAction: onRetry,
           ),
   );
@@ -1381,8 +1382,8 @@ Widget posterRow(CommunityUser user, {required bool isMe, String? subtitle}) {
 }
 
 // a paragraph under a section title , "Not provided." when empty
-Widget bodyText(String? text, {String empty = "Not provided."}) => Text(
-  (text == null || text.trim().isEmpty) ? empty : text,
+Widget bodyText(String? text, {String? empty}) => Text(
+  (text == null || text.trim().isEmpty) ? (empty ?? tr.notProvided) : text,
   style: TextStyle(
     fontSize: 14.sp,
     height: 1.45,

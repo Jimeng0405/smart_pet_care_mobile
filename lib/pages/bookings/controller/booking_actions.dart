@@ -11,6 +11,7 @@ import 'package:smart_pet_care/main.dart';
 import 'package:smart_pet_care/pages/bookings/repo/bookings_repo.dart';
 import 'package:smart_pet_care/pages/bookings/view/widgets/booking_widgets.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // arguments of SAVE_VISIT
 class PlaceArgs {
@@ -36,12 +37,12 @@ class BookingActions {
   // owner : cancel with an optional reason
   static Future<BookingItem?> cancel(BookingItem booking) async {
     var reason = await _askText(
-      title: "Cancel this booking?",
+      title: tr.cancelBookingTitle,
       message: booking.type == "sitter"
-          ? "The sitter will be told. This can't be undone."
-          : "Its reminder will be removed too. Remember to also call ${booking.place_name ?? "them"} to cancel.",
-      hint: "Reason (optional)",
-      confirm: "Cancel booking",
+          ? tr.cancelSitterMsg
+          : tr.cancelPlaceMsg(booking.place_name ?? tr.them),
+      hint: tr.reasonOptional,
+      confirm: tr.cancelBooking,
       danger: true,
     );
     if (reason == null) return null;
@@ -50,6 +51,7 @@ class BookingActions {
         booking.id!,
         reason: reason.isEmpty ? null : reason,
       ),
+      success: tr.bookingCancelled,
       done: (_) => ReminderNotifications.sync(),
     );
   }
@@ -62,18 +64,18 @@ class BookingActions {
     String? note;
     if (action == "reject") {
       note = await _askText(
-        title: "Reject this request?",
-        message: "The owner will be told.",
-        hint: "Reason (optional)",
-        confirm: "Reject",
+        title: tr.rejectRequestTitle,
+        message: tr.ownerWillBeTold,
+        hint: tr.reasonOptional,
+        confirm: tr.reject,
         danger: true,
       );
       if (note == null) return null;
     } else if (action == "complete") {
       bool ok = await _confirm(
-        title: "Mark as completed?",
-        message: "The owner can then rate and review you.",
-        confirm: "Complete",
+        title: tr.markCompletedTitle,
+        message: tr.ownerCanReview,
+        confirm: tr.complete,
       );
       if (!ok) return null;
     }
@@ -83,6 +85,12 @@ class BookingActions {
         action,
         note: note == null || note.isEmpty ? null : note,
       ),
+      success: switch (action) {
+        "accept" => tr.bookingAccepted,
+        "reject" => tr.bookingRejected,
+        "complete" => tr.bookingCompleted,
+        _ => tr.done,
+      },
     );
   }
 
@@ -113,7 +121,7 @@ class BookingActions {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  "Rate ${booking.sitter_name ?? "your sitter"}",
+                  tr.rateSitterTitle(booking.sitter_name ?? tr.yourSitter),
                   style: TextStyle(
                     fontSize: 18.sp,
                     fontWeight: FontWeight.w600,
@@ -134,7 +142,7 @@ class BookingActions {
                   maxLength: 1000,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: InputDecoration(
-                    hintText: "How did it go? (optional)",
+                    hintText: tr.howDidItGo,
                     counterText: "",
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(15.r),
@@ -145,7 +153,7 @@ class BookingActions {
                 SizedBox(
                   width: double.infinity,
                   child: smallButton(
-                    label: "Submit review",
+                    label: tr.submitReview,
                     filled: true,
                     onTap: () => Navigator.of(sheetContext).pop(true),
                   ),
@@ -162,6 +170,7 @@ class BookingActions {
     return _run(
       () =>
           BookingsRepo.review(booking.id!, rating, text.isEmpty ? null : text),
+      success: tr.reviewSubmitted,
     );
   }
 
@@ -170,17 +179,17 @@ class BookingActions {
     bool iAmSitter = booking.isSitterView;
     String? otherUid = iAmSitter ? booking.owner_uid : booking.sitter_uid;
     if (otherUid == null || ChatService.myUid == null) {
-      toastInfo(msg: "Chat isn't available for this booking");
+      toastInfo(msg: tr.chatUnavailableBooking);
       return;
     }
     String chatId = ChatService.openDirectChat(
       otherUid: otherUid,
       otherName:
           (iAmSitter ? booking.owner_name : booking.sitter_name) ??
-          (iAmSitter ? "Pet owner" : "Sitter"),
+          (iAmSitter ? tr.petOwner : tr.bkTypeSitter),
       otherAvatar: iAmSitter ? booking.owner_avatar : booking.sitter_avatar,
       onError: (_) =>
-          toastInfo(msg: "Couldn't open the chat. Please try again"),
+          toastInfo(msg: tr.cannotOpenChatRetry),
     );
     await navKey.currentState?.pushNamed(
       AppRoutesNames.CHAT_ROOM,
@@ -191,12 +200,12 @@ class BookingActions {
   // the phone app with the number filled in
   static Future<bool> call(String? phone) async {
     if (phone == null || phone.trim().isEmpty) {
-      toastInfo(msg: "No phone number");
+      toastInfo(msg: tr.noPhoneNumber);
       return false;
     }
     var number = phone.replaceAll(RegExp(r'[^0-9+]'), '');
     bool ok = await launchUrl(Uri(scheme: 'tel', path: number));
-    if (!ok) toastInfo(msg: "Could not open the phone app");
+    if (!ok) toastInfo(msg: tr.cannotOpenPhone);
     return ok;
   }
 
@@ -215,7 +224,7 @@ class BookingActions {
       'destination': '$lat,$lng',
     });
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-      toastInfo(msg: "Could not open maps");
+      toastInfo(msg: tr.cannotOpenMapsApp);
     }
   }
 
@@ -229,7 +238,7 @@ class BookingActions {
     if (lat != null && lng != null) params['query'] = '$query near $lat,$lng';
     var uri = Uri.https('www.google.com', '/maps/search/', params);
     bool ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!ok) toastInfo(msg: "Could not open maps");
+    if (!ok) toastInfo(msg: tr.cannotOpenMapsApp);
     return ok;
   }
 
@@ -239,19 +248,20 @@ class BookingActions {
     var query = [name, address].whereType<String>().join(" ");
     var uri = Uri.https('www.google.com', '/search', {'q': query});
     bool ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!ok) toastInfo(msg: "Could not open the browser");
+    if (!ok) toastInfo(msg: tr.cannotOpenBrowser);
     return ok;
   }
 
   // call , toast the server's message , return the booking
   static Future<BookingItem?> _run(
     Future<BookingResponseEntity> Function() request, {
+    required String success,
     void Function(BookingItem booking)? done,
   }) async {
     try {
       var result = await request();
       if (result.data == null) throw Exception(result.msg);
-      toastInfo(msg: result.msg ?? "Done");
+      toastInfo(msg: success);
       done?.call(result.data!);
       return result.data;
     } catch (e) {
@@ -262,9 +272,9 @@ class BookingActions {
 
   static String errorMessage(Object e) {
     if (e is DioException && e.response?.data is Map) {
-      return e.response?.data["msg"] ?? "Something went wrong";
+      return e.response?.data["msg"] ?? tr.somethingWentWrong;
     }
-    return "Could not connect to the server. Please try again";
+    return tr.cannotConnect;
   }
 
   static Future<bool> _confirm({
@@ -283,7 +293,7 @@ class BookingActions {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text("Not now"),
+            child: Text(tr.notNow),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -330,7 +340,7 @@ class BookingActions {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text("Back"),
+            child: Text(tr.back),
           ),
           TextButton(
             onPressed: () =>

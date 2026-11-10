@@ -9,6 +9,7 @@ import 'package:smart_pet_care/pages/community/provider/community_segment_notifi
 import 'package:smart_pet_care/pages/community/provider/lost_found_notifier.dart';
 import 'package:smart_pet_care/pages/community/view/adoption_view.dart';
 import 'package:smart_pet_care/pages/community/view/lost_found_view.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // Community tab :
 //            Community (centered)               My posts
@@ -30,11 +31,11 @@ class Community extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.primaryBackground,
       appBar: buildAppBar(
-        title: "Community",
+        title: tr.community,
         bold: true,
         actions: [
           IconButton(
-            tooltip: "My posts",
+            tooltip: tr.myPosts,
             onPressed: () => _myPosts(context, ref),
             icon: const Icon(Icons.article_outlined),
           ),
@@ -50,16 +51,16 @@ class Community extends ConsumerWidget {
                 width: double.infinity,
                 child: SegmentedButton<CommunitySegment>(
                   showSelectedIcon: false,
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: CommunitySegment.lostFound,
-                      label: Text("Lost & Found"),
-                      icon: Icon(Icons.travel_explore),
+                      label: Text(tr.lostAndFound),
+                      icon: const Icon(Icons.travel_explore),
                     ),
                     ButtonSegment(
                       value: CommunitySegment.adoption,
-                      label: Text("Adoption"),
-                      icon: Icon(Icons.volunteer_activism_outlined),
+                      label: Text(tr.adoption),
+                      icon: const Icon(Icons.volunteer_activism_outlined),
                     ),
                   ],
                   selected: {segment},

@@ -15,6 +15,8 @@ import 'package:smart_pet_care/pages/bookings/controller/booking_actions.dart';
 import 'package:smart_pet_care/pages/bookings/repo/bookings_repo.dart';
 import 'package:smart_pet_care/pages/bookings/view/widgets/booking_widgets.dart';
 import 'package:smart_pet_care/pages/reminders/view/widgets/reminder_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
+import 'package:smart_pet_care/common/utils/community_format.dart';
 
 // book a sitter : service , start / end , pets , special instructions , emergency contact
 // sent as pending , the sitter accepts or rejects
@@ -121,14 +123,14 @@ class _SitterBookingFormState extends State<SitterBookingForm> {
   }
 
   String? _validate() {
-    if (_service == null) return "Choose a service";
-    if (_petIds.isEmpty) return "Choose at least one pet";
+    if (_service == null) return tr.chooseService;
+    if (_petIds.isEmpty) return tr.chooseOnePet;
     if (_start.isBefore(DateTime.now())) {
-      return "Pick a start time in the future";
+      return tr.pickStartFuture;
     }
-    if (!_end.isAfter(_start)) return "The end must be after the start";
+    if (!_end.isAfter(_start)) return tr.endAfterStart;
     if (_end.difference(_start).inDays > 60) {
-      return "A booking can be at most 60 days";
+      return tr.bookingMax60Days;
     }
     return null;
   }
@@ -154,7 +156,7 @@ class _SitterBookingFormState extends State<SitterBookingForm> {
         "emergency_contact": optional(_emergency),
       });
       if (result.data == null) throw Exception(result.msg);
-      toastInfo(msg: result.msg ?? "Booking request sent");
+      toastInfo(msg: tr.bookingRequestSent);
       navKey.currentState?.popUntil((route) => route.isFirst);
       navKey.currentState?.pushNamed(
         AppRoutesNames.BOOKING_DETAIL,
@@ -170,7 +172,7 @@ class _SitterBookingFormState extends State<SitterBookingForm> {
   Widget build(BuildContext context) {
     var sitter = _sitter;
     if (sitter == null) {
-      return Scaffold(appBar: buildAppBar(title: "Book a sitter"));
+      return Scaffold(appBar: buildAppBar(title: tr.bookASitter));
     }
     var service = _selected;
     int units = service == null ? 0 : serviceUnits(service.unit, _start, _end);
@@ -180,13 +182,13 @@ class _SitterBookingFormState extends State<SitterBookingForm> {
       child: Scaffold(
         backgroundColor: AppColors.primarySecondaryBackground,
         appBar: buildAppBar(
-          title: "Book ${sitter.name?.split(" ").first ?? "sitter"}",
+          title: tr.bookName(sitter.name?.split(" ").first ?? tr.sitterLower),
         ),
         body: SafeArea(
           child: ListView(
             padding: EdgeInsets.only(bottom: 40.h),
             children: [
-              formLabel("Service"),
+              formLabel(tr.service),
               chipWrap([
                 for (var s in sitter.services)
                   selectChip(
@@ -200,22 +202,22 @@ class _SitterBookingFormState extends State<SitterBookingForm> {
                     }),
                   ),
               ]),
-              formLabel("For which pets?"),
+              formLabel(tr.forWhichPets),
               _petChips(sitter),
               ..._timeSection(),
-              formLabel("Special instructions (optional)"),
+              formLabel(tr.specialInstructionsOptional),
               formTextField(
                 controller: _notes,
-                hintText: "Feeding amounts, habits, where the leash is...",
+                hintText: tr.specialInstructionsHint,
                 maxLines: 4,
                 maxLength: 1000,
                 onChanged: (_) {},
               ),
-              formLabel("Emergency contact (optional)"),
+              formLabel(tr.emergencyContactOptional),
               formTextField(
                 controller: _emergency,
                 icon: Icons.contact_phone_outlined,
-                hintText: "Name and phone, e.g. Ali 012-345 6789",
+                hintText: tr.emergencyContactHint,
                 maxLength: 100,
                 onChanged: (_) {},
               ),
@@ -243,7 +245,7 @@ class _SitterBookingFormState extends State<SitterBookingForm> {
                     ),
                     SizedBox(height: 4.h),
                     Text(
-                      "Pay the sitter directly. The sitter confirms the request first.",
+                      tr.paySitterDirectly,
                       style: TextStyle(
                         fontSize: 12.sp,
                         color: AppColors.primaryThirdElementText,
@@ -254,7 +256,7 @@ class _SitterBookingFormState extends State<SitterBookingForm> {
               SizedBox(height: 20.h),
               Center(
                 child: appButton(
-                  buttonName: "Send booking request",
+                  buttonName: tr.sendBookingRequest,
                   func: _saving ? null : _submit,
                 ),
               ),
@@ -275,7 +277,7 @@ class _SitterBookingFormState extends State<SitterBookingForm> {
     if (_pets.isEmpty) {
       return Padding(
         padding: EdgeInsets.symmetric(horizontal: 20.w),
-        child: text14Normal(text: "Add a pet first."),
+        child: text14Normal(text: tr.addPetFirstShort),
       );
     }
     var notTaken = _pets.where((p) => !_takes(p)).toList();
@@ -297,8 +299,11 @@ class _SitterBookingFormState extends State<SitterBookingForm> {
           Padding(
             padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 0),
             child: Text(
-              "${sitter.name?.split(" ").first ?? "This sitter"} doesn't take care of "
-              "${notTaken.map((p) => p.name).join(", ")} (${notTaken.map((p) => (p.species ?? "").toLowerCase()).toSet().join(", ")}).",
+              tr.sitterDoesntTakeCare(
+                sitter.name?.split(" ").first ?? tr.thisSitter,
+                notTaken.map((p) => p.name).join(", "),
+                notTaken.map((p) => communitySpeciesLabel(p.species)).toSet().join(", "),
+              ),
               style: TextStyle(
                 fontSize: 12.sp,
                 color: AppColors.primaryThirdElementText,
@@ -375,9 +380,9 @@ class _SitterBookingFormState extends State<SitterBookingForm> {
     }
 
     return [
-      formLabel("Starts"),
+      formLabel(tr.starts),
       row(
-        "Starts",
+        tr.starts,
         _start,
         (v) => setState(() {
           var length = _end.difference(_start);
@@ -388,13 +393,13 @@ class _SitterBookingFormState extends State<SitterBookingForm> {
           );
         }),
       ),
-      formLabel("Ends"),
-      row("Ends", _end, (v) => setState(() => _end = v)),
+      formLabel(tr.ends),
+      row(tr.ends, _end, (v) => setState(() => _end = v)),
       if (_selected?.unit == "visit")
         Padding(
           padding: EdgeInsets.fromLTRB(20.w, 6.h, 20.w, 0),
           child: text14Normal(
-            text: "One visit a day at the start time, until the end date.",
+            text: tr.oneVisitADay,
           ),
         ),
     ];

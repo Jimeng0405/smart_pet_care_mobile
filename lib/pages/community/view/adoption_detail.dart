@@ -10,6 +10,7 @@ import 'package:smart_pet_care/pages/community/repo/community_repo.dart';
 import 'package:smart_pet_care/pages/community/view/widgets/community_actions.dart';
 import 'package:smart_pet_care/pages/community/view/widgets/community_widgets.dart';
 import 'package:smart_pet_care/pages/marketplace/view/widgets/listing_actions.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // one animal up for adoption : photos , name , age , health , temperament , care needs , area , and
 //   others -> Apply to adopt (records the application + opens the chat)
@@ -48,7 +49,7 @@ class _AdoptionDetailPageState extends ConsumerState<AdoptionDetailPage> {
     if (_id == null) {
       setState(() {
         _notFound = true;
-        _error = "Post not found";
+        _error = tr.postNotFound;
       });
       return;
     }
@@ -148,7 +149,7 @@ class _AdoptionDetailPageState extends ConsumerState<AdoptionDetailPage> {
       return detailPlaceholder(
         error: _error,
         notFound: _notFound,
-        notFoundTitle: "Post not found",
+        notFoundTitle: tr.postNotFound,
         onRetry: _load,
       );
     }
@@ -166,9 +167,9 @@ class _AdoptionDetailPageState extends ConsumerState<AdoptionDetailPage> {
                 if (a.isMine && !a.isAdopted)
                   photoMenuButton(
                     items: {
-                      "edit": "Edit listing",
-                      "adopted": "Mark as adopted",
-                      "delete": "Delete",
+                      "edit": tr.editListing,
+                      "adopted": tr.markAsAdopted,
+                      "delete": tr.delete,
                     },
                     onSelected: (v) {
                       if (v == "edit") _edit();
@@ -191,8 +192,8 @@ class _AdoptionDetailPageState extends ConsumerState<AdoptionDetailPage> {
       return statusBanner(
         icon: Icons.favorite,
         color: adoptedColor,
-        title: "ADOPTED",
-        text: "${a.name} has found a home. Thank you for helping!",
+        title: tr.badgeAdopted,
+        text: tr.adoptedFoundHomeThanks(a.name),
       );
     }
     switch (a.myApplication) {
@@ -200,32 +201,30 @@ class _AdoptionDetailPageState extends ConsumerState<AdoptionDetailPage> {
         return statusBanner(
           icon: Icons.celebration_outlined,
           color: adoptedColor,
-          title: "YOU'RE ADOPTING ${a.name.toUpperCase()}",
-          text:
-              "${a.poster?.name ?? "The poster"} approved you. Enjoy your new friend!",
+          title: tr.youreAdopting(a.name.toUpperCase()),
+          text: tr.posterApprovedYou(a.poster?.name ?? tr.thePoster),
         );
       case "declined":
         return statusBanner(
           icon: Icons.info_outline,
           color: AppColors.primarySecondaryElementText,
-          title: "ADOPTED BY SOMEONE ELSE",
-          text: "Thank you for applying. Other animals still need a home!",
+          title: tr.adoptedBySomeoneElse,
+          text: tr.declinedThanks,
         );
       case "pending":
         return statusBanner(
           icon: Icons.hourglass_top_rounded,
           color: AppColors.primaryElement,
-          title: "APPLICATION SENT",
-          text:
-              "Chat with ${a.poster?.name ?? "the poster"} to introduce yourself and arrange a visit.",
+          title: tr.applicationSentBanner,
+          text: tr.chatPosterToArrange(a.poster?.name ?? tr.thePosterLower),
         );
     }
     if (a.isAdopted) {
       return statusBanner(
         icon: Icons.favorite,
         color: adoptedColor,
-        title: "ADOPTED",
-        text: "${a.name} has already found a home.",
+        title: tr.badgeAdopted,
+        text: tr.alreadyFoundHome(a.name),
       );
     }
     return null;
@@ -282,20 +281,20 @@ class _AdoptionDetailPageState extends ConsumerState<AdoptionDetailPage> {
           ),
           SizedBox(height: 4.h),
           Text(
-            "Age is an estimate.",
+            tr.ageIsEstimate,
             style: TextStyle(
               fontSize: 11.sp,
               color: AppColors.primarySecondaryElementText,
             ),
           ),
           sectionDivider(),
-          sectionTitle("Health"),
+          sectionTitle(tr.health),
           Wrap(
             spacing: 8.w,
             runSpacing: 6.h,
             children: [
-              _yesNo("Vaccinated", a.vaccinated),
-              _yesNo("Neutered / spayed", a.neutered),
+              _yesNo(tr.vaccinated, a.vaccinated),
+              _yesNo(tr.neutered, a.neutered),
             ],
           ),
           if (a.healthNotes != null && a.healthNotes!.isNotEmpty) ...[
@@ -303,7 +302,7 @@ class _AdoptionDetailPageState extends ConsumerState<AdoptionDetailPage> {
             bodyText(a.healthNotes),
           ],
           sectionDivider(),
-          sectionTitle("Temperament"),
+          sectionTitle(tr.temperament),
           a.temperament.isEmpty
               ? bodyText(null)
               : Wrap(
@@ -319,15 +318,15 @@ class _AdoptionDetailPageState extends ConsumerState<AdoptionDetailPage> {
                   ],
                 ),
           sectionDivider(),
-          sectionTitle("Care needs"),
+          sectionTitle(tr.careNeeds),
           bodyText(a.careNeeds),
           sectionDivider(),
-          sectionTitle("Location"),
+          sectionTitle(tr.location),
           iconLine(
             Icons.location_on_outlined,
             a.distanceKm == null
                 ? a.areaLabel
-                : "${a.areaLabel} · ${distanceText(a.distanceKm!)} away",
+                : tr.distanceAway(a.areaLabel, distanceText(a.distanceKm!)),
             size: 14,
             color: AppColors.primaryText,
             maxLines: 2,
@@ -341,14 +340,14 @@ class _AdoptionDetailPageState extends ConsumerState<AdoptionDetailPage> {
           ),
           SizedBox(height: 4.h),
           Text(
-            "The exact spot is shared in the chat.",
+            tr.exactSpotInChat,
             style: TextStyle(
               fontSize: 12.sp,
               color: AppColors.primarySecondaryElementText,
             ),
           ),
           sectionDivider(),
-          sectionTitle("Posted by"),
+          sectionTitle(tr.postedBy),
           if (a.poster != null) posterRow(a.poster!, isMe: a.isMine),
           if (a.isMine) ..._applicants(a),
         ],
@@ -358,7 +357,7 @@ class _AdoptionDetailPageState extends ConsumerState<AdoptionDetailPage> {
 
   Widget _yesNo(String label, bool yes) => infoTag(
     yes ? Icons.check_circle_outline : Icons.cancel_outlined,
-    "$label: ${yes ? 'Yes' : 'No'}",
+    tr.yesNoLabel(label, yes ? tr.yes : tr.no),
     color: yes ? reunitedColor : AppColors.primarySecondaryElementText,
   );
 
@@ -366,7 +365,7 @@ class _AdoptionDetailPageState extends ConsumerState<AdoptionDetailPage> {
     var list = _applications;
     return [
       sectionDivider(),
-      sectionTitle(list == null ? "Applicants" : "Applicants (${list.length})"),
+      sectionTitle(list == null ? tr.applicants : tr.applicantsWithCount(list.length)),
       if (list == null)
         Padding(
           padding: EdgeInsets.all(12.w),
@@ -380,7 +379,7 @@ class _AdoptionDetailPageState extends ConsumerState<AdoptionDetailPage> {
       else if (list.isEmpty)
         bodyText(
           null,
-          empty: "No one has applied yet. People who apply will chat with you.",
+          empty: tr.noOneAppliedYet,
         )
       else
         for (var app in list)
@@ -392,12 +391,12 @@ class _AdoptionDetailPageState extends ConsumerState<AdoptionDetailPage> {
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             subtitle: Text(switch (app.status) {
-              "approved" => "Approved · adopting ${a.name}",
-              "declined" => "Declined",
-              _ => "Waiting for your reply",
+              "approved" => tr.approvedAdopting(a.name),
+              "declined" => tr.declined,
+              _ => tr.waitingForReply,
             }),
             trailing: IconButton(
-              tooltip: "Chat",
+              tooltip: tr.chat,
               onPressed: () => _chatWith(app),
               icon: Icon(
                 Icons.chat_bubble_outline,
@@ -415,17 +414,17 @@ class _AdoptionDetailPageState extends ConsumerState<AdoptionDetailPage> {
         a.isAdopted
             ? [
                 secondaryButton(
-                  "Delete listing",
+                  tr.deleteListing,
                   Icons.delete_outline,
                   _delete,
                   color: AppColors.primaryElementError,
                 ),
               ]
             : [
-                secondaryButton("Edit", Icons.edit_outlined, _edit),
+                secondaryButton(tr.edit, Icons.edit_outlined, _edit),
                 SizedBox(width: 10.w),
                 primaryButton(
-                  "Adopted",
+                  tr.adopted,
                   Icons.favorite_border,
                   _adopted,
                   busy: _busy,
@@ -439,7 +438,7 @@ class _AdoptionDetailPageState extends ConsumerState<AdoptionDetailPage> {
     if (a.myApplication != null) {
       return detailBottomBar([
         primaryButton(
-          "Chat with ${a.poster!.name}",
+          tr.chatWithName(a.poster!.name),
           Icons.chat_bubble_outline,
           _apply,
           busy: _busy,
@@ -449,7 +448,7 @@ class _AdoptionDetailPageState extends ConsumerState<AdoptionDetailPage> {
     if (a.isAdopted) return null;
     return detailBottomBar([
       primaryButton(
-        "Apply to adopt",
+        tr.applyToAdopt,
         Icons.volunteer_activism_outlined,
         _apply,
         busy: _busy,

@@ -4,12 +4,11 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/pages/chatbot/provider/chatbot_state.dart';
 import 'package:smart_pet_care/pages/chatbot/repo/chatbot_repo.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 part 'chatbot_notifier.g.dart';
 
-const _unavailableMsg =
-    "Sorry, the AI assistant is temporarily unavailable. Please try again later.";
-const _offlineMsg =
-    "Could not connect to the server. Please check your connection and try again.";
+String get _unavailableMsg => tr.aiUnavailable;
+String get _offlineMsg => tr.cannotConnectCheckRetry;
 
 // the conversation open on the PetBot tab , so switching tabs and coming back reopens it
 // cleared on logout (see logout() in application widgets)
@@ -220,7 +219,7 @@ class ChatbotNotifier extends _$ChatbotNotifier {
 
   String _errorMessage(Object e) {
     if (e is DioException && e.response?.data is Map) {
-      return e.response?.data["msg"] ?? "Something went wrong";
+      return e.response?.data["msg"] ?? tr.somethingWentWrong;
     }
     return _offlineMsg;
   }
@@ -254,8 +253,8 @@ class ChatHistoryNotifier extends _$ChatHistoryNotifier {
         loaded: true,
         conversations: state.conversations,
         errorMsg: e is DioException && e.response?.data is Map
-            ? e.response?.data["msg"] ?? "Something went wrong"
-            : "Could not connect to the server. Please try again",
+            ? e.response?.data["msg"] ?? tr.somethingWentWrong
+            : tr.cannotConnect,
       );
     }
   }
@@ -263,7 +262,7 @@ class ChatHistoryNotifier extends _$ChatHistoryNotifier {
   // returns null when renamed , otherwise the message to show
   Future<String?> rename(ChatConversation conversation, String title) async {
     String name = title.trim();
-    if (name.isEmpty) return "Please enter a name";
+    if (name.isEmpty) return tr.enterName;
     if (name == conversation.title) return null;
     try {
       await ChatbotRepo.renameConversation(conversation.id!, name);
@@ -289,8 +288,8 @@ class ChatHistoryNotifier extends _$ChatHistoryNotifier {
         print("Rename conversation failed: $e");
       }
       return e is DioException && e.response?.data is Map
-          ? e.response?.data["msg"] ?? "Could not rename. Please try again"
-          : "Could not rename. Please try again";
+          ? e.response?.data["msg"] ?? tr.couldNotRename
+          : tr.couldNotRename;
     }
   }
 

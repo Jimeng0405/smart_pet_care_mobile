@@ -8,6 +8,7 @@ import 'package:smart_pet_care/common/utils/price_format.dart';
 import 'package:smart_pet_care/common/widgets/popup_messages.dart';
 import 'package:smart_pet_care/pages/marketplace/repo/marketplace_repo.dart';
 import 'package:smart_pet_care/pages/marketplace/view/widgets/marketplace_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // actions used by both the listing page and My listings
 
@@ -52,8 +53,8 @@ Future<ListingDetail?> markListingSold(
     if (chat != null) ChatService.markSoldTo(chat);
     toastInfo(
       msg: chat == null
-          ? "Marked as sold"
-          : "Marked as sold to ${chat.names[chat.listing!.buyerUid] ?? "the buyer"}",
+          ? tr.markedAsSold
+          : tr.markedAsSoldTo(chat.names[chat.listing!.buyerUid] ?? tr.theBuyer),
     );
     return detail;
   } catch (e) {
@@ -79,7 +80,7 @@ class _BuyerPicker extends StatelessWidget {
           Padding(
             padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 4.h),
             child: Text(
-              "Who bought it?",
+              tr.whoBoughtIt,
               style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w700),
             ),
           ),
@@ -87,8 +88,8 @@ class _BuyerPicker extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 8.h),
             child: Text(
               chats.isEmpty
-                  ? "No one has chatted with you about this item yet."
-                  : "The buyer you pick can rate you. Rating is optional for them.",
+                  ? tr.noOneChattedItem
+                  : tr.buyerPickHint,
               style: TextStyle(
                 fontSize: 13.sp,
                 color: AppColors.primarySecondaryElementText,
@@ -103,10 +104,10 @@ class _BuyerPicker extends StatelessWidget {
                   ListTile(
                     leading: _avatar(
                       c.avatars[c.listing!.buyerUid],
-                      c.names[c.listing!.buyerUid] ?? "Buyer",
+                      c.names[c.listing!.buyerUid] ?? tr.buyer,
                     ),
                     title: Text(
-                      c.names[c.listing!.buyerUid] ?? "Buyer",
+                      c.names[c.listing!.buyerUid] ?? tr.buyer,
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     onTap: () => Navigator.of(context).pop(c.id),
@@ -119,8 +120,8 @@ class _BuyerPicker extends StatelessWidget {
                       color: AppColors.primarySecondaryElementText,
                     ),
                   ),
-                  title: const Text("Someone else"),
-                  subtitle: const Text("Sold outside the app"),
+                  title: Text(tr.someoneElse),
+                  subtitle: Text(tr.soldOutsideApp),
                   onTap: () => Navigator.of(context).pop(''),
                 ),
               ],
@@ -160,12 +161,12 @@ Widget userAvatar(String? url, String name, {double radius = 20}) {
 
 // the system share sheet with the listing link (opens the app on another phone)
 Future<void> shareListing(ListingDetail listing) async {
-  String price = listing.price == 0 ? "FREE" : formatRM(listing.price);
+  String price = listing.price == 0 ? tr.free : formatRM(listing.price);
   await SharePlus.instance.share(
     ShareParams(
       subject: listing.title,
       text:
-          "$price · ${listing.title}\nFound on Smart Pet Care Marketplace\n${listing.shareUrl}",
+          tr.shareListingText(price, listing.title, listing.shareUrl),
     ),
   );
 }
@@ -174,13 +175,13 @@ Future<void> shareListing(ListingDetail listing) async {
 Future<bool> deleteListingConfirmed(BuildContext context, int listingId) async {
   bool ok = await confirmDialog(
     context,
-    title: "Delete listing?",
-    message: "This removes the listing and its photos. This can't be undone.",
+    title: tr.deleteListingTitle,
+    message: tr.deleteListingMsg,
   );
   if (!ok) return false;
   try {
     await MarketplaceRepo.delete(listingId);
-    toastInfo(msg: "Listing deleted");
+    toastInfo(msg: tr.listingDeleted);
     return true;
   } catch (e) {
     toastInfo(msg: marketErrorMessage(e));

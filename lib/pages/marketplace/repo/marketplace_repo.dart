@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/services/http_util.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // the server's { code , msg , data } message , or a friendly one when it can't be reached
 String marketErrorMessage(Object e) {
@@ -8,10 +9,10 @@ String marketErrorMessage(Object e) {
     var data = e.response?.data;
     if (data is Map && data["msg"] is String) return data["msg"];
     if (e.response == null) {
-      return "Could not connect to the server. Please check your connection.";
+      return tr.cannotConnectCheck;
     }
   }
-  return "Something went wrong. Please try again.";
+  return tr.somethingWentWrongRetry;
 }
 
 bool isNotFound(Object e) => e is DioException && e.response?.statusCode == 404;

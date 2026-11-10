@@ -11,6 +11,7 @@ import 'package:smart_pet_care/pages/marketplace/provider/marketplace_notifier.d
 import 'package:smart_pet_care/pages/marketplace/repo/marketplace_repo.dart';
 import 'package:smart_pet_care/pages/marketplace/view/widgets/listing_actions.dart';
 import 'package:smart_pet_care/pages/marketplace/view/widgets/marketplace_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // one listing : photos , price , details , seller , and
 //   buyer  -> Chat with seller , wishlist , share (rate seller after buying)
@@ -75,7 +76,7 @@ class _ListingDetailPageState extends ConsumerState<ListingDetailPage> {
     try {
       await MarketplaceRepo.setFavourite(l.id, next);
       ref.read(marketplaceProvider.notifier).updateFavourite(l.id, next);
-      toastInfo(msg: next ? "Saved to wishlist" : "Removed from wishlist");
+      toastInfo(msg: next ? tr.savedToWishlist : tr.removedFromWishlist);
     } catch (e) {
       if (mounted) setState(() => _listing = l);
       toastInfo(msg: marketErrorMessage(e));
@@ -89,8 +90,8 @@ class _ListingDetailPageState extends ConsumerState<ListingDetailPage> {
       _listing!,
       onError: (e) => toastInfo(
         msg: e.toString().contains("permission-denied")
-            ? "Chat isn't set up yet (Firestore rules not published)."
-            : "Couldn't start the chat. Please try again.",
+            ? tr.chatNotSetUp
+            : tr.cannotStartChat,
       ),
     );
     // came here from this same chat -> just go back to it (no second chat page)
@@ -141,7 +142,7 @@ class _ListingDetailPageState extends ConsumerState<ListingDetailPage> {
         comment: input.comment.isEmpty ? null : input.comment,
       );
       if (mounted) setState(() => _listing = updated);
-      toastInfo(msg: "Thanks for rating!");
+      toastInfo(msg: tr.thanksForRating);
       // tell the seller in the chat too
       String? me = ChatService.myUid;
       if (me != null) {
@@ -185,14 +186,14 @@ class _ListingDetailPageState extends ConsumerState<ListingDetailPage> {
             : _notFound
             ? marketEmptyState(
                 icon: Icons.search_off_rounded,
-                title: "Listing not found",
-                message: "The seller may have removed it.",
+                title: tr.listingNotFound,
+                message: tr.sellerMayHaveRemoved,
               )
             : marketEmptyState(
                 icon: Icons.wifi_off_rounded,
-                title: "Couldn't load this listing",
+                title: tr.cannotLoadListing,
                 message: _error,
-                actionText: "Try again",
+                actionText: tr.tryAgain,
                 onAction: _load,
               ),
       );
@@ -240,10 +241,10 @@ class _ListingDetailPageState extends ConsumerState<ListingDetailPage> {
       leading: circle(
         Icons.arrow_back,
         () => Navigator.of(context).maybePop(),
-        tooltip: "Back",
+        tooltip: tr.back,
       ),
       actions: [
-        circle(Icons.ios_share, () => shareListing(l), tooltip: "Share"),
+        circle(Icons.ios_share, () => shareListing(l), tooltip: tr.share),
         // sold listings : no menu , delete is the button at the bottom
         if (l.isMine && !l.isSold)
           Padding(
@@ -259,18 +260,18 @@ class _ListingDetailPageState extends ConsumerState<ListingDetailPage> {
                   if (v == "delete") _delete();
                 },
                 itemBuilder: (context) => [
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: "edit",
-                    child: Text("Edit listing"),
+                    child: Text(tr.editListing),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: "sold",
-                    child: Text("Mark as sold"),
+                    child: Text(tr.markAsSold),
                   ),
                   PopupMenuItem(
                     value: "delete",
                     child: Text(
-                      "Delete",
+                      tr.delete,
                       style: TextStyle(color: AppColors.primaryElementError),
                     ),
                   ),
@@ -368,16 +369,16 @@ class _ListingDetailPageState extends ConsumerState<ListingDetailPage> {
                 l.condition == "new"
                     ? Icons.auto_awesome_outlined
                     : Icons.inventory_2_outlined,
-                l.condition == "new" ? "New" : "Used",
+                l.condition == "new" ? tr.conditionNew : tr.conditionUsed,
               ),
               _tag(Icons.category_outlined, l.categoryName),
             ],
           ),
           _divider(),
-          _sectionTitle("Description"),
+          _sectionTitle(tr.description),
           Text(
             (l.description == null || l.description!.isEmpty)
-                ? "No description."
+                ? tr.noDescription
                 : l.description!,
             style: TextStyle(
               fontSize: 14.sp,
@@ -386,7 +387,7 @@ class _ListingDetailPageState extends ConsumerState<ListingDetailPage> {
             ),
           ),
           _divider(),
-          _sectionTitle("Meet-up area"),
+          _sectionTitle(tr.meetUpArea),
           Row(
             children: [
               Icon(
@@ -402,14 +403,14 @@ class _ListingDetailPageState extends ConsumerState<ListingDetailPage> {
           ),
           SizedBox(height: 4.h),
           Text(
-            "Buyer and seller arrange the meet-up or delivery in the chat.",
+            tr.meetUpInChat,
             style: TextStyle(
               fontSize: 12.sp,
               color: AppColors.primarySecondaryElementText,
             ),
           ),
           _divider(),
-          _sectionTitle("Seller"),
+          _sectionTitle(tr.seller),
           Row(
             children: [
               userAvatar(l.seller.avatar, l.seller.name, radius: 22),
@@ -419,7 +420,7 @@ class _ListingDetailPageState extends ConsumerState<ListingDetailPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l.isMine ? "${l.seller.name} (you)" : l.seller.name,
+                      l.isMine ? tr.nameYou(l.seller.name) : l.seller.name,
                       style: TextStyle(
                         fontSize: 15.sp,
                         fontWeight: FontWeight.w600,
@@ -441,10 +442,10 @@ class _ListingDetailPageState extends ConsumerState<ListingDetailPage> {
     String me = ChatService.myUid ?? "";
     bool iBoughtIt = l.soldToUid != null && l.soldToUid == me;
     String text = l.isMine
-        ? "You marked this item as sold."
+        ? tr.youMarkedSold
         : iBoughtIt
-        ? "You bought this item."
-        : "This item has been sold.";
+        ? tr.youBoughtItemDot
+        : tr.itemSold;
     return Container(
       width: double.infinity,
       margin: EdgeInsets.only(bottom: 14.h),
@@ -465,7 +466,7 @@ class _ListingDetailPageState extends ConsumerState<ListingDetailPage> {
               ),
               SizedBox(width: 6.w),
               Text(
-                "SOLD",
+                tr.badgeSold,
                 style: TextStyle(
                   color: AppColors.primaryElementError,
                   fontWeight: FontWeight.w800,
@@ -483,7 +484,7 @@ class _ListingDetailPageState extends ConsumerState<ListingDetailPage> {
             Row(
               children: [
                 Text(
-                  "Buyer's rating  ",
+                  tr.buyersRating,
                   style: TextStyle(
                     fontSize: 13.sp,
                     color: AppColors.primarySecondaryElementText,
@@ -606,11 +607,11 @@ class _ListingDetailPageState extends ConsumerState<ListingDetailPage> {
     List<Widget> children;
     if (l.isMine) {
       children = l.isSold
-          ? [secondary("Delete listing", Icons.delete_outline, _delete)]
+          ? [secondary(tr.deleteListing, Icons.delete_outline, _delete)]
           : [
-              secondary("Edit", Icons.edit_outlined, _edit),
+              secondary(tr.edit, Icons.edit_outlined, _edit),
               SizedBox(width: 10.w),
-              primary("Mark as sold", Icons.sell_outlined, _markSold),
+              primary(tr.markAsSold, Icons.sell_outlined, _markSold),
             ];
     } else {
       Widget heart = SizedBox(
@@ -618,7 +619,7 @@ class _ListingDetailPageState extends ConsumerState<ListingDetailPage> {
         height: 48.h,
         child: IconButton.outlined(
           onPressed: _toggleFavourite,
-          tooltip: l.isFavourite ? "Remove from wishlist" : "Save to wishlist",
+          tooltip: l.isFavourite ? tr.removeFromWishlist : tr.saveToWishlist,
           style: IconButton.styleFrom(
             side: BorderSide(color: Colors.grey.withValues(alpha: 0.4)),
             shape: RoundedRectangleBorder(
@@ -636,22 +637,22 @@ class _ListingDetailPageState extends ConsumerState<ListingDetailPage> {
       if (iBoughtIt) {
         children = [
           if (l.ratingStars == null) ...[
-            secondary("Rate seller", Icons.star_outline_rounded, _rate),
+            secondary(tr.rateSeller, Icons.star_outline_rounded, _rate),
             SizedBox(width: 10.w),
           ],
-          primary("Chat", Icons.chat_bubble_outline, _chat),
+          primary(tr.chat, Icons.chat_bubble_outline, _chat),
         ];
       } else if (l.isSold) {
         children = [
           heart,
           SizedBox(width: 10.w),
-          primary("Sold", Icons.sell_outlined, null),
+          primary(tr.sold, Icons.sell_outlined, null),
         ];
       } else {
         children = [
           heart,
           SizedBox(width: 10.w),
-          primary("Chat with seller", Icons.chat_bubble_outline, _chat),
+          primary(tr.chatWithSeller, Icons.chat_bubble_outline, _chat),
         ];
       }
     }

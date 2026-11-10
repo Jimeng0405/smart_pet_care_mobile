@@ -5,6 +5,7 @@ import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/utils/constants.dart';
 import 'package:smart_pet_care/common/utils/price_format.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // a listing photo from the backend (or a full url) , grey box while loading / when it fails
 Widget listingPhoto(
@@ -45,7 +46,7 @@ Widget priceRow({
     TextSpan(
       children: [
         TextSpan(
-          text: price == 0 ? "FREE" : formatRM(price),
+          text: price == 0 ? tr.free : formatRM(price),
           style: TextStyle(
             fontSize: fontSize.sp,
             fontWeight: weight,
@@ -119,12 +120,12 @@ class ListingGridCard extends StatelessWidget {
                   top: 8.h,
                   child: item.isSold
                       ? photoBadge(
-                          "SOLD",
+                          tr.badgeSold,
                           color: AppColors.primaryElementError,
                           textColor: Colors.white,
                         )
                       : item.isJustListed
-                      ? photoBadge("Just listed")
+                      ? photoBadge(tr.justListed)
                       : const SizedBox.shrink(),
                 ),
                 if (item.isFavourite)
@@ -149,7 +150,7 @@ class ListingGridCard extends StatelessWidget {
               TextSpan(
                 children: [
                   TextSpan(
-                    text: item.price == 0 ? "FREE" : formatRM(item.price),
+                    text: item.price == 0 ? tr.free : formatRM(item.price),
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   if (item.originalPrice != null &&
@@ -331,7 +332,7 @@ Widget marketChip({
 Widget ratingSummary(ListingSeller seller, {double size = 13}) {
   if (seller.ratingAvg == null || seller.ratingCount == 0) {
     return Text(
-      "No ratings yet",
+      tr.noRatingsYet,
       style: TextStyle(
         fontSize: size.sp,
         color: AppColors.primarySecondaryElementText,
@@ -356,7 +357,7 @@ Widget ratingSummary(ListingSeller seller, {double size = 13}) {
         ),
       ),
       Text(
-        " (${seller.ratingCount} ${seller.ratingCount == 1 ? 'rating' : 'ratings'})",
+        tr.ratingsCount(seller.ratingCount),
         style: TextStyle(
           fontSize: size.sp,
           color: AppColors.primarySecondaryElementText,
@@ -425,7 +426,7 @@ class _FilterSheetState extends State<_FilterSheet> {
     double? min = double.tryParse(_min.text.trim());
     double? max = double.tryParse(_max.text.trim());
     if (min != null && max != null && min > max) {
-      setState(() => _error = "Min price can't be more than max price");
+      setState(() => _error = tr.minMoreThanMax);
       return;
     }
     Navigator.of(context).pop(
@@ -515,22 +516,22 @@ class _FilterSheetState extends State<_FilterSheet> {
           Row(
             children: [
               Text(
-                "Filters",
+                tr.filters,
                 style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w700),
               ),
               const Spacer(),
-              TextButton(onPressed: _reset, child: const Text("Reset")),
+              TextButton(onPressed: _reset, child: Text(tr.reset)),
             ],
           ),
-          _title("Price range"),
+          _title(tr.priceRange),
           Row(
             children: [
-              _priceField(_min, "Min"),
+              _priceField(_min, tr.min),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 10.w),
                 child: const Text("–"),
               ),
-              _priceField(_max, "Max"),
+              _priceField(_max, tr.max),
             ],
           ),
           if (_error != null)
@@ -544,44 +545,44 @@ class _FilterSheetState extends State<_FilterSheet> {
                 ),
               ),
             ),
-          _title("Condition"),
+          _title(tr.condition),
           Wrap(
             spacing: 8.w,
             children: [
               _choice(
-                "Any",
+                tr.any,
                 _condition == null,
                 () => setState(() => _condition = null),
               ),
               _choice(
-                "New",
+                tr.conditionNew,
                 _condition == "new",
                 () => setState(() => _condition = "new"),
               ),
               _choice(
-                "Used",
+                tr.conditionUsed,
                 _condition == "used",
                 () => setState(() => _condition = "used"),
               ),
             ],
           ),
-          _title("Sort by"),
+          _title(tr.sortBy),
           Wrap(
             spacing: 8.w,
             runSpacing: 4.h,
             children: [
               _choice(
-                "Newest",
+                tr.newest,
                 _sort == "newest",
                 () => setState(() => _sort = "newest"),
               ),
               _choice(
-                "Price: low to high",
+                tr.priceLowHigh,
                 _sort == "price_asc",
                 () => setState(() => _sort = "price_asc"),
               ),
               _choice(
-                "Price: high to low",
+                tr.priceHighLow,
                 _sort == "price_desc",
                 () => setState(() => _sort = "price_desc"),
               ),
@@ -600,7 +601,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                 ),
               ),
               child: Text(
-                "Show results",
+                tr.showResults,
                 style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w600),
               ),
             ),
@@ -649,7 +650,14 @@ class _RateSellerSheetState extends State<_RateSellerSheet> {
   int _stars = 0;
   final TextEditingController _comment = TextEditingController();
 
-  static const _labels = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
+  static List<String> get _labels => [
+    "",
+    tr.ratePoor,
+    tr.rateFair,
+    tr.rateGood,
+    tr.rateVeryGood,
+    tr.rateExcellent,
+  ];
 
   @override
   void dispose() {
@@ -670,12 +678,12 @@ class _RateSellerSheetState extends State<_RateSellerSheet> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            "Rate ${widget.sellerName}",
+            tr.rateName(widget.sellerName),
             style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w700),
           ),
           SizedBox(height: 4.h),
           Text(
-            "How was buying from this seller?",
+            tr.howWasBuying,
             style: TextStyle(
               fontSize: 13.sp,
               color: AppColors.primarySecondaryElementText,
@@ -712,7 +720,7 @@ class _RateSellerSheetState extends State<_RateSellerSheet> {
             maxLines: 3,
             minLines: 2,
             decoration: InputDecoration(
-              hintText: "Add a comment (optional)",
+              hintText: tr.addCommentOptional,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10.r),
               ),
@@ -733,7 +741,7 @@ class _RateSellerSheetState extends State<_RateSellerSheet> {
                   borderRadius: BorderRadius.circular(12.r),
                 ),
               ),
-              child: const Text("Submit rating"),
+              child: Text(tr.submitRating),
             ),
           ),
         ],
@@ -747,7 +755,7 @@ Future<bool> confirmDialog(
   BuildContext context, {
   required String title,
   required String message,
-  String confirmText = "Delete",
+  String? confirmText,
   bool destructive = true,
 }) async {
   var result = await showDialog<bool>(
@@ -758,7 +766,7 @@ Future<bool> confirmDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text("Cancel"),
+          child: Text(tr.cancel),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(true),
@@ -767,7 +775,7 @@ Future<bool> confirmDialog(
                 ? AppColors.primaryElementError
                 : AppColors.primaryElement,
           ),
-          child: Text(confirmText),
+          child: Text(confirmText ?? tr.delete),
         ),
       ],
     ),

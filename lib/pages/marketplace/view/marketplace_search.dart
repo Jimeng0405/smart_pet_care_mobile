@@ -7,6 +7,7 @@ import 'package:smart_pet_care/common/routes/app_routes_names.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/pages/marketplace/repo/marketplace_repo.dart';
 import 'package:smart_pet_care/pages/marketplace/view/widgets/marketplace_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // search the marketplace by title / description , with the same filters as the Market tab
 class MarketplaceSearchPage extends StatefulWidget {
@@ -138,7 +139,7 @@ class _MarketplaceSearchPageState extends State<MarketplaceSearchPage> {
           onChanged: _onChanged,
           onSubmitted: _search,
           decoration: InputDecoration(
-            hintText: "Search Marketplace",
+            hintText: tr.searchMarketplace,
             filled: true,
             fillColor: AppColors.primarySecondaryBackground,
             isDense: true,
@@ -160,7 +161,7 @@ class _MarketplaceSearchPageState extends State<MarketplaceSearchPage> {
         ),
         actions: [
           IconButton(
-            tooltip: "Filter",
+            tooltip: tr.filter,
             onPressed: _openFilter,
             icon: Badge(
               isLabelVisible: _filter.sheetCount > 0,
@@ -184,26 +185,26 @@ class _MarketplaceSearchPageState extends State<MarketplaceSearchPage> {
     if (_error != null) {
       return marketEmptyState(
         icon: Icons.wifi_off_rounded,
-        title: "Search failed",
+        title: tr.searchFailed,
         message: _error,
-        actionText: "Try again",
+        actionText: tr.tryAgain,
         onAction: () => _search(_input.text),
       );
     }
     if (!_searched) {
       return marketEmptyState(
         icon: Icons.search,
-        title: "Find pet items",
-        message: "Try \"cat bed\", \"leash\" or \"dog food\".",
+        title: tr.findPetItems,
+        message: tr.searchExamples,
       );
     }
     if (_items.isEmpty) {
       return marketEmptyState(
         icon: Icons.search_off_rounded,
-        title: "No results for \"${_input.text.trim()}\"",
+        title: tr.noResultsFor(_input.text.trim()),
         message: _filter.sheetCount > 0
-            ? "Try removing some filters."
-            : "Try a different word.",
+            ? tr.tryRemovingFilters
+            : tr.tryDifferentWord,
       );
     }
     return CustomScrollView(

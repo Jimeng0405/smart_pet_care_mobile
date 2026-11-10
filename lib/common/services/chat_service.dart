@@ -1,3 +1,4 @@
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
@@ -31,7 +32,7 @@ class ChatService {
       // no saved profile , use firebase below
     }
     var user = FirebaseAuth.instance.currentUser;
-    return user?.displayName ?? user?.phoneNumber ?? "Pet Care User";
+    return user?.displayName ?? user?.phoneNumber ?? tr.defaultUserName;
   }
 
   static String? get myAvatar {
@@ -307,7 +308,7 @@ class ChatService {
     _chats.doc(chat.id).update({'sold_to_buyer': true}).catchError(_logError);
     send(
       chat,
-      "Marked this item as sold to you. Thanks for buying! You can rate me if you like.",
+      tr.chatSoldToYouMsg,
       type: DirectMessageType.sold,
     );
   }
@@ -316,7 +317,8 @@ class ChatService {
     _chats.doc(chat.id).update({'rated': true}).catchError(_logError);
     send(
       chat,
-      "Rated the seller ${"★" * stars}${"☆" * (5 - stars)}",
+      // the chat room reads the stars back from this text
+      tr.chatRatedSellerMsg("${"★" * stars}${"☆" * (5 - stars)}"),
       type: DirectMessageType.rated,
     );
   }
@@ -338,7 +340,7 @@ class ChatService {
     void Function(Object error)? onError,
   }) {
     String text = (note == null || note.trim().isEmpty)
-        ? "📍 I saw a pet that looks like yours here"
+        ? "📍 ${tr.chatSightingDefault}"
         : "📍 ${note.trim()}";
     send(
       chat,
@@ -353,7 +355,7 @@ class ChatService {
   static void sendReunited(DirectChat chat) {
     send(
       chat,
-      "🎉 ${chat.post?.title ?? "My pet"} is home! Thank you so much for your help.",
+      "🎉 ${tr.chatReunitedMsg(chat.post?.title ?? tr.myPet)}",
       type: DirectMessageType.reunited,
     );
   }
@@ -362,7 +364,7 @@ class ChatService {
   static void sendAdopted(DirectChat chat) {
     send(
       chat,
-      "🎉 You've been approved to adopt ${chat.post?.title ?? "this animal"}!",
+      "🎉 ${tr.chatAdoptedMsg(chat.post?.title ?? tr.thisAnimal)}",
       type: DirectMessageType.adopted,
     );
   }

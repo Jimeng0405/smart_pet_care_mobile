@@ -6,6 +6,7 @@ import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/widgets/app_bar.dart';
 import 'package:smart_pet_care/pages/marketplace/repo/marketplace_repo.dart';
 import 'package:smart_pet_care/pages/marketplace/view/widgets/marketplace_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // saved listings (the heart on a listing) , sold ones stay with a SOLD badge
 class WishlistPage extends StatefulWidget {
@@ -50,7 +51,7 @@ class _WishlistPageState extends State<WishlistPage> {
     var items = _items;
     return Scaffold(
       backgroundColor: AppColors.primaryBackground,
-      appBar: buildAppBar(title: "Wishlist"),
+      appBar: buildAppBar(title: tr.wishlist),
       body: items == null
           ? (_error == null
                 ? Center(
@@ -60,9 +61,9 @@ class _WishlistPageState extends State<WishlistPage> {
                   )
                 : marketEmptyState(
                     icon: Icons.wifi_off_rounded,
-                    title: "Couldn't load your wishlist",
+                    title: tr.cannotLoadWishlist,
                     message: _error,
-                    actionText: "Try again",
+                    actionText: tr.tryAgain,
                     onAction: _load,
                   ))
           : RefreshIndicator(
@@ -76,9 +77,9 @@ class _WishlistPageState extends State<WishlistPage> {
                           hasScrollBody: false,
                           child: marketEmptyState(
                             icon: Icons.favorite_border,
-                            title: "Your wishlist is empty",
+                            title: tr.wishlistEmpty,
                             message:
-                                "Tap the heart on a listing to save it here.",
+                                tr.wishlistEmptyHint,
                           ),
                         ),
                       ]

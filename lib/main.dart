@@ -33,7 +33,7 @@ class MyApp extends ConsumerWidget {
       builder: (context, child) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
-          title: 'Smart Pet Care',
+          onGenerateTitle: (_) => tr.appTitle,
           theme: AppTheme.themeData(),
           locale: AppLocale.locale,
           // texts of the app (lib/l10n) + of flutter's own widgets (date picker , back button ...)

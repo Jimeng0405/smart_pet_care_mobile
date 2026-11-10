@@ -7,6 +7,7 @@ import 'package:smart_pet_care/common/utils/date_format.dart';
 import 'package:smart_pet_care/common/widgets/app_shadow.dart';
 import 'package:smart_pet_care/common/widgets/text_widgets.dart';
 import 'package:smart_pet_care/pages/reminders/view/widgets/reminder_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // ----------------------------------------------------------------------------
 // shared pieces
@@ -291,24 +292,24 @@ Widget bookingEntryCards({
     child: Row(
       children: [
         card(
-          "Vets",
-          "Find a clinic",
+          tr.vets,
+          tr.findAClinic,
           Icons.local_hospital_outlined,
           AppColors.primaryElementError,
           onVets,
         ),
         SizedBox(width: 10.w),
         card(
-          "Sitters",
-          "Book a sitter",
+          tr.sitters,
+          tr.bookASitter,
           Icons.person_outline,
           AppColors.primaryElement,
           onSitters,
         ),
         SizedBox(width: 10.w),
         card(
-          "Hotels",
-          "Pet boarding",
+          tr.hotels,
+          tr.petBoarding,
           Icons.hotel_outlined,
           AppColors.primaryElementStatus,
           onHotels,
@@ -345,7 +346,7 @@ Widget sitterModeBanner({
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "Sitter mode",
+                  tr.sitterMode,
                   style: TextStyle(
                     fontSize: 15.sp,
                     fontWeight: FontWeight.w600,
@@ -354,8 +355,8 @@ Widget sitterModeBanner({
                 ),
                 Text(
                   pending == 0
-                      ? "Your booking requests"
-                      : "$pending new request${pending == 1 ? "" : "s"} waiting",
+                      ? tr.yourBookingRequests
+                      : tr.newRequestsWaiting(pending),
                   style: TextStyle(
                     fontSize: 12.sp,
                     color: AppColors.primaryElementText.withValues(alpha: 0.85),
@@ -466,7 +467,7 @@ Widget typeFilterBar({
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          chip("All types", null, null),
+          chip(tr.allTypes, null, null),
           for (var (value, label, icon) in bookingTypes)
             chip(label, value, icon),
         ],
@@ -729,7 +730,7 @@ Widget sitterCard({
                     children: [
                       Flexible(
                         child: Text(
-                          sitter.name ?? "Sitter",
+                          sitter.name ?? tr.bkTypeSitter,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -776,7 +777,7 @@ Widget sitterCard({
                       ),
                       if (sitter.min_price != null)
                         Text(
-                          "from ${formatPrice(sitter.min_price)}",
+                          tr.fromPrice(formatPrice(sitter.min_price)),
                           style: TextStyle(
                             fontSize: 13.sp,
                             fontWeight: FontWeight.w600,
@@ -801,7 +802,7 @@ Widget sitterCard({
 
 // an admin checked this place's details
 Widget verifiedBadge() {
-  return statusBadge("✓ Verified", AppColors.primaryElement);
+  return statusBadge(tr.verified, AppColors.primaryElement);
 }
 
 // one clinic / hotel in the list , tap -> its Google search in the browser
@@ -852,7 +853,7 @@ Widget placeCard({
                   [
                     if (place.distanceKm != null)
                       formatDistance(place.distanceKm),
-                    place.address ?? "No address",
+                    place.address ?? tr.noAddress,
                   ].join(" · "),
                 ),
                 if (place.verified) ...[SizedBox(height: 6.h), verifiedBadge()],

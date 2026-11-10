@@ -5,6 +5,7 @@ import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/widgets/app_shadow.dart';
 import 'package:smart_pet_care/pages/chatbot/provider/chatbot_state.dart';
 import 'package:smart_pet_care/pages/reminders/view/widgets/reminder_widgets.dart';
+import 'package:smart_pet_care/common/utils/app_locale.dart';
 
 // warm colors for the "not a vet" notice
 const Color _noticeBg = Color(0xFFFFF4E5);
@@ -34,11 +35,11 @@ Widget disclaimerBanner() {
             TextSpan(
               children: [
                 TextSpan(
-                  text: "Important Notice: ",
+                  text: tr.importantNotice,
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 TextSpan(
-                  text: "This AI assistant provides general pet care information and recommendations. It is not a substitute for a veterinarian.",
+                  text: tr.aiDisclaimer,
                 ),
               ],
             ),
@@ -124,7 +125,7 @@ Widget messageBubble(ChatMessage message, {bool unsent = false}) {
               ),
               SizedBox(width: 4.w),
               Text(
-                "Saved answer",
+                tr.savedAnswer,
                 style: TextStyle(
                   fontSize: 10.sp,
                   color: AppColors.primaryThirdElementText,
@@ -159,7 +160,7 @@ Widget messageBubble(ChatMessage message, {bool unsent = false}) {
                   Padding(
                     padding: EdgeInsets.only(top: 3.h),
                     child: Text(
-                      "Not sent",
+                      tr.notSent,
                       style: TextStyle(
                         fontSize: 10.sp,
                         color: AppColors.primaryElementError,
@@ -291,7 +292,7 @@ Widget noticeBubble({
                     child: Padding(
                       padding: EdgeInsets.only(top: 6.h),
                       child: Text(
-                        "Try again",
+                        tr.tryAgain,
                         style: TextStyle(
                           fontSize: 13.sp,
                           fontWeight: FontWeight.w600,
@@ -383,7 +384,7 @@ Widget chatWelcome() {
         _botAvatar(size: 64),
         SizedBox(height: 12.h),
         Text(
-          "How can I help your pet today?",
+          tr.botGreeting,
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 18.sp,
@@ -393,7 +394,7 @@ Widget chatWelcome() {
         ),
         SizedBox(height: 4.h),
         Text(
-          "Get tips on feeding, grooming, training and everyday care.",
+          tr.botGreetingSub,
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 13.sp,
@@ -419,7 +420,7 @@ Widget suggestionPanel({
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          "Suggested questions",
+          tr.suggestedQuestions,
           style: TextStyle(
             fontSize: 12.sp,
             fontWeight: FontWeight.w600,
@@ -500,7 +501,7 @@ Widget chatInputBar({
                   textCapitalization: TextCapitalization.sentences,
                   style: TextStyle(fontSize: 14.sp),
                   decoration: InputDecoration(
-                    hintText: "Ask about pet care...",
+                    hintText: tr.askAboutPetCare,
                     hintStyle: TextStyle(
                       fontSize: 14.sp,
                       color: AppColors.primaryThirdElementText,
@@ -545,7 +546,7 @@ Widget chatInputBar({
           Padding(
             padding: EdgeInsets.only(top: 4.h),
             child: Text(
-              "${usage.remaining} of ${usage.limit} AI questions left today · suggested questions are free",
+              tr.aiQuestionsLeft(usage.remaining, usage.limit),
               style: TextStyle(
                 fontSize: 10.sp,
                 color: AppColors.primaryThirdElementText,
@@ -582,7 +583,7 @@ Widget conversationTile({
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    conversation.title ?? "Conversation",
+                    conversation.title ?? tr.conversation,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -616,7 +617,7 @@ Widget conversationTile({
             ),
             // ⋮ : rename , delete
             PopupMenuButton<String>(
-              tooltip: "More",
+              tooltip: tr.more,
               icon: Icon(
                 Icons.more_vert,
                 size: 20.sp,
@@ -629,11 +630,11 @@ Widget conversationTile({
               onSelected: (value) =>
                   value == "rename" ? onRename() : onDelete(),
               itemBuilder: (context) => [
-                _menuItem("rename", Icons.edit_outlined, "Rename"),
+                _menuItem("rename", Icons.edit_outlined, tr.rename),
                 _menuItem(
                   "delete",
                   Icons.delete_outline,
-                  "Delete",
+                  tr.delete,
                   color: AppColors.primaryElementError,
                 ),
               ],
