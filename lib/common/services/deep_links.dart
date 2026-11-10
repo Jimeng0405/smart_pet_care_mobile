@@ -13,6 +13,10 @@ class DeepLinks {
   static int? _pendingListingId;
   // Application is on screen (signed in)
   static bool _ready = false;
+  static final _sitterPaymentReturns = StreamController<void>.broadcast();
+
+  // the sitter page listens to close the Stripe page and check the result
+  static Stream<void> get sitterPaymentReturns => _sitterPaymentReturns.stream;
 
   // once , in main() , also delivers the link that started the app
   static void init() {
@@ -47,7 +51,16 @@ class DeepLinks {
     return null;
   }
 
+  // the Stripe page finished : smartpetcare://sitter-subscription
+  @visibleForTesting
+  static bool isSitterPaymentReturn(Uri uri) =>
+      uri.scheme == 'smartpetcare' && uri.host == 'sitter-subscription';
+
   static void _onLink(Uri uri) {
+    if (isSitterPaymentReturn(uri)) {
+      _sitterPaymentReturns.add(null);
+      return;
+    }
     int? id = listingIdFrom(uri);
     if (id == null) return;
     _pendingListingId = id;

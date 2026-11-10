@@ -323,26 +323,20 @@ class _BookingDetailState extends State<BookingDetail> {
                   _act(() => BookingActions.sitterAction(booking, "accept")),
             ),
           ];
-        case "accepted":
-          buttons = [
-            smallButton(
-              label: "Start booking",
-              icon: Icons.play_arrow_rounded,
-              filled: true,
-              onTap: () =>
-                  _act(() => BookingActions.sitterAction(booking, "start")),
-            ),
-          ];
-        case "in_progress":
-          buttons = [
-            smallButton(
-              label: "Mark as completed",
-              icon: Icons.task_alt,
-              filled: true,
-              onTap: () =>
-                  _act(() => BookingActions.sitterAction(booking, "complete")),
-            ),
-          ];
+        // in_progress : older bookings started before the Start step was removed
+        case "accepted" || "in_progress":
+          if (booking.canCompleteAt(DateTime.now())) {
+            buttons = [
+              smallButton(
+                label: "Mark as completed",
+                icon: Icons.task_alt,
+                filled: true,
+                onTap: () => _act(
+                  () => BookingActions.sitterAction(booking, "complete"),
+                ),
+              ),
+            ];
+          }
       }
     } else {
       if (booking.can_review) {
@@ -374,6 +368,10 @@ class _BookingDetailState extends State<BookingDetail> {
       hint = "Less than 24 hours to go, so it can no longer be cancelled in the app. Chat or call the sitter.";
     } else if (!booking.isSitterView && booking.status == "pending") {
       hint = "Waiting for the sitter to accept. You'll get a notification.";
+    } else if (booking.isSitterView &&
+        booking.status == "accepted" &&
+        !booking.canCompleteAt(DateTime.now())) {
+      hint = "You can mark it as completed once the booking starts.";
     }
 
     if (buttons.isEmpty && hint == null) return [];

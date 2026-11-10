@@ -1,6 +1,5 @@
 import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/services/http_util.dart';
-import 'package:smart_pet_care/common/utils/date_format.dart';
 
 int get _tzOffset => DateTime.now().timeZoneOffset.inMinutes;
 
@@ -72,20 +71,6 @@ class BookingsRepo {
     return BookingResponseEntity.fromJson(response);
   }
 
-  // POST /bookings/:id/chat -> makes sure the Firestore room exists , returns the other name
-  static Future<String?> openChat(int bookingId) async {
-    var response = await HttpUtil().post('bookings/$bookingId/chat');
-    return response["data"]?["other_name"];
-  }
-
-  // POST /bookings/:id/chat/notify -> push the message to the other side
-  static Future<void> notifyChat(int bookingId, String text) async {
-    await HttpUtil().post(
-      'bookings/$bookingId/chat/notify',
-      data: {"text": text},
-    );
-  }
-
   // GET /sitters
   static Future<SitterListResponseEntity> getSitters({
     double? lat,
@@ -95,7 +80,6 @@ class BookingsRepo {
     String? animal,
     double? maxPrice,
     double? minRating,
-    DateTime? date,
   }) async {
     var response = await HttpUtil().get(
       'sitters',
@@ -107,13 +91,12 @@ class BookingsRepo {
         "animal": ?animal,
         "max_price": ?maxPrice,
         "min_rating": ?minRating,
-        if (date != null) "date": formatApiDate(date),
       },
     );
     return SitterListResponseEntity.fromJson(response);
   }
 
-  // GET /sitters/:id -> profile , services , reviews , unavailable days
+  // GET /sitters/:id -> profile , services , reviews
   static Future<SitterItem?> getSitter(
     int id, {
     double? lat,
@@ -134,18 +117,40 @@ class BookingsRepo {
     return data == null ? null : SitterItem.fromJson(data);
   }
 
+  // PUT /sitter/me -> creates or updates my profile
+  static Future<SitterItem> saveMySitterProfile(
+    Map<String, dynamic> body,
+  ) async {
+    var response = await HttpUtil().put('sitter/me', data: body);
+    return SitterItem.fromJson(response["data"]);
+  }
+
+  // POST /sitter/subscription/checkout -> the Stripe payment page
+  static Future<String> startSitterCheckout() async {
+    var response = await HttpUtil().post('sitter/subscription/checkout');
+    return response["data"]["url"];
+  }
+
+  // the latest state from Stripe -> my profile , null when I have none
+  static Future<SitterItem?> syncSitterSubscription() =>
+      _subscriptionAction('sync');
+
+  // stays active until the paid period ends
+  static Future<SitterItem?> cancelSitterSubscription() =>
+      _subscriptionAction('cancel');
+
+  static Future<SitterItem?> resumeSitterSubscription() =>
+      _subscriptionAction('resume');
+
+  static Future<SitterItem?> _subscriptionAction(String action) async {
+    var response = await HttpUtil().post('sitter/subscription/$action');
+    var data = response["data"];
+    return data == null ? null : SitterItem.fromJson(data);
+  }
+
   // GET /sitter/requests -> bookings made with me as the sitter
   static Future<BookingListResponseEntity> getSitterRequests() async {
     var response = await HttpUtil().get('sitter/requests');
     return BookingListResponseEntity.fromJson(response);
-  }
-
-  // PUT /sitter/availability -> my unavailable days
-  static Future<List<String>> saveAvailability(List<DateTime> dates) async {
-    var response = await HttpUtil().put(
-      'sitter/availability',
-      data: {"dates": dates.map(formatApiDate).toList()},
-    );
-    return List<String>.from(response["data"] ?? []);
   }
 }

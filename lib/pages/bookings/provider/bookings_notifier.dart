@@ -54,7 +54,7 @@ class BookingsNotifier extends _$BookingsNotifier {
   Future<(SitterItem?, int)> _loadSitter() async {
     try {
       var profile = await BookingsRepo.getMySitterProfile();
-      if (profile == null || !profile.approved) return (profile, 0);
+      if (profile == null || !profile.hasSubscribed) return (profile, 0);
       var requests = await BookingsRepo.getSitterRequests();
       int pending = (requests.data ?? [])
           .where((b) => b.status == "pending")

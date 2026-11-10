@@ -13,7 +13,7 @@ import 'package:smart_pet_care/pages/marketplace/view/widgets/marketplace_widget
 import 'package:smart_pet_care/pages/notifications/provider/notifications_provider.dart';
 
 // the bell on Home : every notification , newest first , like the Messages list
-// tap one -> it is read , and the post it is about opens
+// tap one -> it is read , and the post / booking it is about opens
 class NotificationsPage extends ConsumerWidget {
   const NotificationsPage({super.key});
 
@@ -22,6 +22,9 @@ class NotificationsPage extends ConsumerWidget {
     if (n.animalId != null) {
       Navigator.of(context)
           .pushNamed(AppRoutesNames.ADOPTION_DETAIL, arguments: n.animalId);
+    } else if (n.bookingId != null) {
+      Navigator.of(context)
+          .pushNamed(AppRoutesNames.BOOKING_DETAIL, arguments: n.bookingId);
     }
   }
 

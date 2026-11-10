@@ -104,14 +104,11 @@ class AppRoutesNames {
   // pass the sitter id
   static const String SITTER_PROFILE = "/sitterProfile";
 
-  // pass the SitterItem (with services + unavailable days)
+  // pass the SitterItem (with services)
   static const String SITTER_BOOKING = "/sitterBooking";
 
   // sitter mode : bookings made with me
   static const String SITTER_REQUESTS = "/sitterRequests";
 
-  static const String SITTER_AVAILABILITY = "/sitterAvailability";
 
-  // pass the BookingItem
-  static const String BOOKING_CHAT = "/bookingChat";
 }

@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
-import 'package:smart_pet_care/common/routes/app_routes_names.dart';
 import 'package:smart_pet_care/common/services/push_notifications.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/widgets/app_bar.dart';
-import 'package:smart_pet_care/main.dart';
 import 'package:smart_pet_care/pages/bookings/controller/booking_actions.dart';
 import 'package:smart_pet_care/pages/bookings/repo/bookings_repo.dart';
 import 'package:smart_pet_care/pages/bookings/view/widgets/booking_widgets.dart';
@@ -109,42 +107,38 @@ class _SitterRequestsState extends State<SitterRequests> {
     } else {
       content = cardList([
         for (var booking in list)
-          Column(
-            children: [
-              bookingCard(
-                booking: booking,
-                onTap: () async {
-                  await BookingActions.openDetail(booking.id!);
-                  if (mounted) _load();
-                },
-              ),
-              if (booking.status == "pending") ...[
-                SizedBox(height: 8.h),
-                Row(
-                  children: [
-                    Expanded(
-                      child: smallButton(
-                        label: "Reject",
-                        color: AppColors.primaryElementError,
-                        onTap: _busy.contains(booking.id)
-                            ? null
-                            : () => _act(booking, "reject"),
+          bookingCard(
+            booking: booking,
+            onTap: () async {
+              await BookingActions.openDetail(booking.id!);
+              if (mounted) _load();
+            },
+            // accept / reject inside the request's own card
+            footer: booking.status == "pending"
+                ? Row(
+                    children: [
+                      Expanded(
+                        child: smallButton(
+                          label: "Reject",
+                          color: AppColors.primaryElementError,
+                          onTap: _busy.contains(booking.id)
+                              ? null
+                              : () => _act(booking, "reject"),
+                        ),
                       ),
-                    ),
-                    SizedBox(width: 10.w),
-                    Expanded(
-                      child: smallButton(
-                        label: "Accept",
-                        filled: true,
-                        onTap: _busy.contains(booking.id)
-                            ? null
-                            : () => _act(booking, "accept"),
+                      SizedBox(width: 10.w),
+                      Expanded(
+                        child: smallButton(
+                          label: "Accept",
+                          filled: true,
+                          onTap: _busy.contains(booking.id)
+                              ? null
+                              : () => _act(booking, "accept"),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
-            ],
+                    ],
+                  )
+                : null,
           ),
       ]);
     }
@@ -152,16 +146,7 @@ class _SitterRequestsState extends State<SitterRequests> {
     return Scaffold(
       backgroundColor: AppColors.primarySecondaryBackground,
       appBar: buildAppBar(
-        title: "Sitter requests",
-        actions: [
-          IconButton(
-            tooltip: "My availability",
-            icon: const Icon(Icons.event_busy_outlined),
-            onPressed: () => navKey.currentState?.pushNamed(
-              AppRoutesNames.SITTER_AVAILABILITY,
-            ),
-          ),
-        ],
+        title: "Sitter Mode",
       ),
       body: SafeArea(
         child: RefreshIndicator(

@@ -8,7 +8,7 @@ import 'package:smart_pet_care/pages/bookings/provider/sitters_state.dart';
 import 'package:smart_pet_care/pages/bookings/repo/bookings_repo.dart';
 part 'sitters_notifier.g.dart';
 
-// approved sitters , with search + filters
+// subscribed sitters , with search + filters
 @riverpod
 class SittersNotifier extends _$SittersNotifier {
   int _requestId = 0;
@@ -39,7 +39,6 @@ class SittersNotifier extends _$SittersNotifier {
         animal: state.animal,
         maxPrice: state.maxPrice,
         minRating: state.minRating,
-        date: state.date,
       );
       if (!ref.mounted || requestId != _requestId) return;
       if (result.code != 200 || result.data == null) {
@@ -70,14 +69,12 @@ class SittersNotifier extends _$SittersNotifier {
     required String? animal,
     required double? maxPrice,
     required double? minRating,
-    required DateTime? date,
   }) async {
     state = state.withFilters(
       service: service,
       animal: animal,
       maxPrice: maxPrice,
       minRating: minRating,
-      date: date,
     );
     await load();
   }

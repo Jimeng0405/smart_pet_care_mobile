@@ -318,7 +318,7 @@ Widget bookingEntryCards({
   );
 }
 
-// banner for an approved sitter : open the sitter requests
+// banner for a sitter : open the sitter requests
 Widget sitterModeBanner({
   required int pending,
   required void Function() onTap,
@@ -354,7 +354,7 @@ Widget sitterModeBanner({
                 ),
                 Text(
                   pending == 0
-                      ? "Your booking requests & availability"
+                      ? "Your booking requests"
                       : "$pending new request${pending == 1 ? "" : "s"} waiting",
                   style: TextStyle(
                     fontSize: 12.sp,
@@ -476,74 +476,96 @@ Widget typeFilterBar({
 }
 
 // one booking : type icon , title , who , when , pets , status
+// footer : shown inside the card under a line , exp : Reject / Accept
 Widget bookingCard({
   required BookingItem booking,
   required void Function() onTap,
+  Widget? footer,
 }) {
   Color statusColor = bookingStatusColor(booking.status);
   return GestureDetector(
     onTap: onTap,
     child: plainCard(
-      Padding(
-        padding: EdgeInsets.all(14.w),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            booking.type == "sitter"
-                ? personAvatar(
-                    bookingCounterpart(booking),
-                    booking.isSitterView ? null : booking.sitter_avatar,
-                    size: 44,
-                  )
-                : roundIcon(bookingTypeIcon(booking.type)),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          bookingTitle(booking),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 15.sp,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.primaryText,
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: 8.w),
-                      statusBadge(
-                        bookingStatusLabel(booking.status, type: booking.type),
-                        statusColor,
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 3.h),
-                  Text(
-                    bookingCounterpart(booking),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13.sp,
-                      color: AppColors.primarySecondaryElementText,
-                    ),
-                  ),
-                  SizedBox(height: 6.h),
-                  _iconText(Icons.schedule, bookingWhen(booking)),
-                  if (booking.pets.isNotEmpty) ...[
-                    SizedBox(height: 3.h),
-                    _iconText(Icons.pets, booking.petNames),
-                  ],
-                ],
+      Column(
+        children: [
+          _bookingCardBody(booking, statusColor),
+          if (footer != null) ...[
+            Divider(height: 1, color: Colors.grey.withValues(alpha: 0.2)),
+            // taps here (also on a disabled button) don't open the booking
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {},
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(14.w, 10.h, 14.w, 12.h),
+                child: footer,
               ),
             ),
           ],
-        ),
+        ],
       ),
+    ),
+  );
+}
+
+Widget _bookingCardBody(BookingItem booking, Color statusColor) {
+  return Padding(
+    padding: EdgeInsets.all(14.w),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        booking.type == "sitter"
+            ? personAvatar(
+                bookingCounterpart(booking),
+                booking.isSitterView ? null : booking.sitter_avatar,
+                size: 44,
+              )
+            : roundIcon(bookingTypeIcon(booking.type)),
+        SizedBox(width: 12.w),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      bookingTitle(booking),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primaryText,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 8.w),
+                  statusBadge(
+                    bookingStatusLabel(booking.status, type: booking.type),
+                    statusColor,
+                  ),
+                ],
+              ),
+              SizedBox(height: 3.h),
+              Text(
+                bookingCounterpart(booking),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13.sp,
+                  color: AppColors.primarySecondaryElementText,
+                ),
+              ),
+              SizedBox(height: 6.h),
+              _iconText(Icons.schedule, bookingWhen(booking)),
+              if (booking.pets.isNotEmpty) ...[
+                SizedBox(height: 3.h),
+                _iconText(Icons.pets, booking.petNames),
+              ],
+            ],
+          ),
+        ),
+      ],
     ),
   );
 }
@@ -717,14 +739,6 @@ Widget sitterCard({
                           ),
                         ),
                       ),
-                      if (sitter.approved) ...[
-                        SizedBox(width: 4.w),
-                        Icon(
-                          Icons.verified,
-                          size: 16.sp,
-                          color: AppColors.primaryElement,
-                        ),
-                      ],
                       const Spacer(),
                       ratingLabel(sitter.rating, sitter.review_count),
                     ],

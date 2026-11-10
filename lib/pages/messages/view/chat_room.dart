@@ -7,6 +7,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
 import 'package:smart_pet_care/common/services/chat_service.dart';
+import 'package:smart_pet_care/common/services/push_notifications.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/utils/date_format.dart';
 import 'package:smart_pet_care/common/utils/community_format.dart';
@@ -91,6 +92,8 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
     if (_chatId != null) return;
     _chatId = ModalRoute.of(context)?.settings.arguments as String?;
     if (_chatId == null) return;
+    // no push for this chat's messages while it is open
+    PushNotifications.openChatId = _chatId;
     _messageStream = ChatService.watchMessages(_chatId!);
     _chatSub = ChatService.watchChat(_chatId!).listen(
       (chat) {
@@ -125,6 +128,9 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
 
   @override
   void dispose() {
+    if (PushNotifications.openChatId == _chatId) {
+      PushNotifications.openChatId = null;
+    }
     _chatSub?.cancel();
     _input.dispose();
     super.dispose();
@@ -501,24 +507,18 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
       }
     } else {
       bool adopted = animal?.isAdopted ?? false;
-      bool adoptedByThem =
-          adopted && animal?.adoptedByUid == copy.askerUid;
+      bool adoptedByThem = adopted && animal?.adoptedByUid == copy.askerUid;
       status = Row(
         children: [
           adopted
               ? communityBadge("ADOPTED", color: adoptedColor)
-              : communityBadge(
-                  "AVAILABLE",
-                  color: AppColors.primaryElement,
-                ),
+              : communityBadge("AVAILABLE", color: AppColors.primaryElement),
           if (animal != null) ...[
             SizedBox(width: 6.w),
             Flexible(
               child: Text(
                 adoptedByThem
-                    ? (iAmPoster
-                          ? "by ${chat.otherName(_me)}"
-                          : "by you")
+                    ? (iAmPoster ? "by ${chat.otherName(_me)}" : "by you")
                     : animal.areaLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -941,11 +941,7 @@ class _ChatRoomPageState extends ConsumerState<ChatRoomPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            staticMap(
-              point,
-              height: 130.h,
-              onTap: () => openInMaps(point),
-            ),
+            staticMap(point, height: 130.h, onTap: () => openInMaps(point)),
             Padding(
               padding: EdgeInsets.fromLTRB(8.w, 6.h, 8.w, 2.h),
               child: Text(

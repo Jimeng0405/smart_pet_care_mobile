@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
+import 'package:smart_pet_care/common/services/chat_service.dart';
 import 'package:smart_pet_care/common/services/reminder_notifications.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/widgets/popup_messages.dart';
@@ -164,10 +165,26 @@ class BookingActions {
     );
   }
 
+  // owner <-> sitter chat in Messages , one per pair of people (not per booking)
   static Future<void> openChat(BookingItem booking) async {
+    bool iAmSitter = booking.isSitterView;
+    String? otherUid = iAmSitter ? booking.owner_uid : booking.sitter_uid;
+    if (otherUid == null || ChatService.myUid == null) {
+      toastInfo(msg: "Chat isn't available for this booking");
+      return;
+    }
+    String chatId = ChatService.openDirectChat(
+      otherUid: otherUid,
+      otherName:
+          (iAmSitter ? booking.owner_name : booking.sitter_name) ??
+          (iAmSitter ? "Pet owner" : "Sitter"),
+      otherAvatar: iAmSitter ? booking.owner_avatar : booking.sitter_avatar,
+      onError: (_) =>
+          toastInfo(msg: "Couldn't open the chat. Please try again"),
+    );
     await navKey.currentState?.pushNamed(
-      AppRoutesNames.BOOKING_CHAT,
-      arguments: booking,
+      AppRoutesNames.CHAT_ROOM,
+      arguments: chatId,
     );
   }
 

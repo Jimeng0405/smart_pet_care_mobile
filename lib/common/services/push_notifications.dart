@@ -8,7 +8,7 @@ import 'package:smart_pet_care/common/services/http_util.dart';
 import 'package:smart_pet_care/common/services/reminder_notifications.dart';
 import 'package:smart_pet_care/main.dart';
 
-// Push notifications (FCM) for bookings : new request , accepted , started , chat message ...
+// Push notifications (FCM) : booking changes , new messages in Messages ...
 // The server sends them (see the backend utils/push.js) to the tokens saved with POST /devices.
 // start() after signing in , stop() before signing out.
 class PushNotifications {
@@ -18,8 +18,8 @@ class PushNotifications {
   // bumped for every booking push , so open booking pages reload
   static final ValueNotifier<int> bookingChanges = ValueNotifier(0);
 
-  // the chat that is open right now , its messages don't need a notification
-  static int? openChatBookingId;
+  // the Messages chat open right now , its messages don't need a notification
+  static String? openChatId;
 
   static Future<void> start() async {
     if (_started) return;
@@ -103,8 +103,7 @@ class PushNotifications {
     bookingChanges.value++;
     var data = message.data;
     bool isOpenChat =
-        data["type"] == "chat" &&
-        int.tryParse("${data["booking_id"]}") == openChatBookingId;
+        data["type"] == "message" && data["chat_id"] == openChatId;
     // iOS already shows it (presentation options above)
     if (isOpenChat || !Platform.isAndroid || message.notification == null) {
       return;
@@ -118,9 +117,20 @@ class PushNotifications {
 
   // open the booking (or the adoption listing) of a push
   static void openFromData(Map<String, dynamic> data) {
-    // someone applied to adopt my animal
+    // a new message : open that chat (unless it is already open)
+    var chatId = data["chat_id"];
+    if (data["type"] == "message" && chatId is String) {
+      if (chatId != openChatId) {
+        navKey.currentState?.pushNamed(
+          AppRoutesNames.CHAT_ROOM,
+          arguments: chatId,
+        );
+      }
+      return;
+    }
+    // an adoption : someone applied to adopt my animal / I was approved
     int? animalId = int.tryParse("${data["animal_id"]}");
-    if (data["type"] == "adoption_application" && animalId != null) {
+    if (animalId != null) {
       navKey.currentState?.pushNamed(
         AppRoutesNames.ADOPTION_DETAIL,
         arguments: animalId,

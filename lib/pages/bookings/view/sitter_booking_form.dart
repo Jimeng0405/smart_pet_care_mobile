@@ -18,7 +18,7 @@ import 'package:smart_pet_care/pages/reminders/view/widgets/reminder_widgets.dar
 
 // book a sitter : service , start / end , pets , special instructions , emergency contact
 // sent as pending , the sitter accepts or rejects
-// route argument : the SitterItem from the profile (services + unavailable days)
+// route argument : the SitterItem from the profile (with services)
 class SitterBookingForm extends StatefulWidget {
   const SitterBookingForm({super.key});
 
@@ -61,7 +61,7 @@ class _SitterBookingFormState extends State<SitterBookingForm> {
     var args = ModalRoute.of(context)?.settings.arguments;
     _sitter = args is SitterItem ? args : null;
     DateTime now = DateTime.now();
-    DateTime day = _firstFreeDay(DateTime(now.year, now.month, now.day + 1));
+    DateTime day = DateTime(now.year, now.month, now.day + 1);
     _start = DateTime(day.year, day.month, day.day, 9);
     _service = _sitter?.services.isNotEmpty == true
         ? _sitter!.services.first.service
@@ -79,17 +79,6 @@ class _SitterBookingFormState extends State<SitterBookingForm> {
 
   SitterService? get _selected =>
       _service == null ? null : _sitter?.serviceOf(_service!);
-
-  bool _isFree(DateTime day) =>
-      !(_sitter?.unavailable_dates.contains(formatApiDate(day)) ?? false);
-
-  DateTime _firstFreeDay(DateTime from) {
-    DateTime day = dateOnly(from);
-    for (int i = 0; i < 120 && !_isFree(day); i++) {
-      day = DateTime(day.year, day.month, day.day + 1);
-    }
-    return day;
-  }
 
   // walking : 1 hour , overnight / sitter's place : the next morning , visits : 1 hour the same day
   DateTime _defaultEnd(DateTime start) {
@@ -131,18 +120,6 @@ class _SitterBookingFormState extends State<SitterBookingForm> {
     }
   }
 
-  // a day in the booking the sitter isn't free , or null
-  DateTime? _busyDay() {
-    for (
-      var day = dateOnly(_start);
-      !day.isAfter(dateOnly(_end));
-      day = DateTime(day.year, day.month, day.day + 1)
-    ) {
-      if (!_isFree(day)) return day;
-    }
-    return null;
-  }
-
   String? _validate() {
     if (_service == null) return "Choose a service";
     if (_petIds.isEmpty) return "Choose at least one pet";
@@ -152,10 +129,6 @@ class _SitterBookingFormState extends State<SitterBookingForm> {
     if (!_end.isAfter(_start)) return "The end must be after the start";
     if (_end.difference(_start).inDays > 60) {
       return "A booking can be at most 60 days";
-    }
-    var busy = _busyDay();
-    if (busy != null) {
-      return "The sitter is not available on ${formatShortDate(busy)}";
     }
     return null;
   }
@@ -349,16 +322,12 @@ class _SitterBookingFormState extends State<SitterBookingForm> {
                 text: formatFullDate(value),
                 onTap: () async {
                   DateTime today = dateOnly(DateTime.now());
-                  DateTime initial = _firstFreeDay(
-                    value.isBefore(today) ? today : value,
-                  );
+                  DateTime initial = value.isBefore(today) ? today : value;
                   var date = await showDateCalendar(
                     context,
                     initial: initial,
                     firstDate: today,
                     lastDate: today.add(const Duration(days: 120)),
-                    // the sitter's busy days can't be picked
-                    selectable: _isFree,
                   );
                   if (date != null) {
                     onChange(

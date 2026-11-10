@@ -6,12 +6,11 @@ import 'package:smart_pet_care/common/utils/app_locale.dart';
 import 'package:smart_pet_care/common/utils/constants.dart';
 import 'package:smart_pet_care/pages/application/view/application.dart';
 import 'package:smart_pet_care/pages/chatbot/view/chatbot.dart';
-import 'package:smart_pet_care/pages/bookings/view/booking_chat.dart';
 import 'package:smart_pet_care/pages/bookings/view/booking_detail.dart';
 import 'package:smart_pet_care/pages/bookings/view/place_detail.dart';
 import 'package:smart_pet_care/pages/bookings/view/places_page.dart';
 import 'package:smart_pet_care/pages/bookings/view/save_visit.dart';
-import 'package:smart_pet_care/pages/bookings/view/sitter_availability.dart';
+import 'package:smart_pet_care/pages/bookings/view/sitter_application.dart';
 import 'package:smart_pet_care/pages/bookings/view/sitter_booking_form.dart';
 import 'package:smart_pet_care/pages/bookings/view/sitter_list.dart';
 import 'package:smart_pet_care/pages/bookings/view/sitter_profile.dart';
@@ -85,11 +84,6 @@ class AppPages {
       ),
       RouteEntity(path: AppRoutesNames.SITTER_REQUESTS, page: SitterRequests()),
       RouteEntity(
-        path: AppRoutesNames.SITTER_AVAILABILITY,
-        page: SitterAvailability(),
-      ),
-      RouteEntity(path: AppRoutesNames.BOOKING_CHAT, page: BookingChat()),
-      RouteEntity(
         path: AppRoutesNames.NOTIFICATIONS,
         page: NotificationsPage(),
       ),
@@ -124,14 +118,11 @@ class AppPages {
       RouteEntity(path: AppRoutesNames.EDIT_PROFILE, page: EditProfile()),
       RouteEntity(path: AppRoutesNames.SETTINGS, page: Settings()),
       RouteEntity(path: AppRoutesNames.CHANGE_PASSWORD, page: ChangePassword()),
-      // TODO : 7.5 sitter application , 7.6 expenses
       RouteEntity(
         path: AppRoutesNames.SITTER_APPLICATION,
-        page: ComingSoon(
-          titleOf: () => tr.becomeSitter,
-          icon: Icons.volunteer_activism_outlined,
-        ),
+        page: SitterApplication(),
       ),
+      // TODO : 7.6 expenses
       RouteEntity(
         path: AppRoutesNames.EXPENSES,
         page: ComingSoon(

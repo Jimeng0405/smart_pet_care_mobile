@@ -13,7 +13,6 @@ class SittersState {
   final String? animal;
   final double? maxPrice;
   final double? minRating;
-  final DateTime? date;
 
   SittersState({
     this.isLoading = true,
@@ -25,7 +24,6 @@ class SittersState {
     this.animal,
     this.maxPrice,
     this.minRating,
-    this.date,
   });
 
   int get filterCount => [
@@ -33,7 +31,6 @@ class SittersState {
     animal,
     maxPrice,
     minRating,
-    date,
   ].where((f) => f != null).length;
 
   // the filters are nullable , so copyWith takes them all (pass the old value to keep one)
@@ -54,7 +51,6 @@ class SittersState {
       animal: animal,
       maxPrice: maxPrice,
       minRating: minRating,
-      date: date,
     );
   }
 
@@ -63,7 +59,6 @@ class SittersState {
     required String? animal,
     required double? maxPrice,
     required double? minRating,
-    required DateTime? date,
   }) {
     return SittersState(
       isLoading: isLoading,
@@ -74,7 +69,6 @@ class SittersState {
       animal: animal,
       maxPrice: maxPrice,
       minRating: minRating,
-      date: date,
     );
   }
 }

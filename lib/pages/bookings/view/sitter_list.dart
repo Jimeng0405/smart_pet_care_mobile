@@ -4,7 +4,6 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/utils/booking_format.dart';
-import 'package:smart_pet_care/common/utils/date_format.dart';
 import 'package:smart_pet_care/common/widgets/app_bar.dart';
 import 'package:smart_pet_care/common/widgets/app_shadow.dart';
 import 'package:smart_pet_care/main.dart';
@@ -13,7 +12,7 @@ import 'package:smart_pet_care/pages/bookings/provider/sitters_state.dart';
 import 'package:smart_pet_care/pages/bookings/view/widgets/booking_widgets.dart';
 import 'package:smart_pet_care/pages/reminders/view/widgets/reminder_widgets.dart';
 
-// admin-approved sitters : search by area / name , filter by service , animal , price , rating , date
+// subscribed sitters : search by area / name , filter by service , animal , price , rating
 class SitterList extends ConsumerStatefulWidget {
   const SitterList({super.key});
 
@@ -141,7 +140,6 @@ class _SitterListState extends ConsumerState<SitterList> {
                           animal: state.animal,
                           maxPrice: state.maxPrice,
                           minRating: state.minRating,
-                          date: state.date,
                         ),
                       ),
                       SizedBox(width: 8.w),
@@ -149,17 +147,6 @@ class _SitterListState extends ConsumerState<SitterList> {
                   ],
                 ),
               ),
-              if (state.date != null)
-                Padding(
-                  padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 0),
-                  child: Text(
-                    "Free on ${formatFullDate(state.date!)}",
-                    style: TextStyle(
-                      fontSize: 13.sp,
-                      color: AppColors.primaryElement,
-                    ),
-                  ),
-                ),
               SizedBox(height: 12.h),
               content,
             ],
@@ -175,7 +162,6 @@ class _SitterListState extends ConsumerState<SitterList> {
     String? animal = state.animal;
     double? maxPrice = state.maxPrice;
     double? minRating = state.minRating;
-    DateTime? date = state.date;
 
     var apply = await showModalBottomSheet<bool>(
       context: context,
@@ -208,7 +194,6 @@ class _SitterListState extends ConsumerState<SitterList> {
                         onPressed: () => setSheet(() {
                           service = animal = null;
                           maxPrice = minRating = null;
-                          date = null;
                         }),
                         child: const Text("Clear"),
                       ),
@@ -262,27 +247,6 @@ class _SitterListState extends ConsumerState<SitterList> {
                           setSheet(() => minRating = minRating == r ? null : r),
                     ),
                 ]),
-                formLabel("Available on"),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20.w),
-                  child: pickerField(
-                    icon: Icons.event_available_outlined,
-                    text: date == null ? "Any day" : formatFullDate(date!),
-                    onClear: date == null
-                        ? null
-                        : () => setSheet(() => date = null),
-                    onTap: () async {
-                      DateTime today = dateOnly(DateTime.now());
-                      var picked = await showDateCalendar(
-                        sheetContext,
-                        initial: date ?? today,
-                        firstDate: today,
-                        lastDate: today.add(const Duration(days: 120)),
-                      );
-                      if (picked != null) setSheet(() => date = picked);
-                    },
-                  ),
-                ),
                 SizedBox(height: 20.h),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 20.w),
@@ -310,7 +274,6 @@ class _SitterListState extends ConsumerState<SitterList> {
             animal: animal,
             maxPrice: maxPrice,
             minRating: minRating,
-            date: date,
           );
     }
   }

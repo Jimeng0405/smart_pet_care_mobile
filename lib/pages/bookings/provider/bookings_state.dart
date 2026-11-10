@@ -24,7 +24,8 @@ class BookingsState {
     this.pendingRequests = 0,
   });
 
-  bool get isSitter => sitterProfile?.approved ?? false;
+  // also after the subscription ended : accepted bookings still have to be finished
+  bool get isSitter => sitterProfile?.hasSubscribed ?? false;
 
   bool _matchesType(BookingItem b) => type == null || b.type == type;
 

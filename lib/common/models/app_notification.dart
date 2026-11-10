@@ -6,12 +6,15 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 // see firestore.rules : a user reads only their own and may only flip `read`
 class AppNotification {
   final String id;
-  // adoption_application (to the poster) , adoption_approved (to the adopter)
+  // adoption_application (to the poster) , adoption_approved (to the adopter) ,
+  // booking_request (to the sitter)
   final String type;
   final String title;
   final String body;
   // the adoption listing it is about
   final int? animalId;
+  // the sitter booking it is about
+  final int? bookingId;
   final String? photo;
   // who did it , exp : the person who applied
   final String? actorName;
@@ -25,6 +28,7 @@ class AppNotification {
     required this.title,
     required this.body,
     this.animalId,
+    this.bookingId,
     this.photo,
     this.actorName,
     this.actorAvatar,
@@ -43,6 +47,7 @@ class AppNotification {
       title: d["title"] ?? "",
       body: d["body"] ?? "",
       animalId: (d["animal_id"] as num?)?.toInt(),
+      bookingId: (d["booking_id"] as num?)?.toInt(),
       photo: d["photo"],
       actorName: d["actor_name"],
       actorAvatar: d["actor_avatar"],

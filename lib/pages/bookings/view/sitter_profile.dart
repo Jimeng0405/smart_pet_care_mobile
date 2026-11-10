@@ -16,7 +16,7 @@ import 'package:smart_pet_care/pages/bookings/view/widgets/booking_widgets.dart'
 import 'package:smart_pet_care/pages/reminders/view/widgets/reminder_widgets.dart';
 
 // one sitter : photo , bio , experience , animals , services + prices , area ,
-// rating , verified badge , the next two weeks , reviews , Book button
+// rating , reviews , Book button
 // route argument : the sitter id
 class SitterProfile extends StatefulWidget {
   const SitterProfile({super.key});
@@ -112,8 +112,6 @@ class _SitterProfileState extends State<SitterProfile> {
                 ),
             ],
           ),
-          sectionTitle("Next 2 weeks"),
-          _availability(sitter),
           sectionTitle("Reviews (${sitter.review_count})"),
           if (sitter.reviews.isEmpty)
             reminderMessageBox(child: text14Normal(text: "No reviews yet"))
@@ -170,7 +168,9 @@ class _SitterProfileState extends State<SitterProfile> {
           : SafeArea(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(0, 8.h, 0, 8.h),
+                // heightFactor 1 : only as tall as the button , not the whole screen
                 child: Center(
+                  heightFactor: 1,
                   child: appButton(
                     buttonName:
                         "Book ${sitter.name?.split(" ").first ?? "sitter"}",
@@ -207,24 +207,8 @@ class _SitterProfileState extends State<SitterProfile> {
                           ),
                         ),
                       ),
-                      if (sitter.approved) ...[
-                        SizedBox(width: 6.w),
-                        Icon(
-                          Icons.verified,
-                          size: 18.sp,
-                          color: AppColors.primaryElement,
-                        ),
-                      ],
                     ],
                   ),
-                  if (sitter.approved)
-                    Text(
-                      "Verified by Smart Pet Care",
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        color: AppColors.primaryElement,
-                      ),
-                    ),
                   SizedBox(height: 4.h),
                   ratingLabel(sitter.rating, sitter.review_count, size: 14),
                 ],
@@ -256,63 +240,6 @@ class _SitterProfileState extends State<SitterProfile> {
           SizedBox(height: 6.h),
           statusBadge("This is your profile", AppColors.primaryElement),
         ],
-      ],
-    );
-  }
-
-  // 14 small day boxes , grey + crossed = not available
-  Widget _availability(SitterItem sitter) {
-    DateTime today = dateOnly(DateTime.now());
-    Set<String> busy = sitter.unavailable_dates.toSet();
-    return infoCard(
-      children: [
-        Wrap(
-          spacing: 6.w,
-          runSpacing: 6.h,
-          children: [
-            for (int i = 0; i < 14; i++)
-              () {
-                DateTime day = DateTime(today.year, today.month, today.day + i);
-                bool free = !busy.contains(formatApiDate(day));
-                return Container(
-                  width: 38.w,
-                  padding: EdgeInsets.symmetric(vertical: 6.h),
-                  decoration: BoxDecoration(
-                    color: free
-                        ? AppColors.primaryElementStatus.withValues(alpha: 0.12)
-                        : AppColors.primaryFourthElementText.withValues(
-                            alpha: 0.4,
-                          ),
-                    borderRadius: BorderRadius.circular(8.r),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        formatShortDate(day).substring(0, 3),
-                        style: TextStyle(
-                          fontSize: 10.sp,
-                          color: AppColors.primarySecondaryElementText,
-                        ),
-                      ),
-                      Text(
-                        "${day.day}",
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w600,
-                          color: free
-                              ? AppColors.primaryText
-                              : AppColors.primaryThirdElementText,
-                          decoration: free ? null : TextDecoration.lineThrough,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }(),
-          ],
-        ),
-        SizedBox(height: 8.h),
-        text14Normal(text: "Crossed out days are not available."),
       ],
     );
   }

@@ -110,6 +110,10 @@ class BookingItem {
   String? sitter_name;
   String? sitter_phone;
   String? sitter_avatar;
+  // Firebase uids , for the chat in Messages
+  String? sitter_uid;
+  String? owner_uid;
+  String? owner_avatar;
   String? owner_name;
   String? owner_phone;
   List<BookingPet> pets;
@@ -145,6 +149,9 @@ class BookingItem {
     this.sitter_name,
     this.sitter_phone,
     this.sitter_avatar,
+    this.sitter_uid,
+    this.owner_uid,
+    this.owner_avatar,
     this.owner_name,
     this.owner_phone,
     this.pets = const [],
@@ -182,6 +189,9 @@ class BookingItem {
       sitter_name: json["sitter_name"],
       sitter_phone: json["sitter_phone"],
       sitter_avatar: json["sitter_avatar"],
+      sitter_uid: json["sitter_uid"],
+      owner_uid: json["owner_uid"],
+      owner_avatar: json["owner_avatar"],
       owner_name: json["owner_name"],
       owner_phone: json["owner_phone"],
       pets: json["pets"] == null
@@ -209,6 +219,14 @@ class BookingItem {
   DateTime? get endAtLocal => _local(end_at);
 
   bool get isSitterView => role == "sitter";
+
+  // accepted (or an older in_progress) and its start time has come
+  bool canCompleteAt(DateTime now) {
+    var start = startAtLocal;
+    return (status == "accepted" || status == "in_progress") &&
+        start != null &&
+        !start.isAfter(now);
+  }
 
   // exp : "Milo, Luna"
   String get petNames => pets.map((p) => p.name ?? "").join(", ");
@@ -285,7 +303,33 @@ class SitterReview {
   DateTime? get createdAtLocal => _local(created_at);
 }
 
-// an approved sitter (the list) , or the full profile (GET /sitters/:id , GET /sitter/me)
+// my paid sitter subscription (Stripe) , only on GET /sitter/me
+class SitterSubscription {
+  // Stripe's status : active , past_due , canceled ...
+  final String status;
+  // paid until
+  final DateTime? periodEnd;
+  // cancelled , stays active until periodEnd
+  final bool cancelAtPeriodEnd;
+
+  const SitterSubscription({
+    required this.status,
+    this.periodEnd,
+    this.cancelAtPeriodEnd = false,
+  });
+
+  bool get paymentFailed => status == "past_due" || status == "unpaid";
+
+  factory SitterSubscription.fromJson(Map<String, dynamic> json) {
+    return SitterSubscription(
+      status: json["status"] ?? "",
+      periodEnd: _local(json["period_end"]),
+      cancelAtPeriodEnd: json["cancel_at_period_end"] ?? false,
+    );
+  }
+}
+
+// a sitter with an active subscription (the list) , or the full profile (GET /sitters/:id , GET /sitter/me)
 class SitterItem {
   int? id;
   String? name;
@@ -296,7 +340,10 @@ class SitterItem {
   String? service_area;
   double? lat;
   double? lng;
-  bool approved;
+  // has a paid subscription right now , owners can find and book them
+  bool active;
+  // null = never subscribed
+  SitterSubscription? subscription;
   double rating;
   int review_count;
   double? min_price;
@@ -304,8 +351,6 @@ class SitterItem {
   List<SitterService> services;
   // profile only
   List<SitterReview> reviews;
-  // 'YYYY-MM-DD'
-  List<String> unavailable_dates;
   bool is_me;
 
   SitterItem({
@@ -318,14 +363,14 @@ class SitterItem {
     this.service_area,
     this.lat,
     this.lng,
-    this.approved = false,
+    this.active = false,
+    this.subscription,
     this.rating = 0,
     this.review_count = 0,
     this.min_price,
     this.distance_km,
     this.services = const [],
     this.reviews = const [],
-    this.unavailable_dates = const [],
     this.is_me = false,
   });
 
@@ -342,7 +387,10 @@ class SitterItem {
       service_area: json["service_area"],
       lat: _toDouble(json["lat"]),
       lng: _toDouble(json["lng"]),
-      approved: json["approved"] ?? false,
+      active: json["active"] ?? false,
+      subscription: json["subscription"] == null
+          ? null
+          : SitterSubscription.fromJson(json["subscription"]),
       rating: _toDouble(json["rating"]) ?? 0,
       review_count: json["review_count"] ?? 0,
       min_price: _toDouble(json["min_price"]),
@@ -357,12 +405,12 @@ class SitterItem {
           : List<SitterReview>.from(
               (json["reviews"] as List).map((x) => SitterReview.fromJson(x)),
             ),
-      unavailable_dates: json["unavailable_dates"] == null
-          ? []
-          : List<String>.from(json["unavailable_dates"]),
       is_me: json["is_me"] ?? false,
     );
   }
+
+  // has paid at least once : keeps the sitter side , to finish accepted bookings after it ended
+  bool get hasSubscribed => subscription != null;
 
   SitterService? serviceOf(String service) {
     for (var s in services) {

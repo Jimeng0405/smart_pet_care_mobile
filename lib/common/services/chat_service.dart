@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
+import 'package:smart_pet_care/common/services/http_util.dart';
 import 'package:smart_pet_care/pages/global.dart';
 
 // One-to-one chats in Firestore (see DirectChat for the layout , firestore.rules for access).
@@ -244,10 +245,17 @@ class ChatService {
       'last_at': FieldValue.serverTimestamp(),
       'unread.${chat.otherUid(me)}': FieldValue.increment(1),
     });
-    batch.commit().catchError((Object e) {
+    batch.commit().then((_) => _notify(chat.id, text)).catchError((Object e) {
       _logError(e);
       onError?.call(e);
     });
+  }
+
+  // the server pushes it to the other member (unless they turned chat notifications off)
+  static void _notify(String chatId, String text) {
+    HttpUtil()
+        .post('messages/$chatId/notify', data: {'text': text})
+        .catchError((Object e) => debugPrint("chat push failed: $e"));
   }
 
   // opened the chat : nothing unread for me any more
