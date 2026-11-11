@@ -10,6 +10,7 @@ import 'package:smart_pet_care/common/widgets/text_widgets.dart';
 import 'package:smart_pet_care/pages/global.dart';
 import 'package:smart_pet_care/pages/reminders/view/widgets/reminder_widgets.dart';
 import 'package:smart_pet_care/common/utils/app_locale.dart';
+import 'package:smart_pet_care/common/utils/constants.dart';
 
 // "Hello, Ali" + today's date , chat & notification icons on the right
 Widget homeHeader({
@@ -126,7 +127,7 @@ Widget petAvatar(PetItem pet, {double size = 56}) {
     child: pet.photo_url == null || pet.photo_url!.isEmpty
         ? fallback
         : Image.network(
-            pet.photo_url!,
+            AppConstants.fileUrl(pet.photo_url!),
             width: size.w,
             height: size.w,
             fit: BoxFit.cover,

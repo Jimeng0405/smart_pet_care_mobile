@@ -11,6 +11,7 @@ import 'package:smart_pet_care/common/utils/community_format.dart';
 import 'package:smart_pet_care/common/widgets/popup_messages.dart';
 import 'package:smart_pet_care/pages/marketplace/view/widgets/marketplace_widgets.dart';
 import 'package:smart_pet_care/common/utils/app_locale.dart';
+import 'package:smart_pet_care/common/utils/constants.dart';
 
 // shared by the Community pages (Lost & Found , Stray Adoption)
 
@@ -1341,7 +1342,7 @@ Widget posterRow(CommunityUser user, {required bool isMe, String? subtitle}) {
         radius: 22.r,
         backgroundColor: AppColors.primaryElement.withValues(alpha: 0.12),
         backgroundImage: user.avatar != null && user.avatar!.isNotEmpty
-            ? NetworkImage(user.avatar!)
+            ? NetworkImage(AppConstants.fileUrl(user.avatar!))
             : null,
         child: user.avatar != null && user.avatar!.isNotEmpty
             ? null

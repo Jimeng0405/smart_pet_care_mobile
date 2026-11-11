@@ -6,6 +6,7 @@ import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/utils/app_locale.dart';
 import 'package:smart_pet_care/common/utils/date_format.dart';
 import 'package:smart_pet_care/common/utils/pet_format.dart';
+import 'package:smart_pet_care/common/utils/constants.dart';
 
 // same blue as AppColors.primaryElement (light) , a PDF is always light
 const _primary = PdfColor.fromInt(0xFF3D3DD8);
@@ -43,7 +44,7 @@ Future<pw.ThemeData> _theme() async {
 Future<pw.ImageProvider?> _photo(String? url) async {
   if (url == null || url.isEmpty) return null;
   try {
-    return await networkImage(url);
+    return await networkImage(AppConstants.fileUrl(url));
   } catch (e) {
     if (kDebugMode) {
       print("Load pet photo for pdf failed: $e");

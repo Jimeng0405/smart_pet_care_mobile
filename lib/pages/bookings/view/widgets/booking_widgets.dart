@@ -8,6 +8,7 @@ import 'package:smart_pet_care/common/widgets/app_shadow.dart';
 import 'package:smart_pet_care/common/widgets/text_widgets.dart';
 import 'package:smart_pet_care/pages/reminders/view/widgets/reminder_widgets.dart';
 import 'package:smart_pet_care/common/utils/app_locale.dart';
+import 'package:smart_pet_care/common/utils/constants.dart';
 
 // ----------------------------------------------------------------------------
 // shared pieces
@@ -111,7 +112,9 @@ Widget personAvatar(String? name, String? url, {double size = 48}) {
   return CircleAvatar(
     radius: (size / 2).w,
     backgroundColor: AppColors.primaryElement.withValues(alpha: 0.12),
-    foregroundImage: url == null || url.isEmpty ? null : NetworkImage(url),
+    foregroundImage: url == null || url.isEmpty
+        ? null
+        : NetworkImage(AppConstants.fileUrl(url)),
     child: Text(
       initials.isEmpty ? "?" : initials,
       style: TextStyle(

@@ -6,6 +6,7 @@ import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/utils/app_locale.dart';
 import 'package:smart_pet_care/common/widgets/app_shadow.dart';
+import 'package:smart_pet_care/common/utils/constants.dart';
 
 // round user photo , a person icon when there is none or it fails to load
 // file : a photo picked on the edit page that is not uploaded yet
@@ -28,7 +29,7 @@ Widget userAvatar({String? url, File? file, double size = 72}) {
     image = fallback;
   } else {
     image = Image.network(
-      url,
+      AppConstants.fileUrl(url),
       width: size.w,
       height: size.w,
       fit: BoxFit.cover,

@@ -9,6 +9,7 @@ import 'package:smart_pet_care/common/widgets/popup_messages.dart';
 import 'package:smart_pet_care/pages/marketplace/repo/marketplace_repo.dart';
 import 'package:smart_pet_care/pages/marketplace/view/widgets/marketplace_widgets.dart';
 import 'package:smart_pet_care/common/utils/app_locale.dart';
+import 'package:smart_pet_care/common/utils/constants.dart';
 
 // actions used by both the listing page and My listings
 
@@ -137,7 +138,9 @@ class _BuyerPicker extends StatelessWidget {
 Widget _avatar(String? url, String name) {
   return CircleAvatar(
     backgroundColor: AppColors.primaryElement.withValues(alpha: 0.12),
-    backgroundImage: url != null && url.isNotEmpty ? NetworkImage(url) : null,
+    backgroundImage: url != null && url.isNotEmpty
+        ? NetworkImage(AppConstants.fileUrl(url))
+        : null,
     child: url != null && url.isNotEmpty
         ? null
         : Text(

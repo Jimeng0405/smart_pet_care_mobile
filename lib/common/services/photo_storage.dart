@@ -1,29 +1,40 @@
 import 'dart:io';
 
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
+import 'package:dio/dio.dart';
+import 'package:smart_pet_care/common/services/http_util.dart';
 
-// photos in Firebase Storage : users/{uid}/{prefix}_{time}.jpg (profile photo , pet photos)
-// one flat folder per user , so the storage rule users/{uid}/{file} covers all of them
+// pet photos and profile photos are saved on our backend (like marketplace / community photos) :
+// POST /uploads/pet-photo or /uploads/avatar -> 'uploads/pets/x.jpg'
+// the server deletes the old file itself when PUT /pets , PUT /me or a delete replaces it
+// show them with AppConstants.fileUrl(path)
 class PhotoStorage {
-  // returns the download url to save on the server
-  // a new name every time , so Image.network does not show the cached old photo
-  static Future<String> upload(File file, {required String prefix}) async {
-    String uid = FirebaseAuth.instance.currentUser!.uid;
-    int time = DateTime.now().millisecondsSinceEpoch;
-    final ref = FirebaseStorage.instance.ref('users/$uid/${prefix}_$time.jpg');
-    await ref.putFile(file, SettableMetadata(contentType: 'image/jpeg'));
-    return await ref.getDownloadURL();
+  static Future<String> uploadPetPhoto(File file) => _upload(file, 'uploads/pet-photo');
+
+  static Future<String> uploadAvatar(File file) => _upload(file, 'uploads/avatar');
+
+  // returns the server path to save in photo_url / avatar
+  static Future<String> _upload(File file, String endpoint) async {
+    var form = FormData.fromMap({
+      'photos': await MultipartFile.fromFile(
+        file.path,
+        contentType: _mediaType(file.path),
+      ),
+    });
+    var response = await HttpUtil().post(
+      endpoint,
+      data: form,
+      options: Options(
+        sendTimeout: const Duration(seconds: 60),
+        receiveTimeout: const Duration(seconds: 60),
+      ),
+    );
+    return List<String>.from(response["data"]["paths"]).first;
   }
 
-  // remove a photo we uploaded before , a Google photo (not in our storage) is left alone
-  static Future<void> delete(String? url) async {
-    if (url == null || !url.contains('firebasestorage.googleapis.com')) return;
-    try {
-      await FirebaseStorage.instance.refFromURL(url).delete();
-    } on FirebaseException catch (e) {
-      // already gone is fine
-      if (e.code != 'object-not-found') rethrow;
-    }
+  static DioMediaType _mediaType(String path) {
+    String lower = path.toLowerCase();
+    if (lower.endsWith('.png')) return DioMediaType('image', 'png');
+    if (lower.endsWith('.webp')) return DioMediaType('image', 'webp');
+    return DioMediaType('image', 'jpeg');
   }
 }

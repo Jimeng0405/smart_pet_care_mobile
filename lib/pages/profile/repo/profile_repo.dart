@@ -29,12 +29,8 @@ class ProfileRepo {
     await HttpUtil().delete('me');
   }
 
-  // Firebase Storage , returns the download url for PUT /me
-  static Future<String> uploadAvatar(File file) {
-    return PhotoStorage.upload(file, prefix: 'avatar');
-  }
-
-  static Future<void> deleteAvatar(String? url) => PhotoStorage.delete(url);
+  // POST /uploads/avatar , returns the server path for PUT /me
+  static Future<String> uploadAvatar(File file) => PhotoStorage.uploadAvatar(file);
 
   // email & password accounts only (the settings page hides it for the others)
   static Future<void> changePassword({

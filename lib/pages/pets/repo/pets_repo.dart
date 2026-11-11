@@ -37,12 +37,8 @@ class PetsRepo {
     await HttpUtil().delete('pets/$id');
   }
 
-  // Firebase Storage , returns the download url for photo_url
-  static Future<String> uploadPhoto(File file) {
-    return PhotoStorage.upload(file, prefix: 'pet');
-  }
-
-  static Future<void> deletePhoto(String? url) => PhotoStorage.delete(url);
+  // POST /uploads/pet-photo , returns the server path for photo_url
+  static Future<String> uploadPhoto(File file) => PhotoStorage.uploadPetPhoto(file);
 
   // GET /pets/:id/vaccinations , newest first
   static Future<VaccinationListResponseEntity> getVaccinations(

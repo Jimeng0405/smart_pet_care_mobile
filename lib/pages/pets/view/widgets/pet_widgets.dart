@@ -9,6 +9,7 @@ import 'package:smart_pet_care/common/utils/date_format.dart';
 import 'package:smart_pet_care/common/utils/pet_format.dart';
 import 'package:smart_pet_care/common/widgets/app_shadow.dart';
 import 'package:smart_pet_care/pages/reminders/view/widgets/reminder_widgets.dart';
+import 'package:smart_pet_care/common/utils/constants.dart';
 
 // round pet photo , the species icon when there is none or it fails to load
 // file : a photo picked on the form that is not uploaded yet
@@ -31,7 +32,7 @@ Widget petPhoto({String? url, File? file, String? species, double size = 56}) {
     image = fallback;
   } else {
     image = Image.network(
-      url,
+      AppConstants.fileUrl(url),
       width: size.w,
       height: size.w,
       fit: BoxFit.cover,

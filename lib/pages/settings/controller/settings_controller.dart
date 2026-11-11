@@ -9,13 +9,11 @@ import 'package:smart_pet_care/common/app_settings/app_settings_notifier.dart';
 import 'package:smart_pet_care/common/global_loader/global_loader.dart';
 import 'package:smart_pet_care/common/models/entities.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
-import 'package:smart_pet_care/common/services/photo_storage.dart';
 import 'package:smart_pet_care/common/services/reminder_notifications.dart';
 import 'package:smart_pet_care/common/services/session.dart';
 import 'package:smart_pet_care/common/utils/app_locale.dart';
 import 'package:smart_pet_care/common/widgets/popup_messages.dart';
 import 'package:smart_pet_care/main.dart';
-import 'package:smart_pet_care/pages/pets/repo/pets_repo.dart';
 import 'package:smart_pet_care/pages/phone_sign_in/repo/phone_sign_in_repo.dart';
 import 'package:smart_pet_care/pages/profile/provider/profile_notifier.dart';
 import 'package:smart_pet_care/pages/profile/repo/profile_repo.dart';
@@ -85,8 +83,7 @@ class SettingsController {
       if (credential == null) return;
       loader.setLoaderValue(true);
       await ProfileRepo.reauthenticate(credential);
-      // our photos in Firebase Storage (profile + pets) , the server can't remove them
-      await _deletePhotos(user);
+      // the server deletes the photo files (profile + pets) with the account
       await ProfileRepo.deleteMe();
       await Session.clear();
       // the sign in page shares this loader , it must not open with the spinner
@@ -119,24 +116,6 @@ class SettingsController {
       toastInfo(msg: serverMsg ?? tr.deleteAccountFailed);
     } finally {
       if (ref.context.mounted) loader.setLoaderValue(false);
-    }
-  }
-
-  // a photo that fails to delete must not stop the account delete
-  Future<void> _deletePhotos(UserProfile user) async {
-    List<String?> urls = [user.avatar];
-    try {
-      final pets = await PetsRepo.getPets();
-      urls.addAll((pets.data ?? []).map((pet) => pet.photo_url));
-    } catch (e) {
-      if (kDebugMode) print("Load pets for delete failed: $e");
-    }
-    for (var url in urls) {
-      try {
-        await PhotoStorage.delete(url);
-      } catch (e) {
-        if (kDebugMode) print("Delete photo failed: $e");
-      }
     }
   }
 

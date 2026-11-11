@@ -61,13 +61,8 @@ class EditProfileController {
       }
 
       if (changes.isNotEmpty) {
+        // the server deletes the old photo file
         await ref.read(profileProvider.notifier).update(changes);
-        // the old photo is not used any more
-        if (changes.containsKey("avatar")) {
-          ProfileRepo.deleteAvatar(oldAvatar).catchError((e) {
-            if (kDebugMode) print("Delete old photo failed: $e");
-          });
-        }
         toastInfo(msg: tr.profileUpdated);
       }
       navKey.currentState?.pop();
@@ -75,8 +70,6 @@ class EditProfileController {
       if (kDebugMode) {
         print("Save profile failed: $e");
       }
-      // the new photo was uploaded but not saved , don't leave it behind
-      if (uploaded != null) ProfileRepo.deleteAvatar(uploaded).ignore();
       toastInfo(msg: _errorMessage(e));
       if (ref.context.mounted) notifier.setSaving(false);
     }

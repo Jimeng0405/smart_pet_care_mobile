@@ -44,7 +44,6 @@ class PetFormController {
 
     final state = ref.read(petFormProvider);
     Map<String, dynamic> body = notifier.body();
-    String? oldPhoto = state.editing?.photo_url;
     notifier.setSaving(true);
     String? uploaded;
     try {
@@ -67,21 +66,14 @@ class PetFormController {
       final result = state.isEditing
           ? await PetsRepo.updatePet(state.editing!.id!, body)
           : await PetsRepo.createPet(body);
+      // the server deletes the old photo file
       if (result.data == null) throw Exception(result.msg);
-      // the old photo is not used any more
-      if (body.containsKey("photo_url")) {
-        PetsRepo.deletePhoto(oldPhoto).catchError((e) {
-          if (kDebugMode) print("Delete old pet photo failed: $e");
-        });
-      }
       toastInfo(msg: state.isEditing ? tr.petUpdated : tr.petAdded);
       navKey.currentState?.pop(PetFormResult.saved);
     } catch (e) {
       if (kDebugMode) {
         print("Save pet failed: $e");
       }
-      // the new photo was uploaded but not saved , don't leave it behind
-      if (uploaded != null) PetsRepo.deletePhoto(uploaded).ignore();
       toastInfo(msg: petsErrorMessage(e));
       if (ref.context.mounted) notifier.setSaving(false);
     }
@@ -104,10 +96,8 @@ class PetFormController {
     final notifier = ref.read(petFormProvider.notifier);
     notifier.setSaving(true);
     try {
+      // the server deletes the photo file too
       await PetsRepo.deletePet(pet.id!);
-      PetsRepo.deletePhoto(pet.photo_url).catchError((e) {
-        if (kDebugMode) print("Delete pet photo failed: $e");
-      });
       // its reminders are gone , they must not ring
       ReminderNotifications.sync();
       toastInfo(msg: tr.petDeleted(pet.name ?? ""));
