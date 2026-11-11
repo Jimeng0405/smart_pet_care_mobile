@@ -4,7 +4,7 @@ class AppConstants {
   // the computer running the backend , as seen from a real phone on the same wifi
   // 127.0.0.1 on a real phone is the phone itself , so it needs the computer's wifi ip
   // find it on the mac with : ipconfig getifaddr en0 (it can change when the wifi changes)
-  static const String DEV_COMPUTER_IP = '172.18.106.189';
+  static const String DEV_COMPUTER_IP = '172.20.10.5';
 
   // optional override , exp : flutter run --dart-define=SERVER_URL=http://10.0.0.5:8000/
   static const String _SERVER_URL = String.fromEnvironment('SERVER_URL');
