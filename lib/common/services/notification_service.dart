@@ -9,10 +9,8 @@ class NotificationService {
       FirebaseFirestore.instance.collection('notifications');
 
   // newest first , sorted here so Firestore needs no extra index
-  static Stream<List<AppNotification>> watchMine(String uid) => _col
-      .where('uid', isEqualTo: uid)
-      .snapshots()
-      .map((s) {
+  static Stream<List<AppNotification>> watchMine(String uid) =>
+      _col.where('uid', isEqualTo: uid).snapshots().map((s) {
         var list = s.docs.map(AppNotification.fromFirestore).toList();
         list.sort(
           (a, b) => (b.createdAt ?? DateTime(2100)).compareTo(
@@ -42,5 +40,6 @@ class NotificationService {
     _col.doc(n.id).delete().catchError(_logError);
   }
 
-  static void _logError(Object e) => debugPrint("notification write failed: $e");
+  static void _logError(Object e) =>
+      debugPrint("notification write failed: $e");
 }

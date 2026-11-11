@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:smart_pet_care/common/app_settings/app_settings_notifier.dart';
+import 'package:smart_pet_care/common/app_status/app_status.dart';
+import 'package:smart_pet_care/common/app_status/app_status_gates.dart';
 import 'package:smart_pet_care/common/routes/routes.dart';
 import 'package:smart_pet_care/common/services/deep_links.dart';
 import 'package:smart_pet_care/common/utils/app_locale.dart';
@@ -15,6 +17,9 @@ void main() async {
   await Global.init();
   // shared marketplace links (smartpetcare://listing/<id>)
   DeepLinks.init();
+  // maintenance / switched off sections (admin website) , before runApp so it
+  // gets the back button before the Navigator during maintenance
+  AppStatus.instance.start();
   runApp(ProviderScope(child: const MyApp()));
   // ProviderScope : It “activates Riverpod for the whole app”
 }
@@ -45,6 +50,9 @@ class MyApp extends ConsumerWidget {
           ],
           supportedLocales: AppLocalizations.supportedLocales,
           navigatorKey: navKey,
+          // maintenance mode (admin website) covers every page
+          builder: (context, child) =>
+              MaintenanceGate(child: child ?? const SizedBox.shrink()),
           // onGenerateRoute : Better for larger apps or when passing arguments
           // if your app is using onGenerateRoute, then calling Navigator.pushNamed() will trigger onGenerateRoute.
           onGenerateRoute: (settings) {

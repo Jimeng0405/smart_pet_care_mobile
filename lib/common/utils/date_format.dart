@@ -116,6 +116,8 @@ String listedAgo(DateTime date) {
   if (diff.inHours < 24) return tr.listedAgo(tr.hoursAgo(diff.inHours));
   if (diff.inDays < 7) return tr.listedAgo(tr.daysAgo(diff.inDays));
   return tr.listedOn(
-    date.year == DateTime.now().year ? formatShortDate(date) : formatFullDate(date),
+    date.year == DateTime.now().year
+        ? formatShortDate(date)
+        : formatFullDate(date),
   );
 }

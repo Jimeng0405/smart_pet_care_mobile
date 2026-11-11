@@ -136,13 +136,14 @@ IconData serviceIcon(String? service) {
 }
 
 // /hour , /night , /visit
-String unitLabel(String unit) => "/${switch (unit) {
-  "hour" => tr.unitHour,
-  "night" => tr.unitNight,
-  "visit" => tr.unitVisit,
-  "day" => tr.unitDay,
-  _ => unit,
-}}";
+String unitLabel(String unit) =>
+    "/${switch (unit) {
+      "hour" => tr.unitHour,
+      "night" => tr.unitNight,
+      "visit" => tr.unitVisit,
+      "day" => tr.unitDay,
+      _ => unit,
+    }}";
 
 // animal types for the sitter filter
 List<(String value, String label)> get animalTypes => [

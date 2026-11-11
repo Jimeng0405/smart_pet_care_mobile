@@ -16,6 +16,23 @@ class AppLocalizationsMs extends AppLocalizations {
   String get tryAgain => 'Cuba lagi';
 
   @override
+  String get maintenanceTitle => 'Dalam penyelenggaraan';
+
+  @override
+  String get maintenanceMessage =>
+      'Smart Pet Care sedang diselenggara. Sila cuba lagi kemudian.';
+
+  @override
+  String get pullDownToRefresh => 'Tarik ke bawah untuk muat semula';
+
+  @override
+  String get sectionOffTitle => 'Tidak tersedia buat sementara';
+
+  @override
+  String get sectionOffMessage =>
+      'Bahagian ini ditutup buat sementara. Sila cuba lagi kemudian.';
+
+  @override
   String get ok => 'OK';
 
   @override

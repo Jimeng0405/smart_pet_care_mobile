@@ -1,6 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:smart_pet_care/common/app_status/app_status.dart';
+import 'package:smart_pet_care/common/app_status/app_status_gates.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
 import 'package:smart_pet_care/common/utils/constants.dart';
 import 'package:smart_pet_care/pages/application/view/application.dart';
@@ -70,17 +72,46 @@ class AppPages {
       ),
       RouteEntity(path: AppRoutesNames.CHAT, page: MessagesPage()),
       RouteEntity(path: AppRoutesNames.CHAT_ROOM, page: ChatRoomPage()),
-      RouteEntity(path: AppRoutesNames.CHAT_HISTORY, page: ChatHistory()),
-      RouteEntity(path: AppRoutesNames.BOOKING_DETAIL, page: BookingDetail()),
-      RouteEntity(path: AppRoutesNames.PLACES, page: PlacesPage()),
-      RouteEntity(path: AppRoutesNames.SAVE_VISIT, page: SaveVisit()),
-      RouteEntity(path: AppRoutesNames.SITTERS, page: SitterList()),
-      RouteEntity(path: AppRoutesNames.SITTER_PROFILE, page: SitterProfile()),
+      RouteEntity(
+        path: AppRoutesNames.CHAT_HISTORY,
+        page: ChatHistory(),
+        feature: AppFeature.petbot,
+      ),
+      RouteEntity(
+        path: AppRoutesNames.BOOKING_DETAIL,
+        page: BookingDetail(),
+        feature: AppFeature.bookings,
+      ),
+      RouteEntity(
+        path: AppRoutesNames.PLACES,
+        page: PlacesPage(),
+        feature: AppFeature.bookings,
+      ),
+      RouteEntity(
+        path: AppRoutesNames.SAVE_VISIT,
+        page: SaveVisit(),
+        feature: AppFeature.bookings,
+      ),
+      RouteEntity(
+        path: AppRoutesNames.SITTERS,
+        page: SitterList(),
+        feature: AppFeature.bookings,
+      ),
+      RouteEntity(
+        path: AppRoutesNames.SITTER_PROFILE,
+        page: SitterProfile(),
+        feature: AppFeature.bookings,
+      ),
       RouteEntity(
         path: AppRoutesNames.SITTER_BOOKING,
         page: SitterBookingForm(),
+        feature: AppFeature.bookings,
       ),
-      RouteEntity(path: AppRoutesNames.SITTER_REQUESTS, page: SitterRequests()),
+      RouteEntity(
+        path: AppRoutesNames.SITTER_REQUESTS,
+        page: SitterRequests(),
+        feature: AppFeature.bookings,
+      ),
       RouteEntity(
         path: AppRoutesNames.NOTIFICATIONS,
         page: NotificationsPage(),
@@ -89,25 +120,49 @@ class AppPages {
       RouteEntity(
         path: AppRoutesNames.MARKET_LISTING,
         page: ListingDetailPage(),
+        feature: AppFeature.marketplace,
       ),
-      RouteEntity(path: AppRoutesNames.MARKET_FORM, page: ListingFormPage()),
+      RouteEntity(
+        path: AppRoutesNames.MARKET_FORM,
+        page: ListingFormPage(),
+        feature: AppFeature.marketplace,
+      ),
       RouteEntity(
         path: AppRoutesNames.MARKET_MY_LISTINGS,
         page: MyListingsPage(),
+        feature: AppFeature.marketplace,
       ),
-      RouteEntity(path: AppRoutesNames.MARKET_WISHLIST, page: WishlistPage()),
+      RouteEntity(
+        path: AppRoutesNames.MARKET_WISHLIST,
+        page: WishlistPage(),
+        feature: AppFeature.marketplace,
+      ),
       RouteEntity(
         path: AppRoutesNames.MARKET_SEARCH,
         page: MarketplaceSearchPage(),
+        feature: AppFeature.marketplace,
       ),
       // Community
-      RouteEntity(path: AppRoutesNames.LOST_POST, page: LostPostDetailPage()),
-      RouteEntity(path: AppRoutesNames.LOST_FORM, page: LostPostFormPage()),
+      RouteEntity(
+        path: AppRoutesNames.LOST_POST,
+        page: LostPostDetailPage(),
+        feature: AppFeature.lostFound,
+      ),
+      RouteEntity(
+        path: AppRoutesNames.LOST_FORM,
+        page: LostPostFormPage(),
+        feature: AppFeature.lostFound,
+      ),
       RouteEntity(
         path: AppRoutesNames.ADOPTION_DETAIL,
         page: AdoptionDetailPage(),
+        feature: AppFeature.adoption,
       ),
-      RouteEntity(path: AppRoutesNames.ADOPTION_FORM, page: AdoptionFormPage()),
+      RouteEntity(
+        path: AppRoutesNames.ADOPTION_FORM,
+        page: AdoptionFormPage(),
+        feature: AppFeature.adoption,
+      ),
       RouteEntity(
         path: AppRoutesNames.MY_COMMUNITY_POSTS,
         page: MyCommunityPostsPage(),
@@ -119,9 +174,18 @@ class AppPages {
       RouteEntity(
         path: AppRoutesNames.SITTER_APPLICATION,
         page: SitterApplication(),
+        feature: AppFeature.bookings,
       ),
-      RouteEntity(path: AppRoutesNames.EXPENSES, page: Expenses()),
-      RouteEntity(path: AppRoutesNames.EXPENSE_FORM, page: ExpenseForm()),
+      RouteEntity(
+        path: AppRoutesNames.EXPENSES,
+        page: Expenses(),
+        feature: AppFeature.expenses,
+      ),
+      RouteEntity(
+        path: AppRoutesNames.EXPENSE_FORM,
+        page: ExpenseForm(),
+        feature: AppFeature.expenses,
+      ),
     ];
   }
 
@@ -163,9 +227,12 @@ class AppPages {
             );
           }
         } else {
+          var route = result.first;
           return MaterialPageRoute(
             builder: (context) {
-              return result.first.page;
+              // a page of a section the admin switched off -> full page notice
+              if (route.feature == null) return route.page;
+              return FeatureGate(feature: route.feature!, child: route.page);
             },
             settings: settings,
           );
@@ -185,5 +252,7 @@ class AppPages {
 class RouteEntity {
   String path;
   Widget page;
-  RouteEntity({required this.path, required this.page});
+  // the section it belongs to (AppFeature) , null = always open
+  String? feature;
+  RouteEntity({required this.path, required this.page, this.feature});
 }

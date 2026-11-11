@@ -112,6 +112,36 @@ abstract class AppLocalizations {
   /// **'Try again'**
   String get tryAgain;
 
+  /// No description provided for @maintenanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Under maintenance'**
+  String get maintenanceTitle;
+
+  /// No description provided for @maintenanceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Pet Care is under maintenance. Please try again later.'**
+  String get maintenanceMessage;
+
+  /// No description provided for @pullDownToRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull down to refresh'**
+  String get pullDownToRefresh;
+
+  /// No description provided for @sectionOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporarily unavailable'**
+  String get sectionOffTitle;
+
+  /// No description provided for @sectionOffMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This section is turned off for now. Please try again later.'**
+  String get sectionOffMessage;
+
   /// No description provided for @ok.
   ///
   /// In en, this message translates to:

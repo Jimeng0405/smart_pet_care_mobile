@@ -161,11 +161,7 @@ class LostFilter {
     );
   }
 
-  Map<String, dynamic> toQuery({
-    LatLng? me,
-    int page = 1,
-    int limit = 20,
-  }) => {
+  Map<String, dynamic> toQuery({LatLng? me, int page = 1, int limit = 20}) => {
     "species": ?species,
     "last_seen_days": ?lastSeenDays,
     if (me != null) ...{"lat": me.latitude, "lng": me.longitude},
@@ -327,7 +323,9 @@ class AdoptionFilter {
   const AdoptionFilter({this.species, this.gender, this.age, this.withinKm});
 
   int get sheetCount =>
-      (gender != null ? 1 : 0) + (age != null ? 1 : 0) + (withinKm != null ? 1 : 0);
+      (gender != null ? 1 : 0) +
+      (age != null ? 1 : 0) +
+      (withinKm != null ? 1 : 0);
 
   bool get isEmpty => species == null && sheetCount == 0;
 

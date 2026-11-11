@@ -306,11 +306,7 @@ class ChatService {
   // the seller picked this buyer : tell them in the chat , they can now rate the seller
   static void markSoldTo(DirectChat chat) {
     _chats.doc(chat.id).update({'sold_to_buyer': true}).catchError(_logError);
-    send(
-      chat,
-      tr.chatSoldToYouMsg,
-      type: DirectMessageType.sold,
-    );
+    send(chat, tr.chatSoldToYouMsg, type: DirectMessageType.sold);
   }
 
   static void markRated(DirectChat chat, int stars) {

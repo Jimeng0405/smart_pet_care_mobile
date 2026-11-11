@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:smart_pet_care/common/app_status/app_status.dart';
+import 'package:smart_pet_care/common/app_status/app_status_gates.dart';
 import 'package:smart_pet_care/common/routes/app_routes_names.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/widgets/app_bar.dart';
@@ -79,9 +81,18 @@ class Community extends ConsumerWidget {
               ),
             ),
             Expanded(
+              // a part switched off on the admin website -> notice , the other part still works
               child: segment == CommunitySegment.lostFound
-                  ? const LostFoundView()
-                  : const AdoptionView(),
+                  ? const FeatureGate(
+                      feature: AppFeature.lostFound,
+                      embedded: true,
+                      child: LostFoundView(),
+                    )
+                  : const FeatureGate(
+                      feature: AppFeature.adoption,
+                      embedded: true,
+                      child: AdoptionView(),
+                    ),
             ),
           ],
         ),

@@ -16,6 +16,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tryAgain => '重试';
 
   @override
+  String get maintenanceTitle => '系统维护中';
+
+  @override
+  String get maintenanceMessage => 'Smart Pet Care 正在维护中，请稍后再试。';
+
+  @override
+  String get pullDownToRefresh => '下拉刷新';
+
+  @override
+  String get sectionOffTitle => '暂时无法使用';
+
+  @override
+  String get sectionOffMessage => '此功能暂时关闭，请稍后再试。';
+
+  @override
   String get ok => '好的';
 
   @override

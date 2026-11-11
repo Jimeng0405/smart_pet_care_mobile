@@ -16,6 +16,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tryAgain => 'Try again';
 
   @override
+  String get maintenanceTitle => 'Under maintenance';
+
+  @override
+  String get maintenanceMessage =>
+      'Smart Pet Care is under maintenance. Please try again later.';
+
+  @override
+  String get pullDownToRefresh => 'Pull down to refresh';
+
+  @override
+  String get sectionOffTitle => 'Temporarily unavailable';
+
+  @override
+  String get sectionOffMessage =>
+      'This section is turned off for now. Please try again later.';
+
+  @override
   String get ok => 'OK';
 
   @override

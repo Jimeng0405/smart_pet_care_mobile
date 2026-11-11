@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:smart_pet_care/common/app_status/app_status.dart';
+import 'package:smart_pet_care/common/app_status/app_status_gates.dart';
 import 'package:smart_pet_care/common/utils/app_colors.dart';
 import 'package:smart_pet_care/common/utils/app_locale.dart';
 import 'package:smart_pet_care/pages/bookings/view/my_bookings.dart';
@@ -130,10 +132,24 @@ Widget _bottomIcon({
 Widget appScreen(int index) {
   List<Widget> screens = [
     const Home(),
-    const MyBookings(),
+    // sitters , vets & hotels and my bookings : one switch on the admin website
+    FeatureGate(
+      feature: AppFeature.bookings,
+      title: tr.tabBookings,
+      child: const MyBookings(),
+    ),
     const Community(),
-    const Chatbot(),
-    const Marketplace(),
+    // switched off on the admin website -> full page notice , the bottom bar still works
+    FeatureGate(
+      feature: AppFeature.petbot,
+      title: tr.tabPetBot,
+      child: const Chatbot(),
+    ),
+    FeatureGate(
+      feature: AppFeature.marketplace,
+      title: tr.tabMarket,
+      child: const Marketplace(),
+    ),
     const Profile(),
   ];
 

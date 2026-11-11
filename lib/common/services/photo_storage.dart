@@ -8,9 +8,11 @@ import 'package:smart_pet_care/common/services/http_util.dart';
 // the server deletes the old file itself when PUT /pets , PUT /me or a delete replaces it
 // show them with AppConstants.fileUrl(path)
 class PhotoStorage {
-  static Future<String> uploadPetPhoto(File file) => _upload(file, 'uploads/pet-photo');
+  static Future<String> uploadPetPhoto(File file) =>
+      _upload(file, 'uploads/pet-photo');
 
-  static Future<String> uploadAvatar(File file) => _upload(file, 'uploads/avatar');
+  static Future<String> uploadAvatar(File file) =>
+      _upload(file, 'uploads/avatar');
 
   // returns the server path to save in photo_url / avatar
   static Future<String> _upload(File file, String endpoint) async {
